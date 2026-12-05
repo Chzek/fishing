@@ -91,13 +91,9 @@ _Completed P2 initiatives: P2.5 Interactive JavaScript Telemetry Visualizations 
 
 ### 🛠️ Priority 3 (P3): Gamification, AI Intelligence, Synology NAS & DevOps
 
-#### 1. PHP Runtime Upgrade Evaluation (PHP 8.3 / 8.4 on Laravel Sail & NAS Container)
-- **Agents**: `laravel-architect`
-- **Impact**: **Low-Medium** (Performance & LTS Support)
-- **Description**:
-  - Evaluate upgrading the Docker runtime container from PHP 8.2 (security-fix phase) to PHP 8.3 or 8.4 across Laravel Sail and Synology NAS Alpine images, unlocking improved JIT compilation and opcache performance for Laravel 12.
+_Completed P3 initiatives: PHP 8.3.37 Runtime Alignment across Sail/NAS/CI and Zero-SSH Test-Gated Pull Deployment (#71)._
 
-#### 2. In-Browser Cabin Journal Page Upload & Live AI Transcription UI (`/journal/create`)
+#### 1. In-Browser Cabin Journal Page Upload & Live AI Transcription UI (`/journal/create`)
 - **Agents**: `laravel-architect`, `ui-ux-auditor`
 - **Impact**: **Medium** (Post-2026 Trip Archive Workflow)
 - **Description**:
@@ -737,6 +733,22 @@ _Completed P2 initiatives: P2.5 Interactive JavaScript Telemetry Visualizations 
       * Passed `composer audit` (0 advisories) and `npm audit` (0 vulnerabilities).
       * Passed Larastan static analysis level 5 with zero errors (`[OK] No errors` across 159 files).
       * Passed full PHPUnit test suite (**387 passed, 1,765 assertions**) with **0 failures**.
+
+71. **Zero-SSH Test-Gated Pull Deployment Migration & PHP 8.3.37 Runtime Alignment (P3.1)**:
+    - **GitHub Actions Test-Gated Promotion (`.github/workflows/deploy-synology.yml`)**:
+      * Removed `appleboy/ssh-action` and all legacy NAS SSH secrets (`NAS_HOST`, `NAS_PORT`, `NAS_USER`, `NAS_SSH_KEY`, `NAS_PROJECT_PATH`).
+      * Replaced the `deploy` job with a test-gated `promote` job (`needs: test`, `permissions: contents: write`, `concurrency: promote-production`) using the built-in `GITHUB_TOKEN` to safely create or fast-forward `refs/heads/production` without re-triggering CI.
+    - **Synology NAS Pull Deployment & Permission Hardening (`synology-nas-deploy/`)**:
+      * Refactored [`synology-nas-deploy/update_nas.sh`](file:///home/gmroczek/git/fishing/synology-nas-deploy/update_nas.sh) (and delegated root [`update_nas.sh`](file:///home/gmroczek/git/fishing/update_nas.sh)) to target `origin/production` by default (overridable via arg/`DEPLOY_BRANCH`), detect infra diffs (`Dockerfile.nas`, `Dockerfile`, `docker-compose.yml`, `nginx.conf`) to rebuild containers or validate/reload Nginx in-place, preserve the full Laravel deploy flow (`composer install --no-dev`, `optimize:clear`, pre-migration `backup:run`, `migrate --force`, `storage:link`, cache clears), and tighten `storage/` and `bootstrap/cache/` permissions from `777` to `www-data:www-data` (`775` dirs / `664` files).
+      * Created [`synology-nas-deploy/poll_nas_deploy.sh`](file:///home/gmroczek/git/fishing/synology-nas-deploy/poll_nas_deploy.sh) for DSM Task Scheduler (every 2–5 min) with exclusive locking (`flock` + atomic `mkdir` stale-lock fallback and `EXIT` trap), silent no-op checks, and size-bounded rotating timestamped logs (`storage/logs/nas-deploy.log`).
+      * Updated [`synology-nas-deploy/SYNOLOGY_NAS_DEPLOYMENT.md`](file:///home/gmroczek/git/fishing/synology-nas-deploy/SYNOLOGY_NAS_DEPLOYMENT.md) and [`synology-nas-deploy/README_NAS.md`](file:///home/gmroczek/git/fishing/synology-nas-deploy/README_NAS.md) with DSM Task Scheduler setup, log inspection, rollback procedure, private-repo fine-grained PAT notes, and the Post-Cutover Security Decommission Checklist.
+    - **PHP 8.3.37 Alignment Across CI, Local Sail & NAS Production**:
+      * Upgraded [`synology-nas-deploy/Dockerfile.nas`](file:///home/gmroczek/git/fishing/synology-nas-deploy/Dockerfile.nas) and [`synology-nas-deploy/Dockerfile`](file:///home/gmroczek/git/fishing/synology-nas-deploy/Dockerfile) to `php:8.3.37-fpm-alpine` and local Sail ([`docker-compose.yml`](file:///home/gmroczek/git/fishing/docker-compose.yml)) to `sail-8.3/app`, matching CI (`php-version: '8.3'`).
+    - **Automated Verification**:
+      * Verified `bash -n`, GitHub Actions YAML schema, and a 9-scenario simulated deploy suite (silent no-op, normal deploy, idempotency, Nginx reload + inode preservation, container rebuild ordering, failure logging + lock release on both `flock` and `mkdir`, stale-lock cleanup, log rotation, and concurrent lock contention).
+      * Verified `Dockerfile.nas` build locally (`PHP 8.3.37`, OPcache, and hardened `security.ini` directives active).
+      * Passed Larastan Level 5 with **0 errors across 159 files** on PHP 8.3.37.
+      * Passed full PHPUnit test suite on Sail PHP 8.3.37 (**387 passed, 1,765 assertions**) with **0 failures**.
 
 
 
