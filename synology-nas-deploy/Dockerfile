@@ -19,5 +19,10 @@ RUN apk add --no-cache \
     && echo "zend.exception_ignore_args = On" >> /usr/local/etc/php/conf.d/security.ini \
     && echo "expose_php = Off" >> /usr/local/etc/php/conf.d/security.ini
 
+# Install MariaDB/MySQL dump client for Spatie pre-migration backups against MySQL 8.0
+RUN apk add --no-cache mariadb-client mariadb-connector-c \
+    && mkdir -p /etc/my.cnf.d \
+    && printf "[client]\nssl-verify-server-cert=0\n\n[mysqldump]\nno-tablespaces\n" > /etc/my.cnf.d/client.cnf
+
 WORKDIR /var/www/html
 
