@@ -1,10 +1,13 @@
-name: Test & Deploy to Synology NAS
+name: Test & Promote to Production
 
 on:
   push:
     branches:
       - master
   workflow_dispatch:
+
+permissions:
+  contents: read
 
 jobs:
   test:
@@ -65,30 +68,50 @@ jobs:
           DB_PASSWORD: password
         run: php artisan test
 
-  deploy:
-    name: Deploy to Synology NAS
+  promote:
+    name: Promote Tested Commit to production Branch
     needs: test
     runs-on: ubuntu-latest
     if: github.ref == 'refs/heads/master'
+    permissions:
+      contents: write
+    concurrency:
+      group: promote-production
+      cancel-in-progress: false
+
     steps:
-      - name: SSH and Trigger NAS Deployment Script
-        uses: appleboy/ssh-action@v1.2.0
+      - name: Checkout Full History
+        uses: actions/checkout@v4
         with:
-          host: ${{ secrets.NAS_HOST }}
-          username: ${{ secrets.NAS_USER }}
-          key: ${{ secrets.NAS_SSH_KEY }}
-          port: ${{ secrets.NAS_PORT || 22 }}
-          script: |
-            export PATH="/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin:/var/packages/Git/target/bin:/var/packages/Git/target/usr/bin:/var/packages/ContainerManager/target/usr/bin:/var/packages/Docker/target/usr/bin:$PATH"
-            [ -f /etc/profile ] && source /etc/profile 2>/dev/null || true
-            [ -f ~/.profile ] && source ~/.profile 2>/dev/null || true
-            cd ${{ secrets.NAS_PROJECT_PATH }}
-            git config --global --add safe.directory '*' 2>/dev/null || true
-            if [ ! -d ".git" ]; then
-                echo "--> Initializing Git repository on Synology NAS..."
-                git init
-                git remote add origin https://github.com/Chzek/fishing.git 2>/dev/null || git remote set-url origin https://github.com/Chzek/fishing.git
+          fetch-depth: 0
+
+      - name: Fast-Forward production Branch
+        run: |
+          set -euo pipefail
+
+          HEAD_SHA="$(git rev-parse HEAD)"
+          echo "Tested commit on master: ${HEAD_SHA}"
+
+          REMOTE_PROD_LINE="$(git ls-remote --heads origin production)"
+          if [ -n "${REMOTE_PROD_LINE}" ]; then
+            git fetch --no-tags origin refs/heads/production:refs/remotes/origin/production
+            PROD_SHA="$(git rev-parse refs/remotes/origin/production)"
+            echo "Current origin/production: ${PROD_SHA}"
+
+            if [ "${PROD_SHA}" = "${HEAD_SHA}" ]; then
+              echo "origin/production is already at ${HEAD_SHA}. Nothing to promote."
+              exit 0
             fi
-            git fetch origin master
-            git reset --hard origin/master
-            bash synology-nas-deploy/update_nas.sh
+
+            if ! git merge-base --is-ancestor "${PROD_SHA}" "${HEAD_SHA}"; then
+              echo "::error::origin/production (${PROD_SHA}) is not an ancestor of master (${HEAD_SHA}). Refusing non-fast-forward promotion."
+              exit 1
+            fi
+
+            echo "Fast-forwarding origin/production from ${PROD_SHA} to ${HEAD_SHA}..."
+          else
+            echo "origin/production does not exist yet. Creating branch at ${HEAD_SHA}..."
+          fi
+
+          git push origin "HEAD:refs/heads/production"
+          echo "Successfully promoted ${HEAD_SHA} to refs/heads/production."
