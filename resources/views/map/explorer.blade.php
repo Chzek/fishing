@@ -659,42 +659,68 @@
 
                 // Species List
                 const speciesListEl = document.getElementById('drawer-species-list');
-                speciesListEl.innerHTML = '';
+                speciesListEl.textContent = '';
                 if (data.species_breakdown && data.species_breakdown.length > 0) {
                     data.species_breakdown.forEach(item => {
                         const li = document.createElement('li');
                         li.className = 'p-3 flex justify-between items-center hover:bg-slate-800/40 transition-colors';
                         const breedName = item.fish_breed ? item.fish_breed.name : 'Unknown Species';
                         const avgW = item.avg_weight ? `${item.avg_weight} lbs` : 'unweighed';
-                        li.innerHTML = `
-                            <div>
-                                <strong class="text-white">🐟 ${breedName}</strong>
-                                <small class="block text-slate-400">Avg: ${item.avg_length} in. | ${avgW}</small>
-                            </div>
-                            <span class="px-2.5 py-1 bg-teal-500/20 text-teal-300 font-bold rounded-lg border border-teal-500/30 text-xs">${item.count}</span>
-                        `;
+
+                        const leftDiv = document.createElement('div');
+                        const titleEl = document.createElement('strong');
+                        titleEl.className = 'text-white';
+                        titleEl.textContent = `🐟 ${breedName}`;
+                        const metaEl = document.createElement('small');
+                        metaEl.className = 'block text-slate-400';
+                        metaEl.textContent = `Avg: ${item.avg_length} in. | ${avgW}`;
+                        leftDiv.appendChild(titleEl);
+                        leftDiv.appendChild(metaEl);
+
+                        const badgeEl = document.createElement('span');
+                        badgeEl.className = 'px-2.5 py-1 bg-teal-500/20 text-teal-300 font-bold rounded-lg border border-teal-500/30 text-xs';
+                        badgeEl.textContent = String(item.count);
+
+                        li.appendChild(leftDiv);
+                        li.appendChild(badgeEl);
                         speciesListEl.appendChild(li);
                     });
                 } else {
-                    speciesListEl.innerHTML = '<li class="p-3 text-slate-400 text-center italic">No catches recorded for active filter.</li>';
+                    const emptyLi = document.createElement('li');
+                    emptyLi.className = 'p-3 text-slate-400 text-center italic';
+                    emptyLi.textContent = 'No catches recorded for active filter.';
+                    speciesListEl.appendChild(emptyLi);
                 }
 
                 // Top Lures List
                 const luresListEl = document.getElementById('drawer-lures-list');
-                luresListEl.innerHTML = '';
+                luresListEl.textContent = '';
                 if (data.top_lures && data.top_lures.length > 0) {
                     data.top_lures.forEach(item => {
                         const li = document.createElement('li');
                         li.className = 'p-3 flex justify-between items-center hover:bg-slate-800/40 transition-colors';
                         const lureName = item.lure ? item.lure.name : 'Unknown Lure';
-                        li.innerHTML = `
-                            <span>🎣 <strong class="text-white">${lureName}</strong></span>
-                            <span class="px-2.5 py-1 bg-emerald-500/20 text-emerald-300 font-bold rounded-lg border border-emerald-500/30 text-xs">${item.count} Catches</span>
-                        `;
+
+                        const labelSpan = document.createElement('span');
+                        labelSpan.appendChild(document.createTextNode('🎣 '));
+                        const strongEl = document.createElement('strong');
+                        strongEl.className = 'text-white';
+                        strongEl.textContent = lureName;
+                        labelSpan.appendChild(strongEl);
+
+                        const countSpan = document.createElement('span');
+                        countSpan.className = 'px-2.5 py-1 bg-emerald-500/20 text-emerald-300 font-bold rounded-lg border border-emerald-500/30 text-xs';
+                        countSpan.textContent = `${item.count} Catches`;
+
+                        li.appendChild(labelSpan);
+                        li.appendChild(countSpan);
                         luresListEl.appendChild(li);
                     });
                 } else {
-                    luresListEl.innerHTML = '<li class="p-3 text-slate-400 text-center italic">No lure records logged.</li>';
+                    const emptyLi = document.createElement('li');
+                    emptyLi.className = 'p-3 text-slate-400 text-center italic';
+                    emptyLi.textContent = 'No lure records logged.';
+                    luresListEl.appendChild(emptyLi);
                 }
 
                 document.getElementById('drawer-loading').style.display = 'none';

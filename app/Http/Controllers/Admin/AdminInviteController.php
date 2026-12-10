@@ -3,14 +3,37 @@
 namespace Fishinglog\Http\Controllers\Admin;
 
 use Fishinglog\Http\Controllers\Controller;
-use Fishinglog\Models\Angler;
 use Fishinglog\Models\User;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\URL;
 
 class AdminInviteController extends Controller
 {
+    private function consumedSignatureCacheKey(Request $request): string
+    {
+        return 'consumed_invite:' . hash('sha256', (string) $request->query('signature', ''));
+    }
+
+    private function resolveValidatedInviteEmail(Request $request): string
+    {
+        if (!$request->hasValidRelativeSignature()) {
+            abort(403, 'Invalid or expired invitation link.');
+        }
+
+        $invitedEmail = strtolower(trim((string) $request->query('email', '')));
+        if ($invitedEmail === '' || !filter_var($invitedEmail, FILTER_VALIDATE_EMAIL)) {
+            abort(403, 'Invalid invitation email.');
+        }
+
+        if (Cache::has($this->consumedSignatureCacheKey($request)) || User::where('email', $invitedEmail)->exists()) {
+            abort(403, 'This invitation link has already been used.');
+        }
+
+        return $invitedEmail;
+    }
+
     /**
      * Send email invitation with signed registration URL.
      */
@@ -21,10 +44,12 @@ class AdminInviteController extends Controller
             'name' => 'required|string|max:255',
         ]);
 
+        $normalizedEmail = strtolower(trim((string) $request->email));
+
         $relativeSignedPath = URL::temporarySignedRoute(
             'register.invited',
             now()->addDays(7),
-            ['email' => $request->email, 'name' => $request->name],
+            ['email' => $normalizedEmail, 'name' => $request->name],
             false
         );
 
@@ -36,8 +61,8 @@ class AdminInviteController extends Controller
         $preferredSignedUrl = (!empty($nasUrlConfig) && $nasUrlConfig !== url('/')) ? $nasSignedUrl : $localSignedUrl;
 
         return redirect()->route('admin.users')->with([
-            'status' => "Invitation signed URL generated for {$request->email}: {$preferredSignedUrl}",
-            'invite_email' => $request->email,
+            'status' => "Invitation signed URL generated for {$normalizedEmail}: {$preferredSignedUrl}",
+            'invite_email' => $normalizedEmail,
             'invite_name' => $request->name,
             'invite_url_local' => $localSignedUrl,
             'invite_url_nas' => $nasSignedUrl,
@@ -50,12 +75,10 @@ class AdminInviteController extends Controller
      */
     public function showInvitedRegistration(Request $request)
     {
-        if (!$request->hasValidRelativeSignature()) {
-            abort(403, 'Invalid or expired invitation link.');
-        }
+        $invitedEmail = $this->resolveValidatedInviteEmail($request);
 
         return view('auth.invited-register', [
-            'email' => $request->query('email'),
+            'email' => $invitedEmail,
             'name' => $request->query('name'),
         ]);
     }
@@ -65,23 +88,28 @@ class AdminInviteController extends Controller
      */
     public function processInvitedRegistration(Request $request)
     {
-        if (!$request->hasValidRelativeSignature()) {
-            abort(403, 'Invalid or expired invitation link.');
+        $invitedEmail = $this->resolveValidatedInviteEmail($request);
+
+        // Reject any attempt to override the signed email address via POST body
+        if ($request->filled('email') && strtolower(trim((string) $request->input('email'))) !== $invitedEmail) {
+            abort(403, 'Invitation email does not match the signed link.');
         }
 
         $request->validate([
-            'email' => 'required|email|unique:users,email',
             'name' => 'required|string|max:255',
             'password' => 'required|string|min:8|confirmed',
         ]);
 
         $user = User::create([
             'name' => $request->name,
-            'email' => $request->email,
+            'email' => $invitedEmail,
             'password' => Hash::make($request->password),
         ]);
 
         $user->markEmailAsVerified();
+
+        // Mark signed invitation link as single-use consumed for the remainder of its 7-day window
+        Cache::put($this->consumedSignatureCacheKey($request), true, now()->addDays(8));
 
         // Notify administrators to pair the new user with an Angler profile
         $admins = User::where('type', User::ADMIN_TYPE)->get();

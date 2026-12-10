@@ -112,7 +112,6 @@ Route::group(['middleware' => 'auth'], function () {
         Route::get('/{angler}/edit', [AnglerController::class, 'edit'])->name('angler.edit');
         Route::post('/', [AnglerController::class, 'store'])->name('angler.store');
         Route::match(['put', 'patch'], '/{angler}', [AnglerController::class, 'update'])->name('angler.update');
-        Route::put('/', [AnglerController::class, 'update']);
         Route::delete('/{angler}', [AnglerController::class, 'destroy'])->name('angler.destroy');
         Route::get('/{angler}/profile', [AnglerProfileController::class, 'show'])->name('angler.profile');
 
@@ -136,7 +135,7 @@ Route::group(['middleware' => 'auth'], function () {
         Route::get('/{lake}', [LakeController::class, 'show']);
         Route::get('/{lake}/edit', [LakeController::class, 'edit']);
         Route::post('/', [LakeController::class, 'store']);
-        Route::put('/', [LakeController::class, 'update']);
+        Route::match(['put', 'patch'], '/{lake}', [LakeController::class, 'update'])->name('lake.update');
         Route::delete('/{lake}', [LakeController::class, 'destroy']);
     });
 
@@ -151,7 +150,7 @@ Route::group(['middleware' => 'auth'], function () {
             Route::get('/create', [FishBreedController::class, 'create']);
             Route::get('/{fishBreed}/edit', [FishBreedController::class, 'edit']);
             Route::post('/', [FishBreedController::class, 'store']);
-            Route::put('/', [FishBreedController::class, 'update']);
+            Route::match(['put', 'patch'], '/{fishBreed}', [FishBreedController::class, 'update'])->name('fish.breed.update');
         });
 
         Route::prefix('family')->group(function () {
@@ -172,7 +171,7 @@ Route::group(['middleware' => 'auth'], function () {
         Route::post('/batch', [LureController::class, 'storeBatch'])->name('lure.batch');
         Route::post('/quick', [LureController::class, 'storeQuick'])->name('lure.quick');
         Route::post('/', [LureController::class, 'store']);
-        Route::put('/', [LureController::class, 'update']);
+        Route::match(['put', 'patch'], '/{lure}', [LureController::class, 'update'])->name('lure.update');
         Route::delete('/{lure}', [LureController::class, 'destroy']);
     });
 
@@ -190,7 +189,6 @@ Route::group(['middleware' => 'auth'], function () {
 
         Route::post('/', [RecordController::class, 'store']);
         Route::match(['put', 'patch'], '/{record}', [RecordController::class, 'update'])->name('record.update');
-        Route::put('/', [RecordController::class, 'update']);
         Route::delete('/{record}', [RecordController::class, 'destroy']);
     });
 
@@ -213,7 +211,7 @@ Route::group(['middleware' => 'auth'], function () {
         Route::get('/{expedition}', [ExpeditionController::class, 'show']);
         Route::get('/{expedition}/edit', [ExpeditionController::class, 'edit']);
         Route::post('/', [ExpeditionController::class, 'store']);
-        Route::put('/', [ExpeditionController::class, 'update']);
+        Route::match(['put', 'patch'], '/{expedition}', [ExpeditionController::class, 'update'])->name('expedition.update');
         Route::delete('/{expedition}', [ExpeditionController::class, 'destroy']);
     });
 

@@ -20,7 +20,7 @@
             </button>
         </div>
 
-        <form action="{{ url('/lake') }}" method="POST" class="space-y-4">
+        <form action="{{ url('/lake/' . $lake->id) }}" method="POST" class="space-y-4">
             @csrf
             @method('PUT')
             <input type="hidden" name="id" value="{{ $lake->id }}">

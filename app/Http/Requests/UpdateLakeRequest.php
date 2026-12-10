@@ -11,7 +11,7 @@ class UpdateLakeRequest extends FormRequest
      */
     public function authorize(): bool
     {
-        return true;
+        return auth()->check();
     }
 
     /**
@@ -22,7 +22,7 @@ class UpdateLakeRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'id' => 'required|string|exists:lakes,id',
+            'id' => 'nullable|string|exists:lakes,id',
             'name' => 'required|string|max:255',
             'latitude' => 'nullable|numeric|between:-90,90',
             'longitude' => 'nullable|numeric|between:-180,180',

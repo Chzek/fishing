@@ -16,7 +16,7 @@
             <a href="/fish" class="text-xs font-semibold text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 bg-slate-100 dark:bg-slate-800 px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700">Cancel</a>
         </div>
 
-        <form action="{{ url('fish/breed') }}" method="POST" enctype="multipart/form-data" class="space-y-4">
+        <form action="{{ url('/fish/breed/' . $breed->id) }}" method="POST" enctype="multipart/form-data" class="space-y-4">
             @csrf
             @method('PUT')
             <input type="hidden" name="id" value="{{ $breed->id }}">

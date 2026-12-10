@@ -37,6 +37,8 @@ class AnglerController extends Controller
      */
     public function create()
     {
+        $this->authorize('create', Angler::class);
+
         $angler = new Angler;
         $users = \Fishinglog\Models\User::select('id', 'name', 'email')->orderBy('name')->get();
 
@@ -54,11 +56,13 @@ class AnglerController extends Controller
      */
     public function store(StoreAnglerRequest $request)
     {
+        $this->authorize('create', Angler::class);
+
         $angler = new Angler;
         $angler->firstName = $request->firstName;
         $angler->middleName = $request->middleName;
         $angler->lastName = $request->lastName;
-        $angler->user_id = $request->user_id;
+        $angler->user_id = $request->user()?->isAdmin() ? $request->user_id : null;
         $angler->birthdate = $request->birthdate;
 
         $angler->save();
@@ -105,7 +109,11 @@ class AnglerController extends Controller
      */
     public function edit(Angler $angler)
     {
-        $users = \Fishinglog\Models\User::select('id', 'name', 'email')->orderBy('name')->get();
+        $this->authorize('update', $angler);
+
+        $users = Auth::user()?->isAdmin()
+            ? \Fishinglog\Models\User::select('id', 'name', 'email')->orderBy('name')->get()
+            : collect();
 
         return view('angler.edit', [
             'angler' => $angler,
@@ -122,25 +130,27 @@ class AnglerController extends Controller
      */
     public function update(UpdateAnglerRequest $request, Angler $angler)
     {
-        $targetAngler = Angler::find($request->id) ?? $angler;
+        $this->authorize('update', $angler);
 
-        $targetAngler->firstName = $request->firstName;
-        $targetAngler->middleName = $request->middleName;
-        $targetAngler->lastName = $request->lastName;
-        $targetAngler->user_id = $request->user_id;
-        $targetAngler->birthdate = $request->birthdate;
+        $angler->firstName = $request->firstName;
+        $angler->middleName = $request->middleName;
+        $angler->lastName = $request->lastName;
+        if ($request->user()?->isAdmin()) {
+            $angler->user_id = $request->user_id;
+        }
+        $angler->birthdate = $request->birthdate;
 
         if ($request->hasFile('avatar')) {
             $avatarFile = $request->file('avatar');
             $safeExtension = strtolower((string) $avatarFile->extension()) ?: 'jpg';
             $avatarName = 'avatar_' . \Illuminate\Support\Str::uuid() . '.' . ($safeExtension === 'jpeg' ? 'jpg' : $safeExtension);
             $this->photoUploadAction->optimizeAndSave($avatarFile, 'avatars/' . $avatarName, 600);
-            $targetAngler->avatar = $avatarName;
+            $angler->avatar = $avatarName;
         }
 
-        $targetAngler->save();
+        $angler->save();
 
-        return redirect('/angler/' . $targetAngler->id);
+        return redirect('/angler/' . $angler->id);
     }
 
     /**
@@ -151,6 +161,8 @@ class AnglerController extends Controller
      */
     public function destroy(Angler $angler)
     {
+        $this->authorize('delete', $angler);
+
         $angler->delete();
 
         return redirect('/angler')->with('status', 'Angler profile removed successfully.');

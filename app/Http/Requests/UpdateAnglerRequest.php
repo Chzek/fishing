@@ -14,7 +14,7 @@ class UpdateAnglerRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'id' => 'required|string|max:36',
+            'id' => 'nullable|string|max:36',
             'firstName' => 'required|string|max:255',
             'middleName' => 'nullable|string|max:255',
             'lastName' => 'required|string|max:255',

@@ -121,15 +121,15 @@ class FishBreedControllerTest extends TestCase
     #[Test]
     public function it_can_update_fish_breed_without_image()
     {
-        $user = User::factory()->create();
-        $this->actingAs($user);
+        $admin = User::factory()->create(['type' => User::ADMIN_TYPE]);
+        $this->actingAs($admin);
 
         $breed = FishBreed::factory()->create([
             'name' => 'Old Name',
             'image' => 'old_image.jpg',
         ]);
 
-        $response = $this->put('/fish/breed', [
+        $response = $this->put('/fish/breed/' . $breed->id, [
             'id' => $breed->id,
             'name' => 'New Name',
             'fish_families_id' => $breed->fish_families_id,

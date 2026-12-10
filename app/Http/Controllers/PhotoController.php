@@ -61,6 +61,8 @@ class PhotoController extends Controller
      */
     public function destroy(Photo $photo)
     {
+        $this->authorize('delete', $photo);
+
         $photo->delete();
 
         if (request()->wantsJson()) {
@@ -75,6 +77,8 @@ class PhotoController extends Controller
      */
     public function setCover(Photo $photo)
     {
+        $this->authorize('update', $photo);
+
         Photo::where('photoable_type', $photo->photoable_type)
             ->where('photoable_id', $photo->photoable_id)
             ->update(['is_cover' => false]);

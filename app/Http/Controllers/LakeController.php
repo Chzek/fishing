@@ -114,6 +114,8 @@ class LakeController extends Controller
      */
     public function edit(Lake $lake)
     {
+        $this->authorize('update', $lake);
+
         $lake->load('fishingZone');
         $nearbyLakes = Lake::nearby($lake->latitude, $lake->longitude, 2.0, $lake->id);
         $fishingZones = FishingZone::orderBy('code', 'asc')->get();
@@ -135,8 +137,9 @@ class LakeController extends Controller
      */
     public function update(UpdateLakeRequest $request, Lake $lake, UpdateLakeAction $updateLakeAction)
     {
-        $targetLake = Lake::find($request->id) ?? $lake;
-        $updatedLake = $updateLakeAction->execute($targetLake, $request->validated());
+        $this->authorize('update', $lake);
+
+        $updatedLake = $updateLakeAction->execute($lake, $request->validated());
 
         return redirect('/lake/' . $updatedLake->id);
     }
@@ -181,6 +184,8 @@ class LakeController extends Controller
      */
     public function destroy(Lake $lake)
     {
+        $this->authorize('delete', $lake);
+
         $lake->delete();
 
         return redirect('/lake')->with('status', 'Lake removed successfully.');

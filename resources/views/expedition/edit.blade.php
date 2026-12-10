@@ -16,7 +16,7 @@
             <a href="/expedition/{{ $expedition->id }}" class="text-xs font-semibold text-slate-500 hover:text-slate-700 bg-slate-100 px-3 py-1.5 rounded-xl border border-slate-200">Return</a>
         </div>
 
-        <form action="{{ url('/expedition') }}" method="POST" class="space-y-4">
+        <form action="{{ url('/expedition/' . $expedition->id) }}" method="POST" class="space-y-4">
             @csrf
             @method('PUT')
             <input type="hidden" name="id" value="{{ $expedition->id }}">

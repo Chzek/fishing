@@ -26,7 +26,8 @@ class AnglerControllerTest extends TestCase
     #[Test]
     public function it_can_create_an_angler()
     {
-        $this->be($this->user);
+        $admin = User::factory()->create(['type' => User::ADMIN_TYPE]);
+        $this->be($admin);
 
         $payload = [
             'firstName' => 'Arthur',
@@ -63,9 +64,10 @@ class AnglerControllerTest extends TestCase
     #[Test]
     public function it_can_update_an_angler_without_avatar()
     {
-        $this->be($this->user);
+        $admin = User::factory()->create(['type' => User::ADMIN_TYPE]);
+        $this->be($admin);
 
-        $response = $this->put('/angler', [
+        $response = $this->put('/angler/' . $this->angler->id, [
             'id' => $this->angler->id,
             'firstName' => 'Updated',
             'middleName' => $this->angler->middleName,
@@ -108,7 +110,8 @@ class AnglerControllerTest extends TestCase
     #[Test]
     public function it_can_create_an_angler_without_middle_name()
     {
-        $this->be($this->user);
+        $admin = User::factory()->create(['type' => User::ADMIN_TYPE]);
+        $this->be($admin);
 
         $data = [
             'firstName' => 'Sammy',
@@ -143,7 +146,8 @@ class AnglerControllerTest extends TestCase
     #[Test]
     public function authenticated_user_can_view_create_angler_form()
     {
-        $this->be($this->user);
+        $admin = User::factory()->create(['type' => User::ADMIN_TYPE]);
+        $this->be($admin);
 
         $response = $this->get('/angler/create');
         $response->assertStatus(200);
@@ -155,7 +159,8 @@ class AnglerControllerTest extends TestCase
     #[Test]
     public function authenticated_user_can_view_edit_angler_form()
     {
-        $this->be($this->user);
+        $admin = User::factory()->create(['type' => User::ADMIN_TYPE]);
+        $this->be($admin);
 
         $response = $this->get('/angler/' . $this->angler->id . '/edit');
         $response->assertStatus(200);
@@ -168,7 +173,8 @@ class AnglerControllerTest extends TestCase
     #[Test]
     public function authenticated_user_can_delete_an_angler()
     {
-        $this->be($this->user);
+        $admin = User::factory()->create(['type' => User::ADMIN_TYPE]);
+        $this->be($admin);
 
         $angler = Angler::factory()->create();
 
