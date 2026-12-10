@@ -266,4 +266,51 @@ class SecurityWaveTwoHardeningTest extends TestCase
             ->get(route('admin.backups.download', ['disk' => 'backups', 'file' => 'not-an-archive.txt']))
             ->assertStatus(400);
     }
+
+    // -------------------------------------------------------------------------
+    // Wave 1-2 Medium Security & Operational Hardening
+    // -------------------------------------------------------------------------
+
+    #[Test]
+    public function login_and_password_reset_endpoints_are_rate_limited(): void
+    {
+        for ($i = 0; $i < 5; $i++) {
+            $this->post('/login', [
+                'email' => 'nobody@example.com',
+                'password' => 'wrong-password',
+            ])->assertStatus(302);
+        }
+
+        $this->post('/login', [
+            'email' => 'nobody@example.com',
+            'password' => 'wrong-password',
+        ])->assertStatus(429);
+    }
+
+    #[Test]
+    public function user_role_cannot_be_mass_assigned_and_security_defaults_and_queue_tables_exist(): void
+    {
+        $user = User::create([
+            'name' => 'Mass Assign Probe',
+            'email' => 'mass-assign-probe@example.com',
+            'password' => bcrypt('strongpass123'),
+            'type' => User::ADMIN_TYPE,
+        ]);
+
+        $this->assertFalse($user->fresh()->isAdmin());
+        $this->assertSame('lax', config('session.same_site'));
+        $this->assertNotSame('*', config('app.trusted_proxies'));
+        $this->assertTrue(\Illuminate\Support\Facades\Schema::hasTable('jobs'));
+        $this->assertTrue(\Illuminate\Support\Facades\Schema::hasTable('failed_jobs'));
+        $this->assertTrue(is_subclass_of(\Fishinglog\Listeners\FetchCatchWeatherListener::class, \Illuminate\Contracts\Queue\ShouldQueue::class));
+
+        $admin = User::factory()->create(['type' => User::ADMIN_TYPE]);
+        $this->actingAs($admin)
+            ->post('/admin/users/quick-add', [
+                'name' => 'Short Pass',
+                'email' => 'shortpass@example.com',
+                'password' => '123456',
+            ])
+            ->assertSessionHasErrors('password');
+    }
 }

@@ -99,12 +99,12 @@ _Completed P3 initiatives: PHP 8.3.37 Runtime Alignment across Sail/NAS/CI and Z
 - **Description**:
   - Extend the completed 264-page historical Cabin Journal pipeline (`JournalTranscriptionService`) with an authenticated browser upload workflow for photographing and transcribing new physical cabin journal pages at the end of future trips.
 
-#### 3. Low-Bandwidth Chunked NAS Outbox Push & Scheduled Sync Health Webhook
+#### 2. Low-Bandwidth Chunked NAS Outbox Push & Scheduled Sync Health Webhook
 - **Agents**: `nas-sync-architect`
 - **Impact**: **Medium** (Remote Data Integrity)
 - **Description**: Add chunked outbox streaming (50 records per payload) for low-bandwidth cellular / boat satellite connections, and add a scheduled health monitor triggering notifications if NAS sync is unreachable or failing for >24 hours.
 
-#### 4. Automated Backup Verification & Restore Drill Command (`backup:verify`)
+#### 3. Automated Backup Verification & Restore Drill Command (`backup:verify`)
 - **Agents**: `laravel-architect`
 - **Impact**: **Low-Medium** (Disaster Recovery Verification)
 - **Description**: Create an `artisan backup:verify` command that unzips recent Spatie backup archives in a temporary staging environment to verify SQL dump validity and image asset completeness.
@@ -786,6 +786,19 @@ _Completed P3 initiatives: PHP 8.3.37 Runtime Alignment across Sail/NAS/CI and Z
       * Added 7 comprehensive security regression tests in [`tests/Feature/SecurityWaveTwoHardeningTest.php`](file:///home/gmroczek/git/fishing/tests/Feature/SecurityWaveTwoHardeningTest.php).
       * Passed Larastan Level 5 with **0 errors across 166 files**.
       * Passed full PHPUnit test suite on Sail PHP 8.3.37 (**404 passed, 1,852 assertions**) with **0 failures**.
+
+74. **Wave 1 & Wave 2 Security Completion & Synology NAS Operations (Auth Throttling, Security Headers, Database Queues & Automated Scheduler)**:
+    - **Medium & Defense-in-Depth Security Hardening**:
+      * Added brute-force rate limiting (`throttle:5,1` on `POST /login`, `/password/email`, `/password/reset`; `throttle:10,1` on `/register/invited`) in [`routes/web.php`](file:///home/gmroczek/git/fishing/routes/web.php).
+      * Set `session.same_site` default to `'lax'` in [`config/session.php`](file:///home/gmroczek/git/fishing/config/session.php), defaulted Telescope disabled outside `local` in [`config/telescope.php`](file:///home/gmroczek/git/fishing/config/telescope.php), replaced wildcard `TrustProxies = '*'` with RFC1918/loopback subnets in [`TrustProxies.php`](file:///home/gmroczek/git/fishing/app/Http/Middleware/TrustProxies.php) and [`config/app.php`](file:///home/gmroczek/git/fishing/config/app.php).
+      * Removed privileged fields (`type`, `id`, `sync_status`, `synced_at`) from `User::$fillable` ([`User.php`](file:///home/gmroczek/git/fishing/app/Models/User.php)), standardized `min:8` password length in `AdminQuickAddController` and `ResetPasswordController`, added HTTP security headers (`X-Frame-Options`, `X-Content-Type-Options`, `Referrer-Policy`, `Permissions-Policy`) to [`synology-nas-deploy/nginx.conf`](file:///home/gmroczek/git/fishing/synology-nas-deploy/nginx.conf), and excluded sensitive admin/sync/auth/livewire paths from Service Worker caching in [`public/sw.js`](file:///home/gmroczek/git/fishing/public/sw.js) (`fishinglog-v4`).
+    - **Dependency Hygiene & Synology NAS Background Infrastructure**:
+      * Declared `"livewire/livewire": "^4.0"` explicitly in [`composer.json`](file:///home/gmroczek/git/fishing/composer.json) (no longer solely transitive via `laravel/pulse`).
+      * Added idempotent `jobs` and `failed_jobs` migrations, added `QUEUE_CONNECTION=sync` to [`phpunit.xml`](file:///home/gmroczek/git/fishing/phpunit.xml), queued [`FetchCatchWeatherListener.php`](file:///home/gmroczek/git/fishing/app/Listeners/FetchCatchWeatherListener.php) (`ShouldQueue`), and added `$timeout = 300` to [`SyncNasJob.php`](file:///home/gmroczek/git/fishing/app/Jobs/SyncNasJob.php).
+      * Updated [`synology-nas-deploy/docker-compose.yml`](file:///home/gmroczek/git/fishing/synology-nas-deploy/docker-compose.yml) to bind Nginx to loopback (`127.0.0.1:8085:80`) and add shared-image `fishinglog_worker` (`queue:work`) and `fishinglog_scheduler` (`schedule:work` enabling automated nightly Spatie backups) containers; updated [`synology-nas-deploy/update_nas.sh`](file:///home/gmroczek/git/fishing/synology-nas-deploy/update_nas.sh) with `queue:restart`, container `safe.directory`, and `--no-deps app` for `Dockerfile.nas`-only rebuilds.
+    - **Automated Verification**:
+      * Verified `nginx -t`, `docker compose config -q`, `bash -n`, and Larastan Level 5 (**0 errors across 166 files**).
+      * Passed full PHPUnit test suite on Sail PHP 8.3.37 (**406 passed, 1,866 assertions**) with **0 failures**.
 
 
 

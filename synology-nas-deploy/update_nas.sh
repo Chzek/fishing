@@ -68,13 +68,17 @@ NEW_SHA="$("$GIT_BIN" rev-parse HEAD)"
 echo "--> Active commit: ${NEW_SHA} (previous: ${PREV_SHA:-none})"
 
 # 2. Detect infrastructure file changes before syncing NAS deployment configs to project root
-NEEDS_REBUILD=0
+NEEDS_COMPOSE_UP=0
+NEEDS_APP_REBUILD=0
 NEEDS_NGINX_RELOAD=0
 
 if [ -n "$PREV_SHA" ] && [ "$PREV_SHA" != "$NEW_SHA" ]; then
     CHANGED_FILES="$("$GIT_BIN" diff --name-only "$PREV_SHA" "$NEW_SHA" 2>/dev/null || true)"
-    if printf '%s\n' "$CHANGED_FILES" | grep -Eq '^synology-nas-deploy/(Dockerfile(\.nas)?|docker-compose\.yml)$'; then
-        NEEDS_REBUILD=1
+    if printf '%s\n' "$CHANGED_FILES" | grep -Eq '^synology-nas-deploy/docker-compose\.yml$'; then
+        NEEDS_COMPOSE_UP=1
+    fi
+    if printf '%s\n' "$CHANGED_FILES" | grep -Eq '^synology-nas-deploy/Dockerfile(\.nas)?$'; then
+        NEEDS_APP_REBUILD=1
     fi
     if printf '%s\n' "$CHANGED_FILES" | grep -Eq '^synology-nas-deploy/nginx\.conf$'; then
         NEEDS_NGINX_RELOAD=1
@@ -84,10 +88,10 @@ fi
 # Also check whether root deployment files have drifted from synology-nas-deploy/
 if [ -d "synology-nas-deploy" ]; then
     if [ -f "synology-nas-deploy/docker-compose.yml" ] && ! cmp -s "synology-nas-deploy/docker-compose.yml" "docker-compose.yml" 2>/dev/null; then
-        NEEDS_REBUILD=1
+        NEEDS_COMPOSE_UP=1
     fi
     if [ -f "synology-nas-deploy/Dockerfile.nas" ] && ! cmp -s "synology-nas-deploy/Dockerfile.nas" "Dockerfile.nas" 2>/dev/null; then
-        NEEDS_REBUILD=1
+        NEEDS_APP_REBUILD=1
     fi
     if [ -f "synology-nas-deploy/nginx.conf" ] && ! cmp -s "synology-nas-deploy/nginx.conf" "nginx.conf" 2>/dev/null; then
         NEEDS_NGINX_RELOAD=1
@@ -133,10 +137,21 @@ if [ "${#DOCKER_CMD[@]}" -gt 0 ]; then
 fi
 
 # 3. Rebuild/recreate containers if Dockerfile.nas or docker-compose.yml changed
-if [ "$NEEDS_REBUILD" -eq 1 ]; then
+if [ "$NEEDS_COMPOSE_UP" -eq 1 ] || [ "$NEEDS_APP_REBUILD" -eq 1 ]; then
     if [ "${#COMPOSE_CMD[@]}" -gt 0 ] && [ -f "docker-compose.yml" ]; then
-        echo "--> Infrastructure change detected (Dockerfile.nas / docker-compose.yml). Rebuilding and recreating containers..."
-        "${COMPOSE_CMD[@]}" up -d --build
+        if [ "$NEEDS_COMPOSE_UP" -eq 1 ]; then
+            echo "--> docker-compose.yml changed. Rebuilding and reconciling full container stack..."
+            "${COMPOSE_CMD[@]}" up -d --build
+        else
+            echo "--> Dockerfile.nas changed. Rebuilding app image without restarting webserver/mysql..."
+            "${COMPOSE_CMD[@]}" up -d --build --no-deps app
+            # Recreate worker & scheduler containers on the newly built image if defined
+            for svc in worker scheduler; do
+                if "${COMPOSE_CMD[@]}" config --services 2>/dev/null | grep -qx "$svc"; then
+                    "${COMPOSE_CMD[@]}" up -d --no-deps --force-recreate "$svc"
+                fi
+            done
+        fi
         # Wait briefly for the app container to reach running state before executing Artisan/Composer
         for _ in 1 2 3 4 5 6 7 8 9 10; do
             if "${DOCKER_CMD[@]}" ps --format '{{.Names}}' | grep -qx "$APP_CONTAINER"; then
@@ -160,9 +175,10 @@ if [ "$NEEDS_NGINX_RELOAD" -eq 1 ]; then
     fi
 fi
 
-# 5. Execute Laravel optimization, backup, migration, and permission hardening
+# 5. Execute Laravel optimization, backup, migration, queue restart, and permission hardening
 if [ "${#DOCKER_CMD[@]}" -gt 0 ] && "${DOCKER_CMD[@]}" ps --format '{{.Names}}' | grep -qx "$APP_CONTAINER"; then
     echo "--> Installing / updating Composer dependencies inside ${APP_CONTAINER}..."
+    "${DOCKER_CMD[@]}" exec "$APP_CONTAINER" git config --global --add safe.directory /var/www/html 2>/dev/null || true
     "${DOCKER_CMD[@]}" exec "$APP_CONTAINER" composer install --no-dev --optimize-autoloader --no-interaction
 
     echo "--> Clearing cached manifests and running pre-migration safety database backup..."
@@ -177,6 +193,7 @@ if [ "${#DOCKER_CMD[@]}" -gt 0 ] && "${DOCKER_CMD[@]}" ps --format '{{.Names}}' 
     "${DOCKER_CMD[@]}" exec "$APP_CONTAINER" php artisan config:clear
     "${DOCKER_CMD[@]}" exec "$APP_CONTAINER" php artisan route:clear
     "${DOCKER_CMD[@]}" exec "$APP_CONTAINER" php artisan view:clear
+    "${DOCKER_CMD[@]}" exec "$APP_CONTAINER" php artisan queue:restart 2>/dev/null || true
 
     echo "--> Tightening permissions on storage and bootstrap/cache (www-data:www-data, 775/664)..."
     "${DOCKER_CMD[@]}" exec "$APP_CONTAINER" chown -R www-data:www-data /var/www/html/storage /var/www/html/bootstrap/cache

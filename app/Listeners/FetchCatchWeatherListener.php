@@ -4,10 +4,17 @@ namespace Fishinglog\Listeners;
 
 use Fishinglog\Events\CatchLoggedEvent;
 use Fishinglog\Services\WeatherTelemetryService;
+use Illuminate\Contracts\Queue\ShouldQueue;
+use Illuminate\Queue\InteractsWithQueue;
 use Illuminate\Support\Facades\Log;
 
-class FetchCatchWeatherListener
+class FetchCatchWeatherListener implements ShouldQueue
 {
+    use InteractsWithQueue;
+
+    public int $tries = 3;
+
+    public int $backoff = 30;
     /**
      * Create the event listener.
      */

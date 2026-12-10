@@ -35,9 +35,9 @@ This guide documents the complete end-to-end production deployment process for h
 
 The `synology-nas-deploy/` directory contains all required production configuration files and deployment scripts:
 
-- **`docker-compose.yml`**: Configures `app` (PHP 8.3.37-FPM), `webserver` (`nginx:1.30.7-alpine` on port 8085), and `mysql` (MySQL 8.0).
-- **`Dockerfile.nas`** (and `Dockerfile`): Custom Alpine PHP 8.3.37-FPM container with Composer, GD, PDO, ZIP, BCMath, and security hardening (`session.upload_progress.enabled=Off`, `zend.exception_ignore_args=On`, `expose_php=Off`).
-- **`nginx.conf`**: Nginx webserver config passing FastCGI and `X-Forwarded-Proto` HTTPS headers.
+- **`docker-compose.yml`**: Configures `app` (PHP 8.3.37-FPM), `worker` (`queue:work` background worker), `scheduler` (`schedule:work` for nightly automated backups), `webserver` (`nginx:1.30.7-alpine` bound to `127.0.0.1:8085`), and `mysql` (MySQL 8.0).
+- **`Dockerfile.nas`** (and `Dockerfile`): Custom Alpine PHP 8.3.37-FPM container with Composer, GD, PDO, ZIP, BCMath, `mariadb-client` + `mariadb-connector-c` (`mysqldump`), and security hardening (`session.upload_progress.enabled=Off`, `zend.exception_ignore_args=On`, `expose_php=Off`).
+- **`nginx.conf`**: Hardened Nginx webserver config (front-controller-only PHP execution, static-only `/storage/`, HTTP security headers, `server_tokens off`, and `X-Forwarded-Proto` HTTPS forwarding).
 - **`.env.nas`**: Production environment configuration template (placeholders only; never commit real secrets).
 - **`update_nas.sh`**: Main NAS deployment script (fetches `origin/production` by default, rebuilds containers or reloads Nginx on infra diffs, runs Composer, pre-migration DB backup, migrations, cache clears, and permission hardening).
 - **`poll_nas_deploy.sh`**: Idempotent DSM Task Scheduler polling wrapper with exclusive locking, silent no-op checks, and rotating timestamped logs.
@@ -78,7 +78,7 @@ To avoid browser drag-and-drop file loss when uploading folders via File Station
    - **Path**: `/docker/fishinglog`
    - **Source**: Select *Use existing docker-compose.yml*.
 4. Click **Next** → **Done**.
-5. Wait for containers (`fishinglog_app`, `fishinglog_web`, `fishinglog_db`) to show status **Healthy / Running**.
+5. Wait for containers (`fishinglog_app`, `fishinglog_worker`, `fishinglog_scheduler`, `fishinglog_web`, `fishinglog_db`) to show status **Healthy / Running**.
 
 ---
 

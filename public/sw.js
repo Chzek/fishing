@@ -1,5 +1,18 @@
-const CACHE_NAME = 'fishinglog-v3';
+const CACHE_NAME = 'fishinglog-v4';
 const MAP_CACHE_NAME = 'fishinglog-map-tiles-v1';
+
+// Never cache sensitive admin, sync, telemetry, auth, or livewire endpoints in the browser Cache Storage
+const NON_CACHEABLE_PATH_PREFIXES = [
+  '/admin',
+  '/api/v1/sync',
+  '/pulse',
+  '/telescope',
+  '/livewire',
+  '/login',
+  '/logout',
+  '/password',
+  '/register',
+];
 
 const STATIC_ASSETS = [
   '/',
@@ -53,6 +66,12 @@ self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET') return;
 
   const url = event.request.url;
+  const parsedUrl = new URL(url);
+
+  // Bypass service worker cache entirely for sensitive/admin/sync/auth paths
+  if (parsedUrl.origin === self.location.origin && NON_CACHEABLE_PATH_PREFIXES.some((prefix) => parsedUrl.pathname.startsWith(prefix))) {
+    return;
+  }
 
   // 1. Intercept map tile requests for offline spatial tile caching
   if (url.includes('arcgisonline.com') || url.includes('opentopomap.org') || url.includes('tile.openstreetmap.org') || url.includes('/tile/')) {
