@@ -603,7 +603,7 @@ _Completed P3 initiatives: PHP 8.3.37 Runtime Alignment & Zero-SSH Pull Deployme
 
 </details>
 
-### Recent Completed Milestones (#65–#78)
+### Recent Completed Milestones (#65–#79)
 
 65. **Security Maintenance & Dependency Hygiene (P1.3)**:
     - **NPM Vulnerability Remediation**:
@@ -847,3 +847,11 @@ _Completed P3 initiatives: PHP 8.3.37 Runtime Alignment & Zero-SSH Pull Deployme
     - **Automated Verification**:
       * Added 4 targeted regression tests in [`tests/Feature/WaveThreePerformanceAndCorrectnessTest.php`](file:///home/gmroczek/git/fishing/tests/Feature/WaveThreePerformanceAndCorrectnessTest.php).
       * Verified Vite production build (`public/build/assets/app-BUUEoenq.js`), Larastan Level 5 (**0 errors across 164 files**), and full PHPUnit test suite on Sail PHP 8.3.37 (**410 passed, 1,878 assertions**) with **0 failures**.
+
+79. **Synology DSM Graceful Container Stops & In-Container Queue Worker Supervision**:
+    - **Graceful Container Manager Pre-Stop (`synowebapi`)**:
+      * Added `graceful_stop_synology_containers()` to [`synology-nas-deploy/update_nas.sh`](file:///home/gmroczek/git/fishing/synology-nas-deploy/update_nas.sh) to build updated images first (keeping the live site up during builds) and then gracefully stop target containers via Synology's native `synowebapi --exec api=SYNO.Docker.Container version=1 method=stop` before `docker compose up -d --no-build` recreates them, preventing false-positive DSM *"Container stopped unexpectedly"* alert emails while preserving real crash notifications.
+    - **In-Container Worker Supervision Loop**:
+      * Updated `fishinglog_worker` in [`synology-nas-deploy/docker-compose.yml`](file:///home/gmroczek/git/fishing/synology-nas-deploy/docker-compose.yml) to wrap `php artisan queue:work --max-time=3600` in a POSIX `/bin/sh` loop with `TERM`/`INT`/`QUIT` signal forwarding so hourly memory recycles and deploy-time `queue:restart` recycle the PHP worker process inside the running container without stopping PID 1.
+    - **Verification**:
+      * Verified `bash -n`, `docker compose config`, runtime Docker Compose `$$` escaping, Alpine BusyBox `sh` recycle + `SIGTERM` forwarding (`exit 0`), and mocked `synowebapi` stop ordering.

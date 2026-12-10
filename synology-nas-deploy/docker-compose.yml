@@ -21,7 +21,19 @@ services:
     image: fishinglog-app:latest
     container_name: fishinglog_worker
     restart: always
-    command: php artisan queue:work --sleep=3 --tries=3 --timeout=300 --max-time=3600
+    command:
+      - /bin/sh
+      - -c
+      - >-
+        child=0;
+        trap '[ "$$child" -ne 0 ] && kill -TERM "$$child" 2>/dev/null && wait "$$child"; exit 0' TERM INT QUIT;
+        while true; do
+          php artisan queue:work --sleep=3 --tries=3 --timeout=300 --max-time=3600 &
+          child=$$!;
+          wait "$$child" || true;
+          child=0;
+          sleep 2;
+        done
     volumes:
       - .:/var/www/html
     environment:

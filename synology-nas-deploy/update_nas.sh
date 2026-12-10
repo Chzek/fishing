@@ -8,12 +8,14 @@
 set -euo pipefail
 
 # Ensure common Synology DSM package paths are available in non-interactive shells
-export PATH="${PATH:+$PATH:}/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin:/var/packages/Git/target/bin:/var/packages/Git/target/usr/bin:/var/packages/ContainerManager/target/usr/bin:/var/packages/Docker/target/usr/bin"
+export PATH="${PATH:+$PATH:}/usr/syno/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin:/var/packages/Git/target/bin:/var/packages/Git/target/usr/bin:/var/packages/ContainerManager/target/usr/bin:/var/packages/Docker/target/usr/bin"
 
 BRANCH="${1:-${DEPLOY_BRANCH:-production}}"
 REPO_URL="${DEPLOY_REPO_URL:-https://github.com/Chzek/fishing.git}"
 APP_CONTAINER="${DEPLOY_APP_CONTAINER:-fishinglog_app}"
 WEB_CONTAINER="${DEPLOY_WEB_CONTAINER:-fishinglog_web}"
+WORKER_CONTAINER="${DEPLOY_WORKER_CONTAINER:-fishinglog_worker}"
+SCHEDULER_CONTAINER="${DEPLOY_SCHEDULER_CONTAINER:-fishinglog_scheduler}"
 
 echo "=================================================="
 echo "    Synology NAS Application Update Script        "
@@ -136,19 +138,61 @@ if [ "${#DOCKER_CMD[@]}" -gt 0 ]; then
     fi
 fi
 
+# Gracefully stop running containers through Synology Container Manager's Web API (synowebapi)
+# before Docker Compose recreates them so DSM records an intentional stop instead of emailing
+# false-positive "Container stopped unexpectedly" notifications.
+graceful_stop_synology_containers() {
+    local synowebapi_bin=""
+    if command -v synowebapi >/dev/null 2>&1; then
+        synowebapi_bin="$(command -v synowebapi)"
+    elif [ -x "/usr/syno/bin/synowebapi" ]; then
+        synowebapi_bin="/usr/syno/bin/synowebapi"
+    else
+        return 0
+    fi
+
+    local syno_cmd=("$synowebapi_bin")
+    if [ "$(id -u)" -ne 0 ]; then
+        if sudo -n "$synowebapi_bin" --help >/dev/null 2>&1; then
+            syno_cmd=(sudo "$synowebapi_bin")
+        else
+            return 0
+        fi
+    fi
+
+    local container
+    for container in "$@"; do
+        [ -z "$container" ] && continue
+        if "${DOCKER_CMD[@]}" ps --format '{{.Names}}' | grep -qx "$container"; then
+            echo "--> Gracefully stopping ${container} via Synology Container Manager API..."
+            "${syno_cmd[@]}" --exec api=SYNO.Docker.Container version=1 method=stop "name=\"${container}\"" >/dev/null 2>&1 || true
+            for _ in 1 2 3 4 5 6 7 8 9 10; do
+                if ! "${DOCKER_CMD[@]}" ps --format '{{.Names}}' | grep -qx "$container"; then
+                    break
+                fi
+                sleep 1
+            done
+        fi
+    done
+}
+
 # 3. Rebuild/recreate containers if Dockerfile.nas or docker-compose.yml changed
 if [ "$NEEDS_COMPOSE_UP" -eq 1 ] || [ "$NEEDS_APP_REBUILD" -eq 1 ]; then
     if [ "${#COMPOSE_CMD[@]}" -gt 0 ] && [ -f "docker-compose.yml" ]; then
         if [ "$NEEDS_COMPOSE_UP" -eq 1 ]; then
-            echo "--> docker-compose.yml changed. Rebuilding and reconciling full container stack..."
-            "${COMPOSE_CMD[@]}" up -d --build
+            echo "--> docker-compose.yml changed. Building updated image before graceful stop & reconcile..."
+            "${COMPOSE_CMD[@]}" build
+            graceful_stop_synology_containers "$WORKER_CONTAINER" "$SCHEDULER_CONTAINER" "$WEB_CONTAINER" "$APP_CONTAINER"
+            "${COMPOSE_CMD[@]}" up -d --no-build
         else
-            echo "--> Dockerfile.nas changed. Rebuilding app image without restarting webserver/mysql..."
-            "${COMPOSE_CMD[@]}" up -d --build --no-deps app
+            echo "--> Dockerfile.nas changed. Building app image before graceful stop & recreate (webserver/mysql untouched)..."
+            "${COMPOSE_CMD[@]}" build app
+            graceful_stop_synology_containers "$WORKER_CONTAINER" "$SCHEDULER_CONTAINER" "$APP_CONTAINER"
+            "${COMPOSE_CMD[@]}" up -d --no-build --no-deps app
             # Recreate worker & scheduler containers on the newly built image if defined
             for svc in worker scheduler; do
                 if "${COMPOSE_CMD[@]}" config --services 2>/dev/null | grep -qx "$svc"; then
-                    "${COMPOSE_CMD[@]}" up -d --no-deps --force-recreate "$svc"
+                    "${COMPOSE_CMD[@]}" up -d --no-build --no-deps --force-recreate "$svc"
                 fi
             done
         fi
