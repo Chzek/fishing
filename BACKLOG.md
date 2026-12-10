@@ -6,15 +6,15 @@ This backlog tracks technical debt resolution, architecture refactoring, and fea
 
 ## 🎯 Active Priority Roadmap (Ranked by Impact & Value)
 
-### 🏆 Priority 1 (P1): Navigation Ergonomics, UI Polish & Authentication
+### 🏆 Priority 1 (P1): Navigation Ergonomics, UI Polish, Security & Authentication
 
-_All Priority 1 initiatives completed. See Completed Modernization Initiatives #62, #63, and #64 below._
+_All Priority 1 initiatives and Security/Operations Waves 1–3 are completed. See Completed Milestones #65–#67 and #75–#78 below._
 
 ---
 
 ### 🚀 Priority 2 (P2): Tactical Intelligence, UI/UX & Spatial Visualizations
 
-_Completed P2 initiatives: P2.5 Interactive JavaScript Telemetry Visualizations (#65), Lake Show Query Consolidation, `AnglerTelemetryService`, Action Class Standardization (`UpdateCatchRecordAction`, `CreateLakeAction`, `UpdateLakeAction`), and Catch Directory Weather Hydration Optimization (#68)._
+_Completed P2 initiatives: Interactive JavaScript Telemetry Visualizations (#68), Lake Show Query Consolidation, `AnglerTelemetryService`, Action Class Standardization (`UpdateCatchRecordAction`, `CreateLakeAction`, `UpdateLakeAction`), Catch Directory Weather Hydration Optimization (#71), and Wave 3 Query/Index Optimization (#78)._
 
 #### 1. Map Explorer Context Menu: 1-Click "Create Lake" & "Quick Catch" Pinning
 - **Agents**: `ui-ux-auditor`, `livewire-architect`
@@ -36,7 +36,7 @@ _Completed P2 initiatives: P2.5 Interactive JavaScript Telemetry Visualizations 
 - **Agents**: `ui-ux-auditor`, `tailwindcss-development`
 - **Impact**: **Medium-High** (Visual Consistency & Night/Dawn Boat Readability)
 - **Description**:
-  - Complete `dark:` utility token coverage across remaining secondary views that currently render hardcoded light surfaces (`bg-white`, `bg-slate-50`, `text-slate-900`):
+  - Complete `dark:` utility token coverage across remaining ~22 secondary views that currently render hardcoded light surfaces (`bg-white`, `bg-slate-50`, `text-slate-900`) and badge class helpers in [`WeatherTelemetryService.php`](file:///home/gmroczek/git/fishing/app/Services/WeatherTelemetryService.php):
     * Catch Detail Dossier (`resources/views/record/show.blade.php`)
     * Global Omnibox Search Results (`resources/views/search/index.blade.php`)
     * Entity Create & Edit Forms (`record/edit.blade.php`, `lake/create.blade.php`, `lake/edit.blade.php`, `expedition/create.blade.php`, `expedition/edit.blade.php`)
@@ -78,20 +78,11 @@ _Completed P2 initiatives: P2.5 Interactive JavaScript Telemetry Visualizations 
   * **Modern Alpha Format**: Convert assets to transparent `.webp` / `.png` with lossless compression, updated in `FishBreed` model fallback resolution.
   * **Subtle Dark Mode Glow / Drop Shadow**: Apply subtle ambient illumination filters so dark-scaled species (e.g., Largemouth Bass, Walleye) remain distinctly visible against dark slate backgrounds.
 
-#### 9. Humminbird Helix AutoChart Live & Custom Sonar Bathymetry Ingestion
-- **Agents**: `seasoned-angler-advisor`, `laravel-architect`, `ui-ux-auditor`
-- **Impact**: **High** (Custom Fishery Intelligence & Depth Mapping)
-- **Description**: Build an ingestion pipeline for personal Humminbird Helix AutoChart Live sonar data (`acdata` folder / AutoChart Zero Line SD card, AutoChart PC exports, CSV/XYZ soundings, and GeoJSON contour vectors):
-  * **File Ingestion & Parsing**: Support uploading AutoChart exports (XYZ soundings `[Lat, Lng, Depth, Hardness]`, `.acd` track logs, and shapefile/GeoJSON contour layers).
-  * **Lake Association & Storage**: Link imported contour maps and depth points directly to specific `Lake` records in the database.
-  * **Interactive Map Layer**: Render private, high-definition (1-foot / 3-foot) bathymetric contours on both the **Map Explorer** (`/map/explorer`) and **Lake Dossier** (`/lake/{id}`) with custom color ramping, depth labels in feet, and bottom hardness / weedline overlays.
-  * **Offline Support**: Integrate custom lake contours into the Offline Region Downloader (`/map/offline`) for 100% offline navigation out on the water.
-
 ---
 
-### 🛠️ Priority 3 (P3): Gamification, AI Intelligence, Synology NAS & DevOps
+### 🛠️ Priority 3 (P3): Gamification, AI Intelligence, Architecture, Synology NAS & DevOps
 
-_Completed P3 initiatives: PHP 8.3.37 Runtime Alignment across Sail/NAS/CI and Zero-SSH Test-Gated Pull Deployment (#71)._
+_Completed P3 initiatives: PHP 8.3.37 Runtime Alignment & Zero-SSH Pull Deployment (#74), and NAS Database Queue Worker & Automated `schedule:work` Nightly Backups (#77)._
 
 #### 1. In-Browser Cabin Journal Page Upload & Live AI Transcription UI (`/journal/create`)
 - **Agents**: `laravel-architect`, `ui-ux-auditor`
@@ -109,14 +100,45 @@ _Completed P3 initiatives: PHP 8.3.37 Runtime Alignment across Sail/NAS/CI and Z
 - **Impact**: **Low-Medium** (Disaster Recovery Verification)
 - **Description**: Create an `artisan backup:verify` command that unzips recent Spatie backup archives in a temporary staging environment to verify SQL dump validity and image asset completeness.
 
+#### 4. Controller & Sync Service Deduplication Refactoring
+- **Agents**: `laravel-architect`, `nas-sync-architect`
+- **Impact**: **Medium** (Maintainability & Single Source of Truth)
+- **Description**:
+  - Extract shared upsert and `modelMap` logic duplicated between [`SyncApiController.php`](file:///home/gmroczek/git/fishing/app/Http/Controllers/Api/v1/SyncApiController.php) and [`NasSyncService.php`](file:///home/gmroczek/git/fishing/app/Services/NasSyncService.php).
+  - Move aggregation queries in `AnglerStatsController` into `AnglerTelemetryService`, route `LureController` through `CreateLureVariantAction`, and replace the hardcoded 20-species benchmark map in [`FishController.php`](file:///home/gmroczek/git/fishing/app/Http/Controllers/FishController.php) with database-backed `FishBreed` attributes.
+
+#### 5. Frontend Asset Scoping & PWA Vite Precache Optimization
+- **Agents**: `ui-ux-auditor`, `livewire-architect`
+- **Impact**: **Low-Medium** (Page Load Speed & Offline Resilience)
+- **Description**:
+  - Page-scope `leaflet.js` and `leaflet.css` out of global [`layouts/app.blade.php`](file:///home/gmroczek/git/fishing/resources/views/layouts/app.blade.php) into map-enabled views (`@push('scripts')` / `@push('styles')`) so non-map pages avoid render-blocking Leaflet downloads.
+  - Add Vite `/build/assets/*` bundle precaching to [`public/sw.js`](file:///home/gmroczek/git/fishing/public/sw.js) for true cold-boot offline rendering.
+
+#### 6. NAS Container Hardening, Telescope Dev-Scoping & Sync Matrix Query Batching
+- **Agents**: `laravel-architect`, `nas-sync-architect`, `query-profiler-optimizer`
+- **Impact**: **Low-Medium** (Defense-in-Depth & Production Efficiency)
+- **Description**:
+  - Move `laravel/telescope` from `require` to `require-dev` in [`composer.json`](file:///home/gmroczek/git/fishing/composer.json) with conditional `TelescopeServiceProvider` registration so production images stay lean.
+  - Narrow `fishinglog_web` volume mounts in [`synology-nas-deploy/docker-compose.yml`](file:///home/gmroczek/git/fishing/synology-nas-deploy/docker-compose.yml) to read-only `public/` and `storage/app/public/` paths.
+  - Batch `NasSyncService::getDetailedModelMatrix()` (currently 85 queries across 17 models) into grouped conditional-sum queries.
+
 ---
 
-### ⏳ Deferred / Postponed (Future Consideration)
+### ⏳ Deferred / Future Epics (Postponed for Future Consideration)
 
 #### 1. Trophy Catch Brag Card Generator & Chartplotter GPX/CSV Export *(Deferred from P2.2)*
 - **Agents**: `ui-ux-auditor`, `laravel-architect`
 - **Impact**: **Medium-High** (Social Sharing & Marine Navigation Integration)
 - **Description**: Generate a downloadable high-resolution branded brag card (catch length/weight, lake, lure, solunar rating, photo) for social sharing, and implement 1-click GPX/CSV waypoint export formatted specifically for Garmin, Humminbird, and Lowrance chartplotters.
+
+#### 2. Humminbird Helix AutoChart Live & Custom Sonar Bathymetry Ingestion *(Deferred Multi-Sprint GIS Epic)*
+- **Agents**: `seasoned-angler-advisor`, `laravel-architect`, `ui-ux-auditor`
+- **Impact**: **High** (Custom Fishery Intelligence & Depth Mapping)
+- **Description**: Build an ingestion pipeline for personal Humminbird Helix AutoChart Live sonar data (`acdata` folder / AutoChart Zero Line SD card, AutoChart PC exports, CSV/XYZ soundings, and GeoJSON contour vectors):
+  * **File Ingestion & Parsing**: Support uploading AutoChart exports (XYZ soundings `[Lat, Lng, Depth, Hardness]`, `.acd` track logs, and shapefile/GeoJSON contour layers).
+  * **Lake Association & Storage**: Link imported contour maps and depth points directly to specific `Lake` records in the database.
+  * **Interactive Map Layer**: Render private, high-definition (1-foot / 3-foot) bathymetric contours on both the **Map Explorer** (`/map/explorer`) and **Lake Dossier** (`/lake/{id}`) with custom color ramping, depth labels in feet, and bottom hardness / weedline overlays.
+  * **Offline Support**: Integrate custom lake contours into the Offline Region Downloader (`/map/offline`) for 100% offline navigation out on the water.
 
 ---
 
@@ -135,6 +157,9 @@ _Completed P3 initiatives: PHP 8.3.37 Runtime Alignment across Sail/NAS/CI and Z
 ---
 
 ## 🏆 Completed Milestones (Merged into `master`)
+
+<details>
+<summary><strong>View Earlier Completed Milestones (#1–#64)</strong></summary>
 
 1. **Admin Overview Notifications & Activity Alerts Hub (P1.1)**:
    - Upgraded `/admin` notifications into a polymorphic, multi-source **Notifications & Activity Alerts Hub** displaying both user registration alerts and angling trophy milestones with live badge counters.
@@ -162,55 +187,55 @@ _Completed P3 initiatives: PHP 8.3.37 Runtime Alignment across Sail/NAS/CI and Z
    - Extended [`SolunarService.php`](file:///home/gmroczek/git/fishing/app/Services/SolunarService.php) with multi-day predictive window engine (`getMultiDayForecast`) computing 1–5 star ratings, peak trip feeding days, moon illumination/phases, and major/minor windows for 1 to 14 days.
    - Upgraded `@livewire('widgets.solunar-forecast')` with a compact, single-line horizontal trip outlook strip and reactive day switching across Expedition Dossiers (`/expedition/{id}`) and Lake Dossiers (`/lake/{id}`).
    - Covered with dedicated unit & feature tests in [`SolunarMultiDayForecastTest.php`](file:///home/gmroczek/git/fishing/tests/Unit/SolunarMultiDayForecastTest.php) and [`ExpeditionSolunarPlannerTest.php`](file:///home/gmroczek/git/fishing/tests/Feature/ExpeditionSolunarPlannerTest.php).
-2. **Barometric Pressure Velocity & Tactical Weather Trigger Badges (P1.2)**:
+6. **Barometric Pressure Velocity & Tactical Weather Trigger Badges (P1.2)**:
    - Extended [`WeatherTelemetryService.php`](file:///home/gmroczek/git/fishing/app/Services/WeatherTelemetryService.php) and [`LakeDailyWeather.php`](file:///home/gmroczek/git/fishing/app/Models/LakeDailyWeather.php) with 3-hour pressure velocity calculation ($\Delta P = P_{\text{hour}} - P_{\text{hour}-3}$) and 5-category tactical feeding classifications (Rapid Drop, Falling, Stable, Rising, Rapid Rise).
    - Created `<x-tacticalPressureBadge />` and upgraded `<x-barometerTrend />` with outdoor-tested badges, target depths, and lure/presentation recommendations across Catch Records (`/record/{id}`), Lake Dossiers (`/lake/{id}`), and Expedition recaps.
    - Tested with dedicated unit tests in [`BarometricPressureVelocityTest.php`](file:///home/gmroczek/git/fishing/tests/Unit/BarometricPressureVelocityTest.php).
-3. **AI Governance & Durable Codebase Conventions Bootstrap (`.ai/rules/`)**:
+7. **AI Governance & Durable Codebase Conventions Bootstrap (`.ai/rules/`)**:
    - Established permanent, path-scoped rule registry in [`.ai/rules/index.md`](file:///home/gmroczek/git/fishing/.ai/rules/index.md) and area rule files for Models, Actions & Services, Controllers & Form Requests, Livewire 3 & Frontend, Testing with Sail, and remote Synology NAS Synchronization.
    - Fully aligned with Antigravity's on-demand skills architecture in `.agents/skills/` and global project safety rules in `.agents/AGENTS.md`.
-4. **Native MySQL 8 Spatial Engine & Eloquent Geometry Integration (`matanyadaev/laravel-eloquent-spatial`)**:
+8. **Native MySQL 8 Spatial Engine & Eloquent Geometry Integration (`matanyadaev/laravel-eloquent-spatial`)**:
    - Integrated `matanyadaev/laravel-eloquent-spatial:^4.8` with native MySQL 8 `POINT` geometries (SRID 4326 WGS 84) on `lakes` and `records` tables.
    - Added `HasSpatial` trait and `'location' => Point::class` casting across [`Lake.php`](file:///home/gmroczek/git/fishing/app/Models/Lake.php) and [`Record.php`](file:///home/gmroczek/git/fishing/app/Models/Record.php).
    - Wired bidirectional automatic lifecycle synchronization between traditional `latitude`/`longitude` floats and spatial `Point` objects for 100% backward compatibility with existing web forms, APIs, and two-way Synology NAS synchronization.
    - Refactored `Lake::nearby()` to execute native spherical distance queries (`whereDistanceSphere`, `withDistanceSphere`, `orderByDistanceSphere`), eliminating legacy CPU-bound Haversine trigonometry.
    - Verified with dedicated feature tests ([`SpatialModelTest.php`](file:///home/gmroczek/git/fishing/tests/Feature/SpatialModelTest.php) and [`OfflineMapTest.php`](file:///home/gmroczek/git/fishing/tests/Feature/OfflineMapTest.php)).
-5. **Personal Best & Brag Board Trophy Cards Grayscale Watermark Graphics**:
+9. **Personal Best & Brag Board Trophy Cards Grayscale Watermark Graphics**:
    - Engineered scalable, vector Blade components ([`watermarkTapeMeasure.blade.php`](file:///home/gmroczek/git/fishing/resources/views/components/watermarkTapeMeasure.blade.php), [`watermarkDialScale.blade.php`](file:///home/gmroczek/git/fishing/resources/views/components/watermarkDialScale.blade.php), [`watermarkTopRod.blade.php`](file:///home/gmroczek/git/fishing/resources/views/components/watermarkTopRod.blade.php), [`watermarkLure.blade.php`](file:///home/gmroczek/git/fishing/resources/views/components/watermarkLure.blade.php), and [`watermarkPouringCan.blade.php`](file:///home/gmroczek/git/fishing/resources/views/components/watermarkPouringCan.blade.php)).
    - Features diagonal tape ribbons, vintage platform scale dials, deep-flex rod blanks with fly reels, tacklebox lure category watermarks (crankbait, spinnerbait, spoon, jig), and a clean minimalist pouring beer can homage ("BLUE") for empty bait states.
    - Seamlessly integrated across Personal Best cards on Lake Show, Expedition Show, Angler Profile, and User Profile views.
    - Covered with full Blade component test assertions in [`BladeComponentsTest.php`](file:///home/gmroczek/git/fishing/tests/Feature/BladeComponentsTest.php).
-6. **AI Development Infrastructure & Agent Skills Integration (`laravel/boost`)**:
+10. **AI Development Infrastructure & Agent Skills Integration (`laravel/boost`)**:
    - Installed `laravel/boost:^2.8` and `laravel/mcp` as development dependencies within Laravel Sail.
    - Configured [`boost.json`](file:///home/gmroczek/git/fishing/boost.json) and [`AGENTS.md`](file:///home/gmroczek/git/fishing/AGENTS.md) scoped specifically for **Antigravity**.
    - Integrated and synced upstream standard agent skills into [`.agents/skills/`](file:///home/gmroczek/git/fishing/.agents/skills) (`infer-conventions`, `laravel-best-practices`, `testing-best-practices`, `tailwindcss-development`, `pulse-development`, `deploying-to-cloud`).
    - Wired automated post-update synchronization hook (`"@php artisan boost:update --ansi"`) into [`composer.json`](file:///home/gmroczek/git/fishing/composer.json).
-7. **NAS Sync Multi-Chunk Media Streaming & SHA-256 Deduplication (`MediaSyncManager`)**:
+11. **NAS Sync Multi-Chunk Media Streaming & SHA-256 Deduplication (`MediaSyncManager`)**:
    - Engineered dedicated [`MediaSyncManager`](file:///home/gmroczek/git/fishing/app/Services/MediaSyncManager.php) service for high-performance two-tier synchronization between local instances and the Synology NAS server.
    - Replaced bloated in-memory base64 encoding with 1 MB binary chunk slicing (`/api/v1/sync/media/chunk`) and streaming downloads (`/api/v1/sync/media/download`), reducing peak PHP memory consumption by >75% and eliminating +33% base64 network overhead.
    - Integrated SHA-256 checksum verification and pre-upload hash comparison (`/api/v1/sync/media/verify`) for zero-overhead deduplication.
    - Maintained full backward compatibility with legacy `_base64` payloads from older sync clients.
    - Fully tested with comprehensive feature tests in [`NasMediaChunkSyncTest.php`](file:///home/gmroczek/git/fishing/tests/Feature/NasMediaChunkSyncTest.php), [`NasSyncServiceTest.php`](file:///home/gmroczek/git/fishing/tests/Feature/NasSyncServiceTest.php), and [`NasSyncApiTest.php`](file:///home/gmroczek/git/fishing/tests/Feature/NasSyncApiTest.php).
-8. **Species Tactical Angler Intelligence Hub & Trophy Records Hall of Fame (`/fish/{id}`)**:
+12. **Species Tactical Angler Intelligence Hub & Trophy Records Hall of Fame (`/fish/{id}`)**:
    - Transformed species dossier (`/fish/{id}`) into an Angler Intelligence Hub with unified dark hero styling (`bg-slate-900 border-slate-800`) and a 4-column KPI telemetry metrics row (Total Logged, Record Length, Record Weight, C&R Conservation rate).
    - Added Ontario Master Angler Benchmark bar, All-Time Length & Weight Champion spotlight cards, and Top 5 All-Time specimens ranking strip.
    - Built 4-Quadrant Tactical Matrix: Productive Tackle & Lures (categories, top models with PB, colorways), Waterbody Hotspot Rankings, Seasonal & Weather Triggers (water temp ranges, monthly catch curves, sky conditions), and Species Master Angler & C&R Ethics.
    - Integrated Waterbody Directory Table and direct link to pre-filtered Catch Logbook Directory (`/record/directory?species={id}`).
    - Covered with PHPUnit Feature tests ([`FishBreedControllerTest.php`](file:///home/gmroczek/git/fishing/tests/Feature/FishBreedControllerTest.php)) and Playwright E2E browser tests ([`species-dossier.spec.js`](file:///home/gmroczek/git/fishing/tests/e2e/species-dossier.spec.js)).
-9. **Interactive Tacklebox Category Trays & Color Variant Grid (`@livewire('tacklebox.lure-catalog')`)**:
+13. **Interactive Tacklebox Category Trays & Color Variant Grid (`@livewire('tacklebox.lure-catalog')`)**:
    - Built full-featured Telemetry & Depth-Tier Workstation Livewire 3 component in [`app/Livewire/Tacklebox/LureCatalog.php`](file:///home/gmroczek/git/fishing/app/Livewire/Tacklebox/LureCatalog.php) and [`resources/views/livewire/tacklebox/lure-catalog.blade.php`](file:///home/gmroczek/git/fishing/resources/views/livewire/tacklebox/lure-catalog.blade.php).
    - Features real-time multi-dimensional search & filtering (debounced query, category pills, brand selector, depth-zone pills: Surface 0ft, Shallow 1–5ft, Mid 6–10ft, Deep 10–20ft, Deep 20ft+).
    - Expandable Category Drawer Trays and Lure Model Cards with technical specs (Length, Weight, Depth range), Catch Efficiency Bars (verified catches & PB badges), and interactive Colorway Variant Grid powered by an intelligent tactical colorway swatch resolver on [`Lure.php`](file:///home/gmroczek/git/fishing/app/Models/Lure.php) (handling Coppertreuse, Twilight, Mud Minnow, Craw, Perch, etc.).
    - Integrated 1-Click "+ Log Catch" buttons on every variant firing `open-quick-catch` with pre-filled `lure_id` into the Global Quick Catch Modal.
    - Built inline "+ Add Colorway Variant" modal with comma-separated batch color creation via [`CreateLureVariantAction.php`](file:///home/gmroczek/git/fishing/app/Actions/Lures/CreateLureVariantAction.php), with automated brand prefix normalization to prevent duplicate brand entries in the `name` column.
    - Covered with PHPUnit Unit & Feature tests ([`LureTest.php`](file:///home/gmroczek/git/fishing/tests/Unit/LureTest.php), [`LureCatalogLivewireTest.php`](file:///home/gmroczek/git/fishing/tests/Feature/LureCatalogLivewireTest.php)) and Playwright E2E browser tests ([`tacklebox.spec.js`](file:///home/gmroczek/git/fishing/tests/e2e/tacklebox.spec.js)).
-10. **Global Quick Catch Slide-Over Drawer Modal (`@livewire('modals.quick-catch-modal')`)**:
+14. **Global Quick Catch Slide-Over Drawer Modal (`@livewire('modals.quick-catch-modal')`)**:
     - Created reactive Livewire 3 slide-over modal drawer mounted globally in [`resources/views/layouts/app.blade.php`](file:///home/gmroczek/git/fishing/resources/views/layouts/app.blade.php) with dark frosted backdrop and Option C Telemetry v2 styling.
     - Connected 1-tap catch logging triggers across Desktop Sidebar, Mobile Sticky Header, Floating Navigation Bar (+), Map Explorer Lake Drawer, and Expedition Trip Dossier via `$dispatch('open-quick-catch', { lake_id, expedition_id, ... })` and global keyboard shortcut (`Alt + C` or `Q`).
     - Built with lazy-loaded dropdown options, device geolocation GPS acquisition, tacklebox lure selector integration, and instant trophy personal best celebration notifications.
     - Dispatches reactive `catch-saved`, `refresh-records`, and `refresh-map` events to parent pages upon logging.
     - Covered with PHPUnit tests ([`QuickCatchModalLivewireTest.php`](file:///home/gmroczek/git/fishing/tests/Feature/QuickCatchModalLivewireTest.php)) and Playwright E2E browser tests ([`quick-catch-modal.spec.js`](file:///home/gmroczek/git/fishing/tests/e2e/quick-catch-modal.spec.js)).
-11. **Static Analysis & Strict Typing Auditing (`larastan/larastan`)**:
+15. **Static Analysis & Strict Typing Auditing (`larastan/larastan`)**:
     - Configured `larastan/larastan:^3.0` (PHPStan 2.x Level 5) in [`phpstan.neon`](file:///home/gmroczek/git/fishing/phpstan.neon) scanning `app/` and `routes/`.
     - Hardened all 13 Eloquent models with complete `@property` / `@property-read` docblocks and explicit relationship return types (`: BelongsTo`, `: HasMany`, `: HasManyThrough`, `: HasOne`, `: MorphMany`).
     - Hardened [`HasUuidAndSyncTracking`](file:///home/gmroczek/git/fishing/app/Traits/HasUuidAndSyncTracking.php) with `setAttribute()` to eliminate dynamic property mutations across all models.
@@ -218,77 +243,77 @@ _Completed P3 initiatives: PHP 8.3.37 Runtime Alignment across Sail/NAS/CI and Z
     - Annotated all JsonResource classes with `/** @mixin \Fishinglog\Models\<Model> */`.
     - Standardized controller docblock return types and eliminated 340+ typing bugs down to **0 static analysis errors**.
     - Integrated `"analyse": "vendor/bin/phpstan analyse --memory-limit=2G"` composer command and documented usage in `README.md` and `laravel-architect` skill.
-12. **Catches Logbook `/record` Latency Optimization & Telemetry Caching**:
+16. **Catches Logbook `/record` Latency Optimization & Telemetry Caching**:
     - Profiled and eliminated 34 synchronous SQL queries on `/record` down to 0 queries on cached hits and 19 queries on cold misses (~98.5% execution speedup from ~1.2s to ~1.8ms).
     - Removed dead-weight 10-item pagination and deep `lake.dailyWeather` eager loading from [`RecordController.php`](file:///home/gmroczek/git/fishing/app/Http/Controllers/RecordController.php).
     - Consolidated duplicate weather telemetry aggregation scans into a single SQL query and optimized macro target species shifts with single-query conditional sums in [`CatchTelemetryService.php`](file:///home/gmroczek/git/fishing/app/Services/CatchTelemetryService.php).
     - Wired automatic cache invalidation across `Record` model lifecycle events (`saved`, `deleted`, `restored`) in [`Record.php`](file:///home/gmroczek/git/fishing/app/Models/Record.php).
     - Added dedicated cache and invalidation feature tests in [`RecordSummaryDashboardTest.php`](file:///home/gmroczek/git/fishing/tests/Feature/RecordSummaryDashboardTest.php) with 100% test pass rate.
-13. **Automated Database & Media Backup Package (`spatie/laravel-backup`)**:
+17. **Automated Database & Media Backup Package (`spatie/laravel-backup`)**:
     - Integrated `spatie/laravel-backup:^9.0` configured for full MySQL dumps, uploaded media assets (`storage/app/public`), and multi-tier grandfather-father-son retention rules (7 days all, 30 days daily, 8 weeks weekly, 12 months monthly, 2 years yearly, 5 GB storage ceiling).
     - Configured production-only automated Console schedules in [`routes/console.php`](file:///home/gmroczek/git/fishing/routes/console.php) (`backup:clean` at 01:00, `backup:run --only-db` at 02:00, full `backup:run` on Sundays at 03:00).
     - Hooked automated pre-migration safety snapshots into [`synology-nas-deploy/update_nas.sh`](file:///home/gmroczek/git/fishing/synology-nas-deploy/update_nas.sh).
     - Documented all CLI backup commands and disaster recovery restoration procedures in [`README.md`](file:///home/gmroczek/git/fishing/README.md).
-14. **Codebase Usage Cleanup, Dead Code Elimination & Action Class Wiring**:
+18. **Codebase Usage Cleanup, Dead Code Elimination & Action Class Wiring**:
     - Pruned dead/unrendered legacy Blade components (`stat-card.blade.php`, `components/form/input.blade.php`, `resources/views/vendor/log-viewer/`).
     - Injected and wired [`CreateCatchRecordAction`](file:///home/gmroczek/git/fishing/app/Actions/Records/CreateCatchRecordAction.php) and [`ProcessPhotoUploadAction`](file:///home/gmroczek/git/fishing/app/Actions/Media/ProcessPhotoUploadAction.php) into [`RecordController`](file:///home/gmroczek/git/fishing/app/Http/Controllers/RecordController.php), [`RecordApiController`](file:///home/gmroczek/git/fishing/app/Http/Controllers/Api/v1/RecordApiController.php), and [`PhotoController`](file:///home/gmroczek/git/fishing/app/Http/Controllers/PhotoController.php).
     - Removed empty/unimplemented stub routes and methods in [`routes/web.php`](file:///home/gmroczek/git/fishing/routes/web.php) (`CrewController`, `PostController`, `FishFamilyController`, `FishBreedController`).
     - Cleaned up obsolete Laravel Mix artifacts (`public/mix-manifest.json`, `public/js/app.js`, `public/css/app.css`).
     - Pruned redundant packages (`spatie/laravel-html`, `laravel/helpers`, `lucide`, `alpinejs`) and aliases.
-15. **Automated NAS Deployment Synchronization (`synology-nas-deploy/update_nas.sh`)**:
+19. **Automated NAS Deployment Synchronization (`synology-nas-deploy/update_nas.sh`)**:
     - Added automated `composer install --no-dev --optimize-autoloader --no-interaction` execution inside the `fishinglog_app` Docker container on every GitHub Actions deployment, eliminating missing package 500 errors on the Synology NAS.
-16. **Test Suite Execution Performance Optimization (Playwright Session Caching & Fast Target)**:
+20. **Test Suite Execution Performance Optimization (Playwright Session Caching & Fast Target)**:
     - Implemented `globalSetup` in [`tests/e2e/global-setup.js`](file:///home/gmroczek/git/fishing/tests/e2e/global-setup.js) generating pre-authenticated storage state (`playwright/.auth/user.json`), eliminating redundant per-test `/login` cycles across all 56 E2E tests.
     - Added dedicated `"test:e2e:fast"` npm target in [`package.json`](file:///home/gmroczek/git/fishing/package.json) executing Desktop Chromium suite in **1.4 minutes (84 seconds)** down from 3.5+ minutes (over 60% speed reduction).
     - Configured robust DOM and client-side validation assertions in [`tests/e2e/auth.spec.js`](file:///home/gmroczek/git/fishing/tests/e2e/auth.spec.js) and Livewire helpers for rock-solid deterministic execution in Laravel Sail.
-17. **Playwright Interactive E2E Front-End Test Suite Expansion & Master README Consolidation**:
+21. **Playwright Interactive E2E Front-End Test Suite Expansion & Master README Consolidation**:
     - Built an automated 8-spec end-to-end testing suite (56 multi-viewport tests across Desktop Chromium and Google Pixel 10 Pro touch emulation).
     - Validated full coverage across Authentication, Catch Directory Generic Data Table (search, sorting, density, column picker), Tacklebox (KPIs, categories, lures, telemetry), Boat Quick Catch Logger & Leaflet Lake Explorer, Species Dossier, and Autocomplete Lure Selector.
     - Merged and consolidated `readme.md` and `README.md` into a unified master documentation guide detailing all 10 core subsystems, offline boat Wi-Fi SSL architectures, and test execution procedures.
-18. **Searchable Autocomplete Lure & Tackle Selector (`@livewire('ui.lure-selector')`)**:
+22. **Searchable Autocomplete Lure & Tackle Selector (`@livewire('ui.lure-selector')`)**:
     - Built a reactive Livewire 3 autocomplete component with real-time debounced query filtering, category pill headers, 2-tier grouped tackle lists, manufacturer badges, technical specs, and verified catch stats.
     - Replaced static HTML select dropdowns in Standard Catch Logger (`/record/create`), Edit Catch (`/record/{id}/edit`), and boat Quick Catch (`/record/quick`).
     - Covered with PHPUnit Feature tests (`tests/Feature/LureSelectorLivewireTest.php`) and Playwright E2E browser tests (`tests/e2e/lure-selector.spec.js`).
-19. **Blade Lucide Icon Native Migration (`mallardduck/blade-lucide-icons`)**:
+23. **Blade Lucide Icon Native Migration (`mallardduck/blade-lucide-icons`)**:
     - Replaced all runtime client-side JavaScript icon injection (`<i data-lucide="...">` + `createIcons()`) across 72 Blade templates with server-rendered `<x-lucide-...>` and `<x-dynamic-component :component="'lucide-' . $icon" />` tags.
     - Stripped client-side JS bundle overhead, removed Livewire DOM morph and SPA navigation re-scan event listeners, eliminating icon flickering and layout shifts.
-20. **Complete 18-Species Fish Avatar Library & Prompt Architecture**:
+24. **Complete 18-Species Fish Avatar Library & Prompt Architecture**:
     - Generated high-resolution vector artwork with cel-shading and unified slate-blue badge styling for all 18 freshwater species in [`public/images/fish/avatars/`](file:///home/gmroczek/git/fishing/public/images/fish/avatars/).
     - Documented master style guide and prompts in [`public/images/fish/avatars/PROMPTS.md`](file:///home/gmroczek/git/fishing/public/images/fish/avatars/PROMPTS.md).
     - Removed legacy `.svg` files and integrated `<x-fishAvatar>` across Species Index, Catches Directory, User & Angler Profile Personal Bests, and Admin Portal.
-21. **Species Dossier Direct Catch Directory Banner**:
+25. **Species Dossier Direct Catch Directory Banner**:
     - Replaced redundant recent catch cards on [`/fish/{id}`](file:///home/gmroczek/git/fishing/resources/views/fish/show.blade.php) with an interactive **Catches Logbook Directory** banner link pre-filtered to the species.
-22. **Admin User-Angler Linking & Account Management**:
+26. **Admin User-Angler Linking & Account Management**:
     - Added `admin_user_actions` column to `GenericDataTable` allowing administrators to pair registered users to Angler profiles, toggle admin roles, and manage accounts.
-23. **App-Wide Generic Livewire 3 Data Table (`@livewire('components.generic-data-table')`)**:
+27. **App-Wide Generic Livewire 3 Data Table (`@livewire('components.generic-data-table')`)**:
     - Created unified data table with dynamic columns, instant search, multi-column Shift-click sorting, relation counts, soft-delete views, and custom query scopes across Lakes, Anglers, Catches, Expeditions, Trash, and Admin Users.
-24. **Controller Refactoring into Action Classes & Domain Services**:
+28. **Controller Refactoring into Action Classes & Domain Services**:
     - Extracted business logic from fat controllers into single-responsibility Action classes and Domain Services ([`CreateLureVariantAction`](file:///home/gmroczek/git/fishing/app/Actions/Lures/CreateLureVariantAction.php), [`ExpeditionAnalyticsService`](file:///home/gmroczek/git/fishing/app/Services/ExpeditionAnalyticsService.php)).
-25. **Expedition & Species Dossier Query Optimization**:
+29. **Expedition & Species Dossier Query Optimization**:
     - Eliminated N+1 queries across trip dashboards, lake distribution tables, and monthly telemetry charts.
-26. **Offline Catch Queue Sync Indicator & Background Resync Worker (`@livewire('ui.offline-sync-indicator')`)**:
+30. **Offline Catch Queue Sync Indicator & Background Resync Worker (`@livewire('ui.offline-sync-indicator')`)**:
     - Built a reactive Livewire 3 top navigation bar indicator badge monitoring IndexedDB offline catches logged while on the water.
     - Integrated background resync worker with exponential backoff and client-side offline catch intercept in Global Quick Catch modal and Quick Logger.
     - Hardened PWA offline dropdown rehydration and Service Worker asset pre-caching with `Promise.allSettled()`.
     - Covered with feature tests in [`OfflineSyncIndicatorTest.php`](file:///home/gmroczek/git/fishing/tests/Feature/Livewire/OfflineSyncIndicatorTest.php) and [`OfflineSyncApiTest.php`](file:///home/gmroczek/git/fishing/tests/Feature/OfflineSyncApiTest.php).
-27. **Angler Name Normalization & Filter Dropdown Resolution (`/map/explorer`)**:
+31. **Angler Name Normalization & Filter Dropdown Resolution (`/map/explorer`)**:
     - Standardized Angler name rendering across filter dropdowns, omnibox search, and map explorer controls.
     - Fixed attribute case sensitivity in [`explorer.blade.php`](file:///home/gmroczek/git/fishing/resources/views/map/explorer.blade.php) using `$angler->full_name` instead of raw UUID fallback (`Angler #...`).
     - Added defensive property accessors on [`Angler.php`](file:///home/gmroczek/git/fishing/app/Models/Angler.php) (`firstname`, `lastname`, `middlename`, `name`, `full_name`, `formal_name`).
     - Verified with unit and feature tests in [`AnglerTest.php`](file:///home/gmroczek/git/fishing/tests/Unit/AnglerTest.php) and [`MapExplorerTest.php`](file:///home/gmroczek/git/fishing/tests/Feature/MapExplorerTest.php).
-28. **Solunar & Moon Phase Feeding Forecast Matrix (`@livewire('widgets.solunar-forecast')`)**:
+32. **Solunar & Moon Phase Feeding Forecast Matrix (`@livewire('widgets.solunar-forecast')`)**:
     - Engineered offline-first pure mathematical astronomical calculation engine in [`SolunarService.php`](file:///home/gmroczek/git/fishing/app/Services/SolunarService.php) utilizing Julian Date celestial algorithms, synodic lunar cycles (29.53058867 days), solar declination, and observer GPS coordinates to compute peak 2-hour Major feeding periods (moon overhead/underfoot), 1-hour Minor feeding periods (moonrise/moonset), exact sunrise/sunset, 1-5 star day ratings, and 24-hour hour-by-hour feeding activity levels.
     - Created reactive Livewire 3 component [`SolunarForecast.php`](file:///home/gmroczek/git/fishing/app/Livewire/Widgets/SolunarForecast.php) and Tailwind Blade view [`solunar-forecast.blade.php`](file:///home/gmroczek/git/fishing/resources/views/livewire/widgets/solunar-forecast.blade.php) featuring date stepping controls (prev/today/next), a 4-metric overview ribbon, and an interactive 24-hour visual activity bar with glowing Major (gold) and Minor (teal) peak window indicators.
     - Integrated seamlessly into the Lake Dossier view ([`lake/show.blade.php`](file:///home/gmroczek/git/fishing/resources/views/lake/show.blade.php)) with collapsible accordion card layout and zero external network dependencies.
     - Verified with 3 unit tests ([`SolunarServiceTest.php`](file:///home/gmroczek/git/fishing/tests/Unit/SolunarServiceTest.php)) and 5 feature tests ([`SolunarForecastTest.php`](file:///home/gmroczek/git/fishing/tests/Feature/Livewire/SolunarForecastTest.php)).
-29. **Synology NAS Connectivity & Real-Time Sync Diagnostic Console (`/admin/sync`)**:
+33. **Synology NAS Connectivity & Real-Time Sync Diagnostic Console (`/admin/sync`)**:
     - Built dedicated Remote Synchronization & Diagnostic Console view (`/admin/sync`) and reactive Livewire 3 console ([`SyncDiagnosticConsole.php`](file:///home/gmroczek/git/fishing/app/Livewire/Admin/SyncDiagnosticConsole.php) and [`sync-diagnostic-console.blade.php`](file:///home/gmroczek/git/fishing/resources/views/livewire/admin/sync-diagnostic-console.blade.php)).
     - Provides real-time network latency probes (`checkConnectivity`), peer TLS / SSL certificate inspection (issuer, validity, expiration countdown), Bearer token authorization checks, and 1MB chunked binary media diagnostics.
     - Implemented comprehensive 13-Model Outbox & Sync Health matrix tracking entity synchronization percentage progress, local modification times, and pending outbox queues with "Filter Pending Only" toggle.
     - Wired interactive admin controls for Live Ping probes, Incremental Sync execution, Full Baseline pull reconcile, and Mark All Synced state clearing.
     - Added direct navigation hooks from the Admin Dashboard header and Two-Way Sync Engine card.
     - Verified with 32 comprehensive tests across [`AdminNasSyncConsoleTest.php`](file:///home/gmroczek/git/fishing/tests/Feature/AdminNasSyncConsoleTest.php), [`NasSyncServiceTest.php`](file:///home/gmroczek/git/fishing/tests/Feature/NasSyncServiceTest.php), and [`NasSyncApiTest.php`](file:///home/gmroczek/git/fishing/tests/Feature/NasSyncApiTest.php).
-30. **Database Composite Index Optimization & Query Profiling Audit (`records` table)**:
+34. **Database Composite Index Optimization & Query Profiling Audit (`records` table)**:
     - Added 6 targeted MySQL composite indexes to the `records` table in [`2026_09_12_000002_add_composite_indexes_to_records_table.php`](file:///home/gmroczek/git/fishing/database/migrations/2026_09_12_000002_add_composite_indexes_to_records_table.php):
       * `records_anglers_caught_idx` (`['anglers_id', 'caught']`): Accelerates angler profile timeline history and chronologically sorted catch tables.
       * `records_lakes_fish_breeds_idx` (`['lakes_id', 'fish_breeds_id']`): Accelerates lake biodiversity queries and waterbody species breakdowns.
@@ -297,13 +322,13 @@ _Completed P3 initiatives: PHP 8.3.37 Runtime Alignment across Sail/NAS/CI and Z
       * `records_lakes_caught_idx` (`['lakes_id', 'caught']`): Accelerates lake chronological catch logs and seasonal activity curves.
       * `records_anglers_fish_breeds_idx` (`['anglers_id', 'fish_breeds_id']`): Accelerates angler species life-list calculations and per-species personal bests.
     - Verified with dedicated feature tests in [`DatabaseCompositeIndexTest.php`](file:///home/gmroczek/git/fishing/tests/Feature/DatabaseCompositeIndexTest.php).
-31. **Test Suite Architecture Modernization & Strict Assertion Refactoring (`testing-best-practices`)**:
+35. **Test Suite Architecture Modernization & Strict Assertion Refactoring (`testing-best-practices`)**:
     - Modernized backend PHPUnit test suite to align with upstream Laravel Boost `testing-best-practices` standards.
     - Refactored unit tests in [`RecordTest.php`](file:///home/gmroczek/git/fishing/tests/Unit/RecordTest.php), [`CrewTest.php`](file:///home/gmroczek/git/fishing/tests/Unit/CrewTest.php), and [`LakeTest.php`](file:///home/gmroczek/git/fishing/tests/Unit/LakeTest.php) from fragile reflection methods (`method_exists()`, `get_class()`) into behavioral Eloquent relationship integration tests.
     - Removed mutable `$this->angler` and `$this->lake` fixtures from `setUp()` in [`AnglerTest.php`](file:///home/gmroczek/git/fishing/tests/Unit/AnglerTest.php) and [`LakeTest.php`](file:///home/gmroczek/git/fishing/tests/Unit/LakeTest.php) for fully isolated, self-contained test execution.
     - Upgraded assertions across unit and feature tests to strict `$this->assertSame()` and adopted database state assertions (`$this->assertDatabaseCount()`, `$this->assertDatabaseHas()`).
     - Pruned obsolete starter boilerplate stub (`ExampleTest.php`).
-32. **Complete P2 Architecture Modernization, Caching & Performance Consolidation**:
+36. **Complete P2 Architecture Modernization, Caching & Performance Consolidation**:
     - **P2.1**: Extracted [`CatchTelemetryService.php`](file:///home/gmroczek/git/fishing/app/Services/CatchTelemetryService.php) consolidating `RecordController@index` multi-query telemetry (lifetime catches, totals, averages, leaderboards, top 5 anglers/lakes, macro species shifts, weather distributions, and weather matrix) into a reusable service class.
     - **P2.2**: Implemented reference data caching in [`LureSelector.php`](file:///home/gmroczek/git/fishing/app/Livewire/Ui/LureSelector.php) with `Cache::remember('lure_categories', 86400, ...)` and automatic invalidation via `Lure::booted()` lifecycle hooks and [`CreateLureVariantAction.php`](file:///home/gmroczek/git/fishing/app/Actions/Lures/CreateLureVariantAction.php).
     - **P2.3**: Added `scopeWithDailyWeather($query)` in [`Record.php`](file:///home/gmroczek/git/fishing/app/Models/Record.php) eliminating N+1 daily weather lookups in record collections.
@@ -311,47 +336,47 @@ _Completed P3 initiatives: PHP 8.3.37 Runtime Alignment across Sail/NAS/CI and Z
     - **P2.5**: Modernized all 14 Eloquent models (`Lake`, `Record`, `Angler`, `Lure`, `Photo`, `Expedition`, `FishingRule`, `FishingZone`, `LakeDailyWeather`, `FishBreed`, `FishFamily`, `Crew`, `Post`, `User`) to native Laravel 12 `protected function casts(): array`.
     - **P2.6**: Standardized [`PhotoController.php`](file:///home/gmroczek/git/fishing/app/Http/Controllers/PhotoController.php) with dedicated [`StorePhotoRequest.php`](file:///home/gmroczek/git/fishing/app/Http/Requests/StorePhotoRequest.php).
     - Reached **257 passing tests (1049 assertions)** with **0 failures** and **0 PHPStan errors (level 5)**.
-33. **Canada Garmin GPX Extraction & Interactive Map Explorer Layer**:
+37. **Canada Garmin GPX Extraction & Interactive Map Explorer Layer**:
     - Converted and extracted 100% of Garmin GPX coordinates (`Canada.gpx`) into a structured GeoJSON FeatureCollection ([`canada-gps-layer.geojson`](file:///home/gmroczek/git/fishing/public/json/canada-gps-layer.geojson)).
     - Extracted 138 waypoints categorized with custom Garmin symbol metadata (`Fishing Area`, `Boat Ramp`, `Reef`, `Lodging`, `Trail Head`, `Water Source`, etc.) including elevations and timestamps.
     - Extracted 31 navigation/lake tracks and routes spanning Catfish Lake, access trails, and regional corridors (3,896 coordinate track points).
     - Integrated as an interactive overlay layer (`📍 Canada GPS (Waypoints & Tracks)`) in the Leaflet Map Explorer ([`explorer.blade.php`](file:///home/gmroczek/git/fishing/resources/views/map/explorer.blade.php)) with dynamic custom divIcons, rich waypoint detail popups, track polylines, and layer switcher controls.
     - Verified with feature tests in [`MapExplorerTest.php`](file:///home/gmroczek/git/fishing/tests/Feature/MapExplorerTest.php) with the full test suite passing at **270 tests (1173 assertions)**.
-34. **Weather Telemetry Sync Open-Meteo Date Normalization Bugfix**:
+38. **Weather Telemetry Sync Open-Meteo Date Normalization Bugfix**:
     - Fixed Open-Meteo HTTP 400 Bad Request error caused by Carbon datetime string casting (`YYYY-MM-DD HH:MM:SS`) in [`WeatherTelemetryService.php`](file:///home/gmroczek/git/fishing/app/Services/WeatherTelemetryService.php).
     - Added strict date normalization (`YYYY-MM-DD`) and regex validation supporting both string dates and `\DateTimeInterface` objects.
     - Optimized [`FetchMissingWeatherCommand.php`](file:///home/gmroczek/git/fishing/app/Console/Commands/FetchMissingWeatherCommand.php) to deduplicate distinct `(lakes_id, DATE(caught))` queries at the SQL layer.
     - Verified all 878 mappable historical catches are now 100% weather-synced (0 pending fetchable), with dedicated feature tests in [`WeatherTelemetryTest.php`](file:///home/gmroczek/git/fishing/tests/Feature/WeatherTelemetryTest.php).
-35. **Synology NAS Sync Spatial Location Geometry Push Bugfix**:
+39. **Synology NAS Sync Spatial Location Geometry Push Bugfix**:
     - Resolved HTTP 500 error during upstream push of `lakes` and `records` caused by raw array serialization of spatial `location` geometry (`['type' => 'Point', 'coordinates' => [...]]`).
     - Updated [`NasSyncService.php`](file:///home/gmroczek/git/fishing/app/Services/NasSyncService.php) and [`SyncApiController.php`](file:///home/gmroczek/git/fishing/app/Http/Controllers/Api/v1/SyncApiController.php) to omit raw array spatial payloads and let the model's `saving` lifecycle hook automatically build `Point($latitude, $longitude, 4326)`.
     - Executed live two-way sync against Synology NAS successfully syncing all pending outbox records (3 pushed, 5 pulled, 0 remaining pending).
     - Verified with all 37 NAS feature tests passing in [`AdminNasSyncConsoleTest.php`](file:///home/gmroczek/git/fishing/tests/Feature/AdminNasSyncConsoleTest.php), [`NasMediaChunkSyncTest.php`](file:///home/gmroczek/git/fishing/tests/Feature/NasMediaChunkSyncTest.php), [`NasSyncApiTest.php`](file:///home/gmroczek/git/fishing/tests/Feature/NasSyncApiTest.php), and [`NasSyncServiceTest.php`](file:///home/gmroczek/git/fishing/tests/Feature/NasSyncServiceTest.php).
-36. **Soft-Deleted Entity Synchronization Tracking & Outbox Integration**:
+40. **Soft-Deleted Entity Synchronization Tracking & Outbox Integration**:
     - Hooked `static::deleted` and `static::restored` in [`HasUuidAndSyncTracking.php`](file:///home/gmroczek/git/fishing/app/Traits/HasUuidAndSyncTracking.php) to automatically flip database `sync_status` to `pending_upstream` when models are soft-deleted or restored.
     - Updated `scopePendingUpstream` and `scopeSynced` to include `withTrashed()` so soft-deleted records are properly surfaced in Outbox counts and pushed to the NAS server.
     - Added `withTrashed()` resolution when finding existing models during push and pull ingest in [`NasSyncService.php`](file:///home/gmroczek/git/fishing/app/Services/NasSyncService.php) and [`SyncApiController.php`](file:///home/gmroczek/git/fishing/app/Http/Controllers/Api/v1/SyncApiController.php), preventing SQL duplicate key exceptions.
-37. **GenericDataTable & Expeditions Date Formatting Polish**:
+41. **GenericDataTable & Expeditions Date Formatting Polish**:
     - Enhanced `'type' => 'date'` column rendering in [`generic-data-table.blade.php`](file:///home/gmroczek/git/fishing/resources/views/livewire/components/generic-data-table.blade.php) using Carbon to format dates cleanly as `M j, Y` without unwanted time components (`00:00:00`), resolving issue on `/expeditions` and other date-bearing data tables.
     - Updated expedition details header date range in [`expedition/show.blade.php`](file:///home/gmroczek/git/fishing/resources/views/expedition/show.blade.php) to format `start` and `finish` as clean dates.
     - Updated feature assertions in [`GenericDataTableLivewireTest.php`](file:///home/gmroczek/git/fishing/tests/Feature/GenericDataTableLivewireTest.php).
-38. **Map Explorer, Lake Dossier & Offline Downloader Bathymetry Basemap Integration**:
+42. **Map Explorer, Lake Dossier & Offline Downloader Bathymetry Basemap Integration**:
     - Integrated OpenTopoMap Bathymetry & Relief basemap (`🌊 Bathymetry & Contours`) into [`explorer.blade.php`](file:///home/gmroczek/git/fishing/resources/views/map/explorer.blade.php) and [`lake/show.blade.php`](file:///home/gmroczek/git/fishing/resources/views/lake/show.blade.php).
     - Removed synthetic vector overlay lines and OpenSeaMap nautical soundings from map views to maintain clean, focused data accuracy across backcountry Algoma waters.
     - Added Bathymetry & Contours Pack to the Offline Region Map Downloader ([`map/offline.blade.php`](file:///home/gmroczek/git/fishing/resources/views/map/offline.blade.php)) enabling seamless pre-caching for boat/offline usage.
     - Optimized [`ExplorerController.php`](file:///home/gmroczek/git/fishing/app/Http/Controllers/ExplorerController.php) seasons query using fast distinct SQL year selection (`Record::whereNotNull('caught')->selectRaw('DISTINCT YEAR(caught) as yr')...`).
     - Verified with all 275 tests (1,200 assertions) passing cleanly.
-39. **Livewire GenericDataTable Preferences Persistence (P2.2)**:
+43. **Livewire GenericDataTable Preferences Persistence (P2.2)**:
     - Added `#[Url(history: true)]` URL query syncing to `$perPage` in [`GenericDataTable.php`](file:///home/gmroczek/git/fishing/app/Livewire/Components/GenericDataTable.php) alongside dynamic pagination reset (`updatedPerPage()`) to prevent out-of-bounds pagination slicing.
     - Added interactive `perPage` dropdown selector (`15`, `25`, `50`, `100` items/page) to the pagination toolbar ribbon in [`generic-data-table.blade.php`](file:///home/gmroczek/git/fishing/resources/views/livewire/components/generic-data-table.blade.php).
     - Modernized [`data-table.js`](file:///home/gmroczek/git/fishing/resources/js/components/data-table.js) Alpine controller to guarantee immediate reactive column toggling (`visibleColumns` object immutability) and `localStorage` persistence across all table instances.
     - Added comprehensive Livewire tests in [`GenericDataTableLivewireTest.php`](file:///home/gmroczek/git/fishing/tests/Feature/GenericDataTableLivewireTest.php).
-40. **Form Modernization for Lake, Angler, and Expedition Entities (P2.3)**:
+44. **Form Modernization for Lake, Angler, and Expedition Entities (P2.3)**:
     - Upgraded [`angler/create.blade.php`](file:///home/gmroczek/git/fishing/resources/views/angler/create.blade.php) and [`angler/edit.blade.php`](file:///home/gmroczek/git/fishing/resources/views/angler/edit.blade.php) to incorporate `<x-photo-upload-input>` with client-side canvas compression for angler avatars.
     - Standardized design tokens, error alert banners, and action buttons across [`lake/create.blade.php`](file:///home/gmroczek/git/fishing/resources/views/lake/create.blade.php), [`lake/edit.blade.php`](file:///home/gmroczek/git/fishing/resources/views/lake/edit.blade.php), [`expedition/create.blade.php`](file:///home/gmroczek/git/fishing/resources/views/expedition/create.blade.php), and [`expedition/edit.blade.php`](file:///home/gmroczek/git/fishing/resources/views/expedition/edit.blade.php).
     - Expanded test coverage across [`LakeControllerTest.php`](file:///home/gmroczek/git/fishing/tests/Feature/LakeControllerTest.php), [`AnglerControllerTest.php`](file:///home/gmroczek/git/fishing/tests/Feature/AnglerControllerTest.php), and [`ExpeditionControllerTest.php`](file:///home/gmroczek/git/fishing/tests/Feature/ExpeditionControllerTest.php).
     - Full test suite passing at **281 tests (1,224 assertions)**.
-41. **Decoupled Domain Event Pipeline (`CatchLoggedEvent`) (P3.1)**:
+45. **Decoupled Domain Event Pipeline (`CatchLoggedEvent`) (P3.1)**:
     - Implemented [`CatchLoggedEvent`](file:///home/gmroczek/git/fishing/app/Events/CatchLoggedEvent.php) dispatched by [`CreateCatchRecordAction.php`](file:///home/gmroczek/git/fishing/app/Actions/Records/CreateCatchRecordAction.php) whenever a catch is registered across any system entry point.
     - Created dedicated listeners in `app/Listeners/`:
       * [`CheckTrophyMilestoneListener.php`](file:///home/gmroczek/git/fishing/app/Listeners/CheckTrophyMilestoneListener.php): Evaluates personal bests/trophy benchmarks and dispatches `TrophyCatchLogged` notification to the appropriate angler user account.
@@ -359,7 +384,7 @@ _Completed P3 initiatives: PHP 8.3.37 Runtime Alignment across Sail/NAS/CI and Z
       * [`FetchCatchWeatherListener.php`](file:///home/gmroczek/git/fishing/app/Listeners/FetchCatchWeatherListener.php): Automatically triggers Open-Meteo daily weather synchronization for the catch's waterbody and timestamp.
     - Streamlined [`RecordController.php`](file:///home/gmroczek/git/fishing/app/Http/Controllers/RecordController.php), [`QuickCatchModal.php`](file:///home/gmroczek/git/fishing/app/Livewire/Modals/QuickCatchModal.php), and [`RecordApiController.php`](file:///home/gmroczek/git/fishing/app/Http/Controllers/Api/v1/RecordApiController.php) to eliminate duplicated secondary side-effects.
     - Added dedicated feature tests in [`CatchLoggedEventPipelineTest.php`](file:///home/gmroczek/git/fishing/tests/Feature/CatchLoggedEventPipelineTest.php) with the full test suite passing at **286 tests (1,230 assertions)** and **0 PHPStan errors (Level 5)**.
-42. **Design Token & Blade Component Standardization (`<x-card>`, `<x-badge>`, `<x-pageHero>`) (P2.1)**:
+46. **Design Token & Blade Component Standardization (`<x-card>`, `<x-badge>`, `<x-pageHero>`) (P2.1)**:
     - Designed and implemented universal encapsulated Blade UI components with dark mode support (`dark:`) and outdoor boat high-contrast tokens:
       * [`card.blade.php`](file:///home/gmroczek/git/fishing/resources/views/components/card.blade.php): Surface card container with support for header titles, subtitles, dynamic Lucide icons, icon tinting, pill badges, action links/slots, and footer telemetry ribbons.
       * [`badge.blade.php`](file:///home/gmroczek/git/fishing/resources/views/components/badge.blade.php): Standardized pill badges supporting 8 distinct palette variants (`teal`, `emerald`, `amber`, `sky`, `purple`, `rose`, `indigo`, `slate`), 3 sizes (`sm`, `md`, `lg`), `font-mono` numeric typography, and inline dynamic icons.
@@ -375,7 +400,7 @@ _Completed P3 initiatives: PHP 8.3.37 Runtime Alignment across Sail/NAS/CI and Z
       * Expedition Directory Index ([`expedition/index.blade.php`](file:///home/gmroczek/git/fishing/resources/views/expedition/index.blade.php))
     - Expanded unit and feature test coverage in [`BladeComponentsTest.php`](file:///home/gmroczek/git/fishing/tests/Feature/BladeComponentsTest.php).
     - Verified entire test suite passing cleanly at **289 passing tests (1,249 assertions)** and **0 PHPStan errors (Level 5)**.
-43. **System / Light / Dark 3-Way Theme Engine & Livewire Switcher (P2.2)**:
+47. **System / Light / Dark 3-Way Theme Engine & Livewire Switcher (P2.2)**:
     - Implemented instant Zero-FOUC `<head>` theme engine in [`layouts/app.blade.php`](file:///home/gmroczek/git/fishing/resources/views/layouts/app.blade.php) with real-time `matchMedia` listeners for dynamic OS system dark/light switching.
     - Added database migration (`2026_09_20_000001_add_theme_preference_to_users_table.php`) adding `theme_preference` column (`system`, `light`, `dark`) with model defaults in [`User.php`](file:///home/gmroczek/git/fishing/app/Models/User.php) and [`UserFactory.php`](file:///home/gmroczek/git/fishing/database/factories/UserFactory.php).
     - Built reactive 3-way Livewire theme switcher component ([`ThemeSwitcher.php`](file:///home/gmroczek/git/fishing/app/Livewire/Ui/ThemeSwitcher.php) and [`theme-switcher.blade.php`](file:///home/gmroczek/git/fishing/resources/views/livewire/ui/theme-switcher.blade.php)) with sub-second Alpine client DOM sync.
@@ -384,7 +409,7 @@ _Completed P3 initiatives: PHP 8.3.37 Runtime Alignment across Sail/NAS/CI and Z
     - Configured class-based dark mode selector `@variant dark (&:where(.dark, .dark *));` in [`resources/css/app.css`](file:///home/gmroczek/git/fishing/resources/css/app.css).
     - Added comprehensive feature tests in [`ThemeEngineTest.php`](file:///home/gmroczek/git/fishing/tests/Feature/ThemeEngineTest.php).
     - Verified with all **294 tests passing (1,265 assertions)** and **0 PHPStan errors (Level 5)**.
-44. **GenericDataTable & Sub-Tables Dark Mode Overhaul (P2.3)**:
+48. **GenericDataTable & Sub-Tables Dark Mode Overhaul (P2.3)**:
     - Applied comprehensive `dark:` styling across [`generic-data-table.blade.php`](file:///home/gmroczek/git/fishing/resources/views/livewire/components/generic-data-table.blade.php) covering the interactive top toolbar, search input, clear button, dynamic filter selects, operator number inputs, date range popovers, row counter pills, and column visibility picker.
     - Reinforced table headers (`<thead>`, `<tr>`, `<th>`) with solid dark backgrounds (`dark:bg-slate-950`), high-contrast column labels (`dark:text-slate-300`), active sort indicators (`dark:bg-teal-950/80 dark:text-teal-300`), and subtle borders (`dark:border-slate-800`).
     - Styled all 15+ column cell formatters (species/angler avatars, links, family badges, unlinked pills, user role badges, GPS coordinates, weather and pressure badges, and admin user assignment forms).
@@ -392,7 +417,7 @@ _Completed P3 initiatives: PHP 8.3.37 Runtime Alignment across Sail/NAS/CI and Z
     - Standardized static table styling and empty states in [`emptyState.blade.php`](file:///home/gmroczek/git/fishing/resources/views/components/emptyState.blade.php), [`lure/show.blade.php`](file:///home/gmroczek/git/fishing/resources/views/lure/show.blade.php), [`lure/model.blade.php`](file:///home/gmroczek/git/fishing/resources/views/lure/model.blade.php), [`lure/category.blade.php`](file:///home/gmroczek/git/fishing/resources/views/lure/category.blade.php), and [`sync-diagnostic-console.blade.php`](file:///home/gmroczek/git/fishing/resources/views/livewire/admin/sync-diagnostic-console.blade.php).
     - Compiled production Tailwind CSS assets (`public/build/assets/app-*.css`) with zero layout shifts.
     - Maintained 100% test pass rate (**294 passing tests, 1,265 assertions**) and **0 PHPStan errors (Level 5)**.
-45. **NAS & Spatie Backup Management & Monitoring Console (`/admin/backups`)**:
+49. **NAS & Spatie Backup Management & Monitoring Console (`/admin/backups`)**:
     - Engineered dedicated Admin Backup Console in [`AdminBackupController.php`](file:///home/gmroczek/git/fishing/app/Http/Controllers/Admin/AdminBackupController.php) utilizing `Spatie\Backup\Config\Config` and `BackupDestinationStatusFactory` for deep runtime inspection of configured backup disks.
     - Built comprehensive telemetry dashboard ([`resources/views/admin/backups/index.blade.php`](file:///home/gmroczek/git/fishing/resources/views/admin/backups/index.blade.php)) with dark mode support (`dark:`):
       * **Reachability & Health Banner**: Real-time status badge (`● Healthy & Reachable` / `● Action Required`), failure causes, and disk indicator (`nas_backups` / `local_backups`).
@@ -403,7 +428,7 @@ _Completed P3 initiatives: PHP 8.3.37 Runtime Alignment across Sail/NAS/CI and Z
     - Integrated NAS Backups overview card and navigation link with dynamic snapshot counter into Main Admin Portal ([`admin/index.blade.php`](file:///home/gmroczek/git/fishing/resources/views/admin/index.blade.php)), Sync Console ([`admin/sync/index.blade.php`](file:///home/gmroczek/git/fishing/resources/views/admin/sync/index.blade.php)), User Linking ([`admin/users/index.blade.php`](file:///home/gmroczek/git/fishing/resources/views/admin/users/index.blade.php)), and Trash Bin ([`admin/trash/index.blade.php`](file:///home/gmroczek/git/fishing/resources/views/admin/trash/index.blade.php)).
     - Added 10 dedicated feature tests in [`AdminBackupsTest.php`](file:///home/gmroczek/git/fishing/tests/Feature/AdminBackupsTest.php) covering auth gates, admin authorization, telemetry rendering, overview card counters, DB & full manual backup execution, cleanup execution, safe archive downloads, path traversal protection (`..`), and archive deletion.
     - Verified 100% test pass rate across the full test suite (**304 passing tests, 1,300 assertions**) and **0 PHPStan errors (Level 5)**.
-46. **Catch Edit Route Wildcard Fix, Field Data Repairs & Sticky Paper Logbook Pre-Population (P1.1 & P1.2)**:
+50. **Catch Edit Route Wildcard Fix, Field Data Repairs & Sticky Paper Logbook Pre-Population (P1.1 & P1.2)**:
     - Fixed 405 Method Not Allowed error on catch edits by registering `Route::match(['put', 'patch'], '/{record}', [RecordController::class, 'update'])->name('record.update')` in [`routes/web.php`](file:///home/gmroczek/git/fishing/routes/web.php).
     - Added **Paper Logbook Fast Mode** on [`record/create.blade.php`](file:///home/gmroczek/git/fishing/resources/views/record/create.blade.php): upon saving a catch, sequentially retains previous values for Angler, Lake, Fish Species, Lure/Tackle (`<livewire:ui.lure-selector />`), and Catch Date while clearing unique catch fields (weight, length, temperature, notes, coordinates) and adding a 1-tap "Clear Defaults" button.
     - Executed database field updates:
@@ -413,7 +438,7 @@ _Completed P3 initiatives: PHP 8.3.37 Runtime Alignment across Sail/NAS/CI and Z
     - Created full pre-update database backup snapshot via Spatie (`backup:run --only-db`).
     - Added feature tests in [`RecordControllerTest.php`](file:///home/gmroczek/git/fishing/tests/Feature/RecordControllerTest.php) covering parameterized PUT updates and sticky pre-population rendering.
     - Verified with **305 passing tests (1,306 assertions)** with **0 failures** and **0 PHPStan errors (Level 5)**.
-47. **Angler Soft-Deletion Management, Dark Mode Visual Polish & 2-Decimal Scale Alignment (P1.3, P1.4, P1.5)**:
+51. **Angler Soft-Deletion Management, Dark Mode Visual Polish & 2-Decimal Scale Alignment (P1.3, P1.4, P1.5)**:
     - **Angler Soft-Deletion & Management Actions**:
       * Added Danger Zone card with confirmation dialog to [`angler/edit.blade.php`](file:///home/gmroczek/git/fishing/resources/views/angler/edit.blade.php) invoking `DELETE /angler/{id}`.
       * Enhanced [`generic-data-table.blade.php`](file:///home/gmroczek/git/fishing/resources/views/livewire/components/generic-data-table.blade.php) with dedicated Angler row actions (View Profile, Edit Details, and Soft-Delete Angler) hooked into Synology NAS sync outbox tracking.
@@ -427,7 +452,7 @@ _Completed P3 initiatives: PHP 8.3.37 Runtime Alignment across Sail/NAS/CI and Z
       * Standardized weight formatting to 2 decimal places (`number_format(..., 2)`) across all leaderboards and dossier cards ([`profile/show.blade.php`](file:///home/gmroczek/git/fishing/resources/views/profile/show.blade.php), [`expedition/show.blade.php`](file:///home/gmroczek/git/fishing/resources/views/expedition/show.blade.php), [`lake/show.blade.php`](file:///home/gmroczek/git/fishing/resources/views/lake/show.blade.php), [`fish/show.blade.php`](file:///home/gmroczek/git/fishing/resources/views/fish/show.blade.php)).
       * Updated [`FishBreedControllerTest.php`](file:///home/gmroczek/git/fishing/tests/Feature/FishBreedControllerTest.php) assertions.
     - Verified entire test suite passing with **306 passing tests (1,310 assertions)** and **0 PHPStan errors (Level 5)**.
-48. **Exception Catching & Diagnostic Logging Audit & Enhancements**:
+52. **Exception Catching & Diagnostic Logging Audit & Enhancements**:
     - Performed comprehensive audit of exception handling patterns across background jobs, event listeners, domain services, controllers, Livewire components, and REST API endpoints.
     - Integrated structured exception logging (`Log::error()`, `Log::warning()`, and `report($e)`) across:
       * [`AdminBackupController.php`](file:///home/gmroczek/git/fishing/app/Http/Controllers/Admin/AdminBackupController.php): `create()` and `clean()` actions to record `mysqldump` and retention prune errors in `laravel.log`.
@@ -436,21 +461,21 @@ _Completed P3 initiatives: PHP 8.3.37 Runtime Alignment across Sail/NAS/CI and Z
       * [`SyncApiController.php`](file:///home/gmroczek/git/fishing/app/Http/Controllers/Api/v1/SyncApiController.php): wrapped per-entity outbox push processing in defensive `try/catch` blocks with model and entity UUID logging.
     - Added dedicated error logging regression tests in [`AdminBackupsTest.php`](file:///home/gmroczek/git/fishing/tests/Feature/AdminBackupsTest.php) and [`AdminWeatherSyncTest.php`](file:///home/gmroczek/git/fishing/tests/Feature/AdminWeatherSyncTest.php).
     - Verified entire test suite passing cleanly with **309 passing tests (1,325 assertions)** and **0 failures**.
-49. **Expedition Distinct Anglers Calculation & Table Alignment (P1.1)**:
+53. **Expedition Distinct Anglers Calculation & Table Alignment (P1.1)**:
     - Unified expedition angler identification across registered rosters and logged catches into a clean, low-maintenance distinct union:
       * **Expedition Model Distinct Accessors** ([`Expedition.php`](file:///home/gmroczek/git/fishing/app/Models/Expedition.php)): Added `$expedition->angler_ids`, dynamic `$expedition->anglers` collection accessor, and `$expedition->anglers_count` attribute to compute all unique anglers associated with a trip (from registered `crews` table or catches during the expedition date window).
       * **ExpeditionAnalyticsService Architecture** ([`ExpeditionAnalyticsService.php`](file:///home/gmroczek/git/fishing/app/Services/ExpeditionAnalyticsService.php)): Updated service to return `totalAnglersCount`, `daysFishedCount`, `totalTripDays`, `dailyAvgCatches`, and a unified `crewLeaderboard` for all distinct expedition anglers.
       * **Expedition Dossier UI Clean Up** ([`expedition/show.blade.php`](file:///home/gmroczek/git/fishing/resources/views/expedition/show.blade.php)): Streamlined trip header and Trip Crew Leaderboard to display a clean single metric (`X Anglers`) without splitting members into separate roster vs guest groups.
       * **GenericDataTable Expedition Column Type** ([`GenericDataTable.php`](file:///home/gmroczek/git/fishing/app/Livewire/Components/GenericDataTable.php) & [`generic-data-table.blade.php`](file:///home/gmroczek/git/fishing/resources/views/livewire/components/generic-data-table.blade.php)): Optimized SQL subquery union (`count(distinct angler_id)`) to calculate and sort by total unique trip anglers (`anglers_count`) with a single high-contrast pill badge.
     - Added comprehensive feature tests in [`ExpeditionAnalyticsTest.php`](file:///home/gmroczek/git/fishing/tests/Feature/ExpeditionAnalyticsTest.php) and [`GenericDataTableLivewireTest.php`](file:///home/gmroczek/git/fishing/tests/Feature/GenericDataTableLivewireTest.php).
-51. **`/fish/{id}` Top 5 All-Time Specimens Weight Metric Prominence & Layout Polish (P1.1)**:
+54. **`/fish/{id}` Top 5 All-Time Specimens Weight Metric Prominence & Layout Polish (P1.1)**:
     - Redesigned the Top 5 All-Time Specimens strip in [`resources/views/fish/show.blade.php`](file:///home/gmroczek/git/fishing/resources/views/fish/show.blade.php):
       * **Length & Weight Stacked on Right**: Rendered prominent amber monospace length badge (`38.0"`) with bold emerald scale weight (`14.50 lbs`) stacked directly underneath when weight telemetry is recorded, eliminating unnecessary placeholder text.
       * **Angler & Waterbody Hierarchy**: Standardized high-contrast typography (`text-sm font-bold` for angler name, `text-xs` for lake waterbody) with subtle hover color transitions.
       * **Centered Catch Date Footer**: Positioned larger `text-xs font-mono` catch date centered across a subtle top border line.
     - Added feature test in [`FishBreedControllerTest.php`](file:///home/gmroczek/git/fishing/tests/Feature/FishBreedControllerTest.php).
     - Verified with all **324 tests passing (1,402 assertions)** and **0 PHPStan errors (Level 5)**.
-52. **Reusable `<x-specimenCard>` Blade Component & `/lake/{id}` Top 5 Catches Integration (P1.1)**:
+55. **Reusable `<x-specimenCard>` Blade Component & `/lake/{id}` Top 5 Catches Integration (P1.1)**:
     - Built reusable Blade component [`resources/views/components/specimenCard.blade.php`](file:///home/gmroczek/git/fishing/resources/views/components/specimenCard.blade.php) featuring:
       * Standardized layout: #1 gold ring rank badge on top-left, length (`38.0"`) & scale weight (`14.50 lbs`) stacked on top-right, angler name and adaptive subtitle in center, and centered catch date in footer.
       * Context-adaptive subtitle logic: supports `:showLake="true"` (renders lake name on species view), `:showSpecies="true"` (renders fish breed on lake view), `:showLake="true" :showSpecies="true"` (renders `Species • Lake` for future `/expedition/{id}` trips), and custom `subtitle` overrides.
@@ -460,7 +485,7 @@ _Completed P3 initiatives: PHP 8.3.37 Runtime Alignment across Sail/NAS/CI and Z
       * Backed by eager-loaded `$topCatches` query (`Record::with(['angler', 'fishBreed', 'lake'])->where('lakes_id', $lake->id)->orderBy('length', 'desc')->limit(5)->get()`).
     - Added comprehensive unit and feature test coverage in [`BladeComponentsTest.php`](file:///home/gmroczek/git/fishing/tests/Feature/BladeComponentsTest.php), [`LakeControllerTest.php`](file:///home/gmroczek/git/fishing/tests/Feature/LakeControllerTest.php), and [`FishBreedControllerTest.php`](file:///home/gmroczek/git/fishing/tests/Feature/FishBreedControllerTest.php).
     - Verified entire test suite (**326 passing tests, 1,420 assertions**) with **0 failures** and **0 PHPStan errors (Level 5)**.
-53. **Species-Normalized Trophy Scoring Engine ("Expedition Best Catch") (P3.2)**:
+56. **Species-Normalized Trophy Scoring Engine ("Expedition Best Catch") (P3.2)**:
     - Built comprehensive length-normalized scoring system ($\text{Score} = (\text{Length} / L_{bench}) \times 100$) eliminating apex predator bias across mixed-species waters and trips.
     - **Database Migration & Backfill**:
       * Added `trophy_length_bench` and `trophy_weight_bench` to `fish_breeds` table.
@@ -475,13 +500,13 @@ _Completed P3 initiatives: PHP 8.3.37 Runtime Alignment across Sail/NAS/CI and Z
     - **Documentation**: Documented the full scoring methodology, formula, benchmarks, and tier standards in [`README.md`](file:///home/gmroczek/git/fishing/README.md).
     - **Comprehensive Test Suite**: Added `TrophyScoringServiceTest.php` and feature tests in `ExpeditionControllerTest.php`, `LakeControllerTest.php`, and `BladeComponentsTest.php`.
     - Verified entire test suite (**332 passing tests, 1,466 assertions**) with **0 failures** and **0 PHPStan errors (Level 5)**.
-54. **Specimen Card Ergonomic Redesign & Dedicated Metrics Tower (P1.1)**:
+57. **Specimen Card Ergonomic Redesign & Dedicated Metrics Tower (P1.1)**:
     - Redesigned [`resources/views/components/specimenCard.blade.php`](file:///home/gmroczek/git/fishing/resources/views/components/specimenCard.blade.php) to match the approved multi-section layout:
       * **Header Banner**: Full-width top tier/rank header banner across the card (e.g. `🏆 #1 Master Angler Specimen` with award badge icon).
       * **Left Story Column**: Prominent rank badge icon on top-left, angler name in middle, and Lake/Species & Date side-by-side on bottom row.
       * **Right Metrics Tower**: Dedicated right-hand vertical stack (Length $\to$ Weight $\to$ Normalized Score) keeping all numerical catch telemetry aligned.
     - Verified with all **332 tests passing (1,466 assertions)** and **0 PHPStan errors (Level 5)**.
-55. **`<x-specimenCard>` Row Layout & Angler Profile Top 5 Trophies Integration (P1.1, P3.2)**:
+58. **`<x-specimenCard>` Row Layout & Angler Profile Top 5 Trophies Integration (P1.1, P3.2)**:
     - Extended [`resources/views/components/specimenCard.blade.php`](file:///home/gmroczek/git/fishing/resources/views/components/specimenCard.blade.php) with flexible `layout="row"` (or `layout="list"`) support:
       * **Horizontal Row Ergonomics**: Renders a compact, sleek flex row with rank badge (`#1`), primary title (Species Name when `showAngler="false"`, or Angler Name), subtitle (`Lake • Date`), and right-hand metrics tower (Length, Weight, and Trophy Score pill).
       * **Dynamic Title Resolution**: Automatically swaps primary title to species name when `showAngler="false"`, avoiding redundant angler display on personal profiles.
@@ -491,7 +516,7 @@ _Completed P3 initiatives: PHP 8.3.37 Runtime Alignment across Sail/NAS/CI and Z
       * Maintained clean card title `"Top 5 All-Time Trophies"` without cluttering the header with normalized scoring notation.
     - Added unit and feature tests in [`BladeComponentsTest.php`](file:///home/gmroczek/git/fishing/tests/Feature/BladeComponentsTest.php), [`ProfileControllerTest.php`](file:///home/gmroczek/git/fishing/tests/Feature/ProfileControllerTest.php), and [`AnglerControllerTest.php`](file:///home/gmroczek/git/fishing/tests/Feature/AnglerControllerTest.php).
     - Verified entire test suite (**332 passing tests, 1,480 assertions**) with **0 failures** and **0 PHPStan errors (Level 5)**.
-56. **Handwritten Expedition Journal AI OCR & Structured Transcription Pipeline (P3.2)**:
+59. **Handwritten Expedition Journal AI OCR & Structured Transcription Pipeline (P3.2)**:
     - **Permanent Asset Repository & Ingestion Pipeline**:
       * Ingested 264 high-resolution physical cabin journal image scans (`1301.jpg` to `1565.jpg`) into permanent app storage at `storage/app/public/journals/raw/`.
       * Created [`app/Console/Commands/IngestJournalPagesCommand.php`](file:///home/gmroczek/git/fishing/app/Console/Commands/IngestJournalPagesCommand.php) (`php artisan journal:ingest`) to catalog raw images into `journal_pages` with sequence ordering and page numbers.
@@ -512,7 +537,7 @@ _Completed P3 initiatives: PHP 8.3.37 Runtime Alignment across Sail/NAS/CI and Z
     - **Comprehensive Test Suite & Quality Assurance**:
       * Created [`tests/Feature/JournalControllerTest.php`](file:///home/gmroczek/git/fishing/tests/Feature/JournalControllerTest.php) and [`tests/Feature/ExpeditionDiscoveryServiceTest.php`](file:///home/gmroczek/git/fishing/tests/Feature/ExpeditionDiscoveryServiceTest.php).
       * Verified entire test suite (**340 passing tests, 1,515 assertions**) with **0 failures** and **0 PHPStan errors (Level 5)**.
-57. **Canadian Cabin Physical Handwritten Journal Complete Ingestion & Structured Transcription (100% Coverage)**:
+60. **Canadian Cabin Physical Handwritten Journal Complete Ingestion & Structured Transcription (100% Coverage)**:
     - **Total Ingestion of All 264 Physical Page Scans (`1327.jpg` to `1617.jpg`)**:
       * Structured, transcribed, and cataloged all 264 handwritten Canadian cabin journal page scans into **108 distinct, rich `JournalEntry` records** spanning 2006 through 2026.
       * Maintained 100% page link integrity: verified 264/264 `JournalPage` rows linked to parent entries with sequential page numbering, `is_processed = true`, and **0 unlinked pages**.
@@ -523,7 +548,7 @@ _Completed P3 initiatives: PHP 8.3.37 Runtime Alignment across Sail/NAS/CI and Z
       * Created full Spatie database backup prior to execution (`fishing_backup_*.zip`).
       * Ingestion script executed via Laravel Sail transaction (`database/ingest_cabin_journals.php`).
       * Verified 0 unassigned pages, 0 unlinked records, and 100% database invariant compliance.
-58. **Two-Way Synology NAS Synchronization for Cabin Journals & High-Res Scan Assets (P3.1)**:
+61. **Two-Way Synology NAS Synchronization for Cabin Journals & High-Res Scan Assets (P3.1)**:
     - **15-Model Two-Way Sync Matrix Integration**:
       * Added `JournalEntry` and `JournalPage` to the core model map and labels in [`NasSyncService.php`](file:///home/gmroczek/git/fishing/app/Services/NasSyncService.php) and [`SyncApiController.php`](file:///home/gmroczek/git/fishing/app/Http/Controllers/Api/v1/SyncApiController.php), expanding the two-way sync matrix to 15 total database models.
       * Integrated many-to-many pivot synchronization for journal crew members (`journal_entry_anglers`) and visited lakes (`journal_entry_lakes`) across push and pull sync payloads.
@@ -537,7 +562,7 @@ _Completed P3 initiatives: PHP 8.3.37 Runtime Alignment across Sail/NAS/CI and Z
       * Created [`tests/Feature/NasSyncJournalTest.php`](file:///home/gmroczek/git/fishing/tests/Feature/NasSyncJournalTest.php) verifying two-way push/pull orchestration, pivot tagging, chunked media validation, and REST API endpoints.
       * Updated [`tests/Feature/NasSyncServiceTest.php`](file:///home/gmroczek/git/fishing/tests/Feature/NasSyncServiceTest.php) model matrix test assertions.
       * Verified entire test suite (**340 passing tests, 1,537 assertions**) with **0 failures** and **0 PHPStan errors**.
-59. **Synology NAS MySQL & MariaDB Dump Configuration (P3.1)**:
+62. **Synology NAS MySQL & MariaDB Dump Configuration (P3.1)**:
     - **Configurable `mysqldump` / `mariadb-dump` Binary Path & Flags**:
       * Added `dump` configuration array with `array_filter` to `config/database.php` under both `mysql` and `mariadb` connections supporting `DUMP_BINARY_PATH`, `DUMP_TIMEOUT`, `DUMP_EXTRA_OPTIONS`, `DUMP_SKIP_SSL`, and `DUMP_SSL_FLAG`.
       * Configured `config/backup.php` databases to follow `env('DB_CONNECTION', 'mysql')` dynamically.
@@ -548,7 +573,7 @@ _Completed P3 initiatives: PHP 8.3.37 Runtime Alignment across Sail/NAS/CI and Z
     - **Automated Test Coverage**:
       * Added `test_mysql_dump_configuration_is_defined`, `test_mariadb_dump_configuration_is_defined`, and `test_dump_driver_mariadb_extends_mysql_connection_dumper` in [`tests/Feature/SpatieBackupTest.php`](file:///home/gmroczek/git/fishing/tests/Feature/SpatieBackupTest.php).
       * Verified all backup tests passing (17 tests, 69 assertions).
-60. **Angler Achievement Badges & Gamification Engine (P3.1)**:
+63. **Angler Achievement Badges & Gamification Engine (P3.1)**:
     - **1980s/90s Boy Scout Merit Badge System & Catalog Architecture**:
       * Built authentic embroidered patch artwork pipeline in [`public/images/badges/`](file:///home/gmroczek/git/fishing/public/images/badges/) and high-fidelity twill/stitch CSS/SVG fallback.
       * Generated all 42 authentic Boy Scout merit badge patches (100% catalog coverage with 1024x1024 master PNGs and 256x256 antialiased WebP assets): First Cast, Century Club, Around the Cabin, High Seas, Biologist, The Skunk, Walleye Stalker, Pike Hunter, Bronzeback Boss, First Release, Weathered Iron, Iron Logbook, Maverick, Touchdown, Goose, Pressure Drop, New Water Pioneer, Grand Slam, DEI Specialist, Master Angler, Walleye Maestro, Deep Cold Veteran, Going the Mile, Century Conservation, Guardian of Waters, The Nomad, Pathfinder, Decade on the Water, Voyageur, High Five, Tenth Strike, Quarter Century, Half Hundred, Tackle Box Sampler, Weekend Warrior, River Rat, Back-to-Back, Five-Season Veteran, Lake Hopper, Cross-Border Angler, River Steward, and Honor Roll Release.
@@ -568,14 +593,19 @@ _Completed P3 initiatives: PHP 8.3.37 Runtime Alignment across Sail/NAS/CI and Z
       * Passed Larastan static analysis level 5 with zero errors (`[OK] No errors` across 153 files).
       * Verified entire test suite (**352 passing tests, 1,600 assertions**) with **0 failures**.
 
-61. **Runtime & Infrastructure Upgrades (PHP 8.2.35 Security Release)**:
+64. **Runtime & Infrastructure Upgrades (PHP 8.2.35 Security Release)**:
     - **Local Sail Environment**:
       * Upgraded PHP packages inside the Sail development container to **PHP 8.2.35** (`8.2.35-1+ubuntu24.04.1+deb.sury.org+1`).
       * Verified CLI runtime: `PHP 8.2.35 (cli) (built: Oct 21 2026 14:30:30) (NTS)` with OPcache and Xdebug `v3.5.0`.
     - **Synology NAS Production Environment**:
       * Pinned base image to `php:8.2.35-fpm-alpine` in both [`synology-nas-deploy/Dockerfile.nas`](file:///home/gmroczek/git/fishing/synology-nas-deploy/Dockerfile.nas) and [`synology-nas-deploy/Dockerfile`](file:///home/gmroczek/git/fishing/synology-nas-deploy/Dockerfile).
       * Updated deployment configuration documentation in [`README_NAS.md`](file:///home/gmroczek/git/fishing/synology-nas-deploy/README_NAS.md) and [`SYNOLOGY_NAS_DEPLOYMENT.md`](file:///home/gmroczek/git/fishing/synology-nas-deploy/SYNOLOGY_NAS_DEPLOYMENT.md).
-62. **Security Maintenance & Dependency Hygiene (P1.3)**:
+
+</details>
+
+### Recent Completed Milestones (#65–#78)
+
+65. **Security Maintenance & Dependency Hygiene (P1.3)**:
     - **NPM Vulnerability Remediation**:
       * Ran `npm audit fix` resolving 5 vulnerabilities across `axios`, `vite`, `follow-redirects`, `nanoid`, and `source-map-js`.
       * Verified `npm audit` returns 0 vulnerabilities.
@@ -588,7 +618,7 @@ _Completed P3 initiatives: PHP 8.3.37 Runtime Alignment across Sail/NAS/CI and Z
       * Confirmed Sail container runs **PHP 8.2.35**, immune to the recent CVSS 9.2 "PHP2Shell" RCE vulnerabilities (CVE-2026-109618, CVE-2026-109619).
       * Updated all remaining container PHP packages (`php8.2-xdebug`, `php8.2-swoole`, `php8.2-mongodb`) to latest builds.
 
-63. **Self-Service Password Reset Flow & Admin User Password Management (P1.2)**:
+66. **Self-Service Password Reset Flow & Admin User Password Management (P1.2)**:
     - **Self-Service Authentication Routes & Views**:
       * Registered guest password reset routes in [`routes/web.php`](file:///home/gmroczek/git/fishing/routes/web.php): `password.request`, `password.email`, `password.reset`, and `password.update` backed by [`ForgotPasswordController.php`](file:///home/gmroczek/git/fishing/app/Http/Controllers/Auth/ForgotPasswordController.php) and [`ResetPasswordController.php`](file:///home/gmroczek/git/fishing/app/Http/Controllers/Auth/ResetPasswordController.php).
       * Activated "Forgot Password?" entrypoint on [`login.blade.php`](file:///home/gmroczek/git/fishing/resources/views/auth/login.blade.php).
@@ -598,7 +628,7 @@ _Completed P3 initiatives: PHP 8.3.37 Runtime Alignment across Sail/NAS/CI and Z
       * Supported 3 administrative actions: `reset_link` (instant cryptographic reset URL), `temporary_password` (generates and hashes a 12-character secure temporary password), and `email_link` (dispatches reset notification to user's inbox).
       * Added an Alpine.js Reset dropdown to each user row in [`generic-data-table.blade.php`](file:///home/gmroczek/git/fishing/resources/views/livewire/components/generic-data-table.blade.php).
       * Added an interactive credentials banner with 1-click clipboard copy to [`resources/views/admin/users/index.blade.php`](file:///home/gmroczek/git/fishing/resources/views/admin/users/index.blade.php) supporting both NAS network URLs and localhost URLs.
-64. **`/fish` Directory View Unification & Reactive Encapsulation (P1.1)**:
+67. **`/fish` Directory View Unification & Reactive Encapsulation (P1.1)**:
     - **Reactive Livewire Directory Component (`FishDirectory`)**:
       * Created [`app/Livewire/Directory/FishDirectory.php`](file:///home/gmroczek/git/fishing/app/Livewire/Directory/FishDirectory.php) encapsulating both **Grid View** and **Table View** into a single reactive Livewire component with instant DOM morphing.
       * Unified live search input (`wire:model.live.debounce.300ms="search"`), matching on species names and taxonomic family classifications.
@@ -615,7 +645,7 @@ _Completed P3 initiatives: PHP 8.3.37 Runtime Alignment across Sail/NAS/CI and Z
       * Verified all existing controller tests in [`tests/Feature/FishBreedControllerTest.php`](file:///home/gmroczek/git/fishing/tests/Feature/FishBreedControllerTest.php) and [`tests/Feature/GenericDataTableLivewireTest.php`](file:///home/gmroczek/git/fishing/tests/Feature/GenericDataTableLivewireTest.php) pass cleanly.
       * Passed Larastan static analysis level 5 with zero errors (`[OK] No errors` across 154 files).
       * Verified full test suite (**367 passing tests, 1,657 assertions**) with **0 failures**.
-65. **Interactive JavaScript Telemetry Visualizations (Chart.js & Livewire/Alpine) (P2.5)**:
+68. **Interactive JavaScript Telemetry Visualizations (Chart.js & Livewire/Alpine) (P2.5)**:
     - **Modular Alpine.js + Blade Component Architecture**:
       * Engineered dedicated `<x-chart :type="$type" :data="$data" :options="$options" :centerText="$centerText" :height="$height" />` Blade wrapper in [`resources/views/components/chart.blade.php`](file:///home/gmroczek/git/fishing/resources/views/components/chart.blade.php) equipped with `wire:ignore` for Livewire 3 DOM morphing resilience.
       * Built Alpine component `telemetryChart` in [`resources/js/charts/telemetry-chart.js`](file:///home/gmroczek/git/fishing/resources/js/charts/telemetry-chart.js) managing Chart.js lifecycle, canvas garbage collection on unmount, and dynamic theme switching via MutationObserver on `<html class="dark">`.
@@ -631,7 +661,7 @@ _Completed P3 initiatives: PHP 8.3.37 Runtime Alignment across Sail/NAS/CI and Z
       * Extended [`AnglerStatsController.php`](file:///home/gmroczek/git/fishing/app/Http/Controllers/Angler/AnglerStatsController.php) to calculate normalized 5-axis crew comparison metrics (Volume, Lunker Max, C&R Rate, Species Diversity, Active Waters) rendered as an interactive radar chart in [`angler/stats.blade.php`](file:///home/gmroczek/git/fishing/resources/views/angler/stats.blade.php).
     - **Automated Verification**:
       * Added unit and feature tests in [`CatchTelemetryServiceTest.php`](file:///home/gmroczek/git/fishing/tests/Unit/CatchTelemetryServiceTest.php) and verified controller chart view responses.
-66. **Interactive Overlapping Merit Badge Carousel (`@livewire('components.merit-badge-carousel')`)**:
+69. **Interactive Overlapping Merit Badge Carousel (`@livewire('components.merit-badge-carousel')`)**:
     - **Livewire 3 Component Architecture (`MeritBadgeCarousel.php`)**:
       * Created [`app/Livewire/Components/MeritBadgeCarousel.php`](file:///home/gmroczek/git/fishing/app/Livewire/Components/MeritBadgeCarousel.php) supporting dynamic data ingestion via `$badges` collection/array or `$angler` model/ID.
       * Built lightweight computed DTO normalization (`#[Computed]`) avoiding heavy Eloquent model serialization over the wire.
@@ -674,7 +704,7 @@ _Completed P3 initiatives: PHP 8.3.37 Runtime Alignment across Sail/NAS/CI and Z
       * Verified related controller regression suites pass cleanly (21 passed, 67 assertions across `AnglerControllerTest`, `ProfileControllerTest`, and `ExpeditionControllerTest`).
       * Verified Vite production bundle compilation via `./vendor/bin/sail npm run build` (built cleanly in 2.25s).
 
-67. **Two-Way Synology NAS Synchronization for Merit Badges & Awarded Angler Badges (P3.1)**:
+70. **Two-Way Synology NAS Synchronization for Merit Badges & Awarded Angler Badges (P3.1)**:
     - **17-Model Two-Way Sync Matrix Integration**:
       * Expanded the synchronization engine from 15 models to all 17 database models by adding `Badge` (`badges`) and `AnglerBadge` (`angler_badges`) into [`NasSyncService.php`](file:///home/gmroczek/git/fishing/app/Services/NasSyncService.php) and [`SyncApiController.php`](file:///home/gmroczek/git/fishing/app/Http/Controllers/Api/v1/SyncApiController.php).
       * Resolved the root cause of merit badges missing on the Synology NAS instance: 42 catalog badges and 301 awarded badges were queued locally with `pending_upstream` but were omitted from the sync serialization maps.
@@ -690,7 +720,7 @@ _Completed P3 initiatives: PHP 8.3.37 Runtime Alignment across Sail/NAS/CI and Z
       * Updated `nas-sync-architect` skill and `.ai/rules/nas-sync.md` to reflect 17 synchronized database models.
       * Verified entire test suite passing: **383 passed (1,743 assertions)** with 0 failures and 0 errors.
 
-68. **Wave 1 Architecture Standardization, `AnglerTelemetryService` Extraction & Query Consolidation (P2.8, P2.9, P2.10)**:
+71. **Wave 1 Architecture Standardization, `AnglerTelemetryService` Extraction & Query Consolidation (P2.8, P2.9, P2.10)**:
     - **`AnglerTelemetryService` Extraction & N+1 Elimination**:
       * Created [`app/Services/AnglerTelemetryService.php`](file:///home/gmroczek/git/fishing/app/Services/AnglerTelemetryService.php) unifying ~180 lines of duplicated career statistics, personal best calculations, MVP lure/peak month/top waters telemetry, species breakdowns, and normalized trophy rankings across [`ProfileController.php`](file:///home/gmroczek/git/fishing/app/Http/Controllers/ProfileController.php) and [`AnglerProfileController.php`](file:///home/gmroczek/git/fishing/app/Http/Controllers/Angler/AnglerProfileController.php).
       * Replaced the N+1 per-species personal best loop (`$speciesPbs`) with a single `joinSub` aggregation query and removed unused full-table `$records` / `$anglerRecords` queries from both profile controllers.
@@ -707,7 +737,7 @@ _Completed P3 initiatives: PHP 8.3.37 Runtime Alignment across Sail/NAS/CI and Z
       * Added unit and feature tests in [`tests/Feature/P0ArchitectureRefactoringTest.php`](file:///home/gmroczek/git/fishing/tests/Feature/P0ArchitectureRefactoringTest.php).
       * Verified full test suite passing: **387 passed (1,765 assertions)** with 0 failures and 0 PHPStan errors.
 
-69. **Runtime & Infrastructure Security Upgrades (PHP 8.2.36 & NGINX 1.30.7 — Nov 2026 RCE Mitigations)**:
+72. **Runtime & Infrastructure Security Upgrades (PHP 8.2.36 & NGINX 1.30.7 — Nov 2026 RCE Mitigations)**:
     - **Local Sail Environment**:
       * Rebuilt `sail-8.2/app` cleanly (`./vendor/bin/sail build --no-cache`) with **PHP 8.2.36** (`8.2.36-2+debsuryorg24.04.1+php+1`), remediating the November 2026 PHP RCE wave (`CVE-2026-126714`, `CVE-2026-115560`, `CVE-2026-129289`, `CVE-2026-129496`, `CVE-2026-129481`, `CVE-2026-129474`).
       * Verified CLI runtime: `PHP 8.2.36 (cli) (built: Nov 18 2026 15:43:40) (NTS)` with Zend OPcache `v8.2.36` and Xdebug `v3.5.3`.
@@ -720,7 +750,7 @@ _Completed P3 initiatives: PHP 8.3.37 Runtime Alignment across Sail/NAS/CI and Z
       * Passed Larastan static analysis level 5 with zero errors (`[OK] No errors` across 159 files).
       * Passed full PHPUnit test suite on PHP 8.2.36 (**387 passed, 1,765 assertions**) with **0 failures**.
 
-70. **Dependabot & Composer/npm Security Patches + NAS Deploy Sync Fix**:
+73. **Dependabot & Composer/npm Security Patches + NAS Deploy Sync Fix**:
     - **npm Lockfile (`package-lock.json`)**:
       * Resolved High-severity Dependabot alert (`GHSA-mrwp-f3q8-3g9p`) by upgrading `follow-redirects` from `1.16.1` to `1.16.3` via `npm audit fix` (**0 vulnerabilities**).
       * Rebuilt production Vite bundle cleanly (`public/build/`).
@@ -734,7 +764,7 @@ _Completed P3 initiatives: PHP 8.3.37 Runtime Alignment across Sail/NAS/CI and Z
       * Passed Larastan static analysis level 5 with zero errors (`[OK] No errors` across 159 files).
       * Passed full PHPUnit test suite (**387 passed, 1,765 assertions**) with **0 failures**.
 
-71. **Zero-SSH Test-Gated Pull Deployment Migration & PHP 8.3.37 Runtime Alignment (P3.1)**:
+74. **Zero-SSH Test-Gated Pull Deployment Migration & PHP 8.3.37 Runtime Alignment (P3.1)**:
     - **GitHub Actions Test-Gated Promotion (`.github/workflows/deploy-synology.yml`)**:
       * Removed `appleboy/ssh-action` and all legacy NAS SSH secrets (`NAS_HOST`, `NAS_PORT`, `NAS_USER`, `NAS_SSH_KEY`, `NAS_PROJECT_PATH`).
       * Replaced the `deploy` job with a test-gated `promote` job (`needs: test`, `permissions: contents: write`, `concurrency: promote-production`) using the built-in `GITHUB_TOKEN` to safely create or fast-forward `refs/heads/production` without re-triggering CI.
@@ -750,7 +780,7 @@ _Completed P3 initiatives: PHP 8.3.37 Runtime Alignment across Sail/NAS/CI and Z
       * Passed Larastan Level 5 with **0 errors across 159 files** on PHP 8.3.37.
       * Passed full PHPUnit test suite on Sail PHP 8.3.37 (**387 passed, 1,765 assertions**) with **0 failures**.
 
-72. **Wave 1 Critical Security Hardening (S1–S4: API Auth, Upload & Nginx Lockdown, Livewire Property Locking & Persistent Middleware)**:
+75. **Wave 1 Critical Security Hardening (S1–S4: API Auth, Upload & Nginx Lockdown, Livewire Property Locking & Persistent Middleware)**:
     - **S1 — Authenticated `/api/v1/*` Endpoints**:
       * Added `'api.session'` middleware group (`EncryptCookies`, `AddQueuedCookiesToResponse`, `StartSession`, `VerifyCsrfToken`, `auth`) in [`app/Http/Kernel.php`](file:///home/gmroczek/git/fishing/app/Http/Kernel.php) and protected all non-sync `/api/v1/*` routes in [`routes/api.php`](file:///home/gmroczek/git/fishing/routes/api.php) while keeping `/api/v1/sync/*` stateless for Bearer-token `sync:nas`.
       * Updated [`Authenticate.php`](file:///home/gmroczek/git/fishing/app/Http/Middleware/Authenticate.php) to return `null` (JSON `401`) for `/api/*` and JSON requests, enforced `auth()->check()` in `StoreRecordRequest` / `UpdateRecordRequest`, and added `credentials: 'same-origin'` + `Accept: application/json` to all browser `fetch()` callers.
@@ -768,7 +798,7 @@ _Completed P3 initiatives: PHP 8.3.37 Runtime Alignment across Sail/NAS/CI and Z
       * Passed Larastan Level 5 with **0 errors across 159 files** on PHP 8.3.37.
       * Passed full PHPUnit test suite on Sail PHP 8.3.37 (**397 passed, 1,809 assertions**) with **0 failures**.
 
-73. **Wave 2 High-Severity Security Hardening (S5–S10: Dependency CVEs, Eloquent Policies, Invite/Sync/Backup Hardening & XSS Remediation)**:
+76. **Wave 2 High-Severity Security Hardening (S5–S10: Dependency CVEs, Eloquent Policies, Invite/Sync/Backup Hardening & XSS Remediation)**:
     - **S5 — Composer Security Advisories Patched**:
       * Upgraded `laravel/framework` (`v12.73.0` → `v12.76.0`), `symfony/*` (`v7.4.22–23` → `v7.4.26`), `nesbot/carbon` (`3.15.0` → `3.15.2`), `guzzlehttp/guzzle` (`7.15.5` → `7.17.5`), `league/commonmark` (`2.10.4` → `2.10.11`), and `laravel/mcp` (`v1.1.1` → `v1.3.0`), eliminating all **7 High/Symfony advisories** (`CVE-2026-142610`, `CVE-2026-142612`, `CVE-2026-133743`, `CVE-2026-133751`, `CVE-2026-133755`, `CVE-2026-133746`, `CVE-2026-133754`) plus both Carbon CVEs (**0 High advisories remaining**).
     - **S6 — Eloquent Policies, IDOR Remediation & RESTful Route Binding**:
@@ -787,7 +817,7 @@ _Completed P3 initiatives: PHP 8.3.37 Runtime Alignment across Sail/NAS/CI and Z
       * Passed Larastan Level 5 with **0 errors across 166 files**.
       * Passed full PHPUnit test suite on Sail PHP 8.3.37 (**404 passed, 1,852 assertions**) with **0 failures**.
 
-74. **Wave 1 & Wave 2 Security Completion & Synology NAS Operations (Auth Throttling, Security Headers, Database Queues & Automated Scheduler)**:
+77. **Wave 1 & Wave 2 Security Completion & Synology NAS Operations (Auth Throttling, Security Headers, Database Queues & Automated Scheduler)**:
     - **Medium & Defense-in-Depth Security Hardening**:
       * Added brute-force rate limiting (`throttle:5,1` on `POST /login`, `/password/email`, `/password/reset`; `throttle:10,1` on `/register/invited`) in [`routes/web.php`](file:///home/gmroczek/git/fishing/routes/web.php).
       * Set `session.same_site` default to `'lax'` in [`config/session.php`](file:///home/gmroczek/git/fishing/config/session.php), defaulted Telescope disabled outside `local` in [`config/telescope.php`](file:///home/gmroczek/git/fishing/config/telescope.php), replaced wildcard `TrustProxies = '*'` with RFC1918/loopback subnets in [`TrustProxies.php`](file:///home/gmroczek/git/fishing/app/Http/Middleware/TrustProxies.php) and [`config/app.php`](file:///home/gmroczek/git/fishing/config/app.php).
@@ -800,7 +830,7 @@ _Completed P3 initiatives: PHP 8.3.37 Runtime Alignment across Sail/NAS/CI and Z
       * Verified `nginx -t`, `docker compose config -q`, `bash -n`, and Larastan Level 5 (**0 errors across 166 files**).
       * Passed full PHPUnit test suite on Sail PHP 8.3.37 (**406 passed, 1,866 assertions**) with **0 failures**.
 
-75. **Wave 3 Performance, Correctness & Codebase Hygiene (N+1 Elimination, 24 Core DB Indexes, Sync Probe & Dead-Code Cleanup)**:
+78. **Wave 3 Performance, Correctness & Codebase Hygiene (N+1 Elimination, 24 Core DB Indexes, Sync Probe & Dead-Code Cleanup)**:
     - **NAS Sync Probe, Schema Caching & Admin Query Deduplication**:
       * Updated [`SyncApiController.php`](file:///home/gmroczek/git/fishing/app/Http/Controllers/Api/v1/SyncApiController.php) to honor `limit` on `/api/v1/sync/pull` (returning a lightweight `['status' => 'ok', 'server_timestamp' => ...]` connectivity probe for `limit=1` without `since` instead of dumping the full database + base64 media) and cache `Schema::getColumnListing()` per table during push/pull (also cached in [`NasSyncService.php`](file:///home/gmroczek/git/fishing/app/Services/NasSyncService.php)).
       * Deduplicated pending-sync counting in [`AdminController.php`](file:///home/gmroczek/git/fishing/app/Http/Controllers/Admin/AdminController.php) (saving 17 redundant queries on `/admin`) and moved admin notification/unlinked-user layout badge queries into a shared `View::composer('layouts.app', ...)` in [`ViewServiceProvider.php`](file:///home/gmroczek/git/fishing/app/Providers/ViewServiceProvider.php) (eliminating 10 redundant queries per admin page load in [`layouts/app.blade.php`](file:///home/gmroczek/git/fishing/resources/views/layouts/app.blade.php)).
@@ -817,11 +847,3 @@ _Completed P3 initiatives: PHP 8.3.37 Runtime Alignment across Sail/NAS/CI and Z
     - **Automated Verification**:
       * Added 4 targeted regression tests in [`tests/Feature/WaveThreePerformanceAndCorrectnessTest.php`](file:///home/gmroczek/git/fishing/tests/Feature/WaveThreePerformanceAndCorrectnessTest.php).
       * Verified Vite production build (`public/build/assets/app-BUUEoenq.js`), Larastan Level 5 (**0 errors across 164 files**), and full PHPUnit test suite on Sail PHP 8.3.37 (**410 passed, 1,878 assertions**) with **0 failures**.
-
-
-
-
-
-
-
-
