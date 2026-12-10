@@ -160,6 +160,8 @@ class SyncApiController extends Controller
 
         $syncedUuids = [];
         $processedCount = 0;
+        /** @var array<string, array<string, int>> $tableColumnsCache */
+        $tableColumnsCache = [];
 
         foreach ($this->modelMap as $key => $modelClass) {
             $items = $request->input($key, []);
@@ -237,8 +239,11 @@ class SyncApiController extends Controller
                     }
 
                     $entity = $existing ?? new $modelClass();
-                    $columns = \Illuminate\Support\Facades\Schema::getColumnListing($entity->getTable());
-                    $filtered = array_intersect_key($attributes, array_flip($columns));
+                    $tableName = $entity->getTable();
+                    if (!isset($tableColumnsCache[$tableName])) {
+                        $tableColumnsCache[$tableName] = array_flip(\Illuminate\Support\Facades\Schema::getColumnListing($tableName));
+                    }
+                    $filtered = array_intersect_key($attributes, $tableColumnsCache[$tableName]);
 
                     // Strip raw array spatial location object to allow latitude/longitude to cleanly populate Spatial Point
                     if (isset($filtered['location']) && is_array($filtered['location'])) {
@@ -331,6 +336,16 @@ class SyncApiController extends Controller
             return response()->json(['message' => 'Only admin users are authorized to perform database sync.'], 403);
         }
 
+        $limit = max(0, (int) $request->query('limit', 0));
+
+        // Lightweight connectivity probe (NasSyncService::checkConnectivity sends ?limit=1 without since)
+        if ($limit === 1 && !$request->filled('since')) {
+            return response()->json([
+                'status' => 'ok',
+                'server_timestamp' => now()->toIso8601String(),
+            ]);
+        }
+
         $sinceStr = $request->query('since');
         $since = $sinceStr ? Carbon::parse($sinceStr) : Carbon::createFromTimestamp(0);
 
@@ -341,6 +356,10 @@ class SyncApiController extends Controller
 
             if (in_array(\Illuminate\Database\Eloquent\SoftDeletes::class, class_uses_recursive($modelClass))) {
                 $query->withTrashed();
+            }
+
+            if ($limit > 0) {
+                $query->limit($limit);
             }
 
             $items = $query->get();

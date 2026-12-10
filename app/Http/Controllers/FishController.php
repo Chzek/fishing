@@ -248,7 +248,7 @@ class FishController extends Controller
         $weatherConditionCounts = DB::table('records')
             ->join('lake_daily_weather', function ($join) {
                 $join->on('records.lakes_id', '=', 'lake_daily_weather.lakes_id')
-                     ->on(DB::raw('DATE(records.caught)'), '=', 'lake_daily_weather.date');
+                     ->on('records.caught', '=', 'lake_daily_weather.date');
             })
             ->where('records.fish_breeds_id', $fish->id)
             ->whereNull('records.deleted_at')

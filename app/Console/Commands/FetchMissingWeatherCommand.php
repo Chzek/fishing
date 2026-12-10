@@ -31,7 +31,7 @@ class FetchMissingWeatherCommand extends Command
         $force = (bool) $this->option('force');
         $this->info('Checking catch records for weather telemetry' . ($force ? ' (FORCED HOURLY RESYNC)' : '') . '...');
 
-        $distinctCatches = Record::selectRaw('lakes_id, DATE(caught) as caught_date')
+        $distinctCatches = Record::select(['lakes_id', 'caught as caught_date'])
             ->whereNotNull('lakes_id')
             ->whereNotNull('caught')
             ->distinct()
@@ -42,12 +42,17 @@ class FetchMissingWeatherCommand extends Command
             return 0;
         }
 
+        $lakesById = Lake::whereIn('id', $distinctCatches->pluck('lakes_id')->unique()->all())
+            ->get()
+            ->keyBy('id');
+
         $count = 0;
         $bar = $this->output->createProgressBar($distinctCatches->count());
         $bar->start();
 
         foreach ($distinctCatches as $catch) {
-            $lake = Lake::find($catch->lakes_id);
+            /** @var Lake|null $lake */
+            $lake = $lakesById->get($catch->lakes_id);
 
             if ($lake && !is_null($lake->latitude) && !is_null($lake->longitude)) {
                 $weather = $weatherService->fetchForLakeAndDate($lake, $catch->caught_date, $force);

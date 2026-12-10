@@ -700,7 +700,7 @@ class GenericDataTable extends Component
                         $sub->select(DB::raw(1))
                             ->from('lake_daily_weather')
                             ->whereColumn('lake_daily_weather.lakes_id', 'records.lakes_id')
-                            ->whereRaw('lake_daily_weather.date = DATE(records.caught)')
+                            ->whereColumn('lake_daily_weather.date', 'records.caught')
                             ->where('lake_daily_weather.weather_condition', 'like', '%' . $val . '%');
                     });
                 }
@@ -711,7 +711,7 @@ class GenericDataTable extends Component
                         $sub->select(DB::raw(1))
                             ->from('lake_daily_weather')
                             ->whereColumn('lake_daily_weather.lakes_id', 'records.lakes_id')
-                            ->whereRaw('lake_daily_weather.date = DATE(records.caught)')
+                            ->whereColumn('lake_daily_weather.date', 'records.caught')
                             ->where('lake_daily_weather.pressure_trend', $val);
                     });
                 }
@@ -830,20 +830,20 @@ class GenericDataTable extends Component
                 $sortColKey = 'posts_count';
             } elseif ($sortColKey === 'family' || $sortColKey === 'family.name') {
                 $query->leftJoin('fish_families', 'fish_breeds.fish_families_id', '=', 'fish_families.id')
-                      ->select('fish_breeds.*')
+                      ->addSelect('fish_breeds.*')
                       ->orderBy('fish_families.name', $order);
                 continue;
             } elseif ($sortColKey === 'lake' || $sortColKey === 'lake.name') {
                 if ($this->modelClass === Record::class) {
                     $query->leftJoin('lakes', 'records.lakes_id', '=', 'lakes.id')
-                          ->select('records.*')
+                          ->addSelect('records.*')
                           ->orderBy('lakes.name', $order);
                     continue;
                 }
             } elseif ($sortColKey === 'species' || $sortColKey === 'species_name' || $sortColKey === 'fishBreed.name') {
                 if ($this->modelClass === Record::class) {
                     $query->leftJoin('fish_breeds', 'records.fish_breeds_id', '=', 'fish_breeds.id')
-                          ->select('records.*')
+                          ->addSelect('records.*')
                           ->orderBy('fish_breeds.name', $order);
                     continue;
                 }
@@ -851,22 +851,22 @@ class GenericDataTable extends Component
                 if ($this->modelClass === Record::class) {
                     $query->leftJoin('lake_daily_weather', function ($join) {
                         $join->on('records.lakes_id', '=', 'lake_daily_weather.lakes_id')
-                             ->on(DB::raw('DATE(records.caught)'), '=', 'lake_daily_weather.date');
+                             ->on('records.caught', '=', 'lake_daily_weather.date');
                     })
-                    ->select('records.*')
+                    ->addSelect('records.*')
                     ->orderBy('lake_daily_weather.air_temp_mean', $order);
                     continue;
                 }
             } elseif ($sortColKey === 'angler' || $sortColKey === 'angler.lastName') {
                 if ($this->modelClass === Record::class) {
                     $query->leftJoin('anglers', 'records.anglers_id', '=', 'anglers.id')
-                          ->select('records.*')
+                          ->addSelect('records.*')
                           ->orderBy('anglers.lastName', $order)
                           ->orderBy('anglers.firstName', $order);
                     continue;
                 } elseif ($this->modelClass === User::class) {
                     $query->leftJoin('anglers', 'users.id', '=', 'anglers.user_id')
-                          ->select('users.*')
+                          ->addSelect('users.*')
                           ->orderBy('anglers.lastName', $order)
                           ->orderBy('anglers.firstName', $order);
                     continue;
@@ -874,7 +874,7 @@ class GenericDataTable extends Component
             } elseif ($sortColKey === 'lure' || $sortColKey === 'lure.name') {
                 if ($this->modelClass === Record::class) {
                     $query->leftJoin('lures', 'records.lures_id', '=', 'lures.id')
-                          ->select('records.*')
+                          ->addSelect('records.*')
                           ->orderBy('lures.name', $order);
                     continue;
                 }

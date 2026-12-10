@@ -38,5 +38,24 @@ class ViewServiceProvider extends ServiceProvider
             ['angler.create', 'angler.edit'],
             \Fishinglog\Http\View\Composers\AnglerFormComposer::class
         );
+
+        // Compute admin sidebar/header alert badge counts once per request instead of 12 inline Blade queries
+        \Illuminate\Support\Facades\View::composer('layouts.app', function (\Illuminate\View\View $view): void {
+            /** @var \Fishinglog\Models\User|null $user */
+            $user = \Illuminate\Support\Facades\Auth::user();
+            if ($user && $user->isAdmin()) {
+                $unreadCount = $user->unreadNotifications()->count();
+                $unlinkedCount = \Fishinglog\Models\User::doesntHave('angler')->count();
+            } else {
+                $unreadCount = 0;
+                $unlinkedCount = 0;
+            }
+
+            $view->with([
+                'adminUnreadNotificationsCount' => $unreadCount,
+                'adminUnlinkedUsersCount' => $unlinkedCount,
+                'adminAlertCount' => max($unreadCount, $unlinkedCount),
+            ]);
+        });
     }
 }

@@ -42,10 +42,13 @@ class BadgeEvaluatorService
             ->orderBy('caught', 'asc')
             ->get();
 
+        // Batch-hydrate matching catch-date weather telemetry once (eliminates N+1 and enforces catch-date accuracy)
+        Record::hydrateDailyWeatherForCollection($records);
+
         // Preload expeditions the angler was a crew member on
         $expeditions = Expedition::whereHas('crews', function ($query) use ($angler) {
             $query->where('anglers_id', $angler->id);
-        })->with(['crews.records', 'records'])->get();
+        })->with(['crews'])->get();
 
         $newlyAwarded = collect();
 
@@ -383,17 +386,50 @@ class BadgeEvaluatorService
      */
     protected function evaluateNewWater(Badge $badge, Angler $angler, EloquentCollection $records): ?array
     {
+        $lakeIds = $records->pluck('lakes_id')->filter()->unique()->values();
+        if ($lakeIds->isEmpty()) {
+            return null;
+        }
+
+        // Single aggregate query to determine earliest catch date per lake across all anglers
+        $earliestDatesByLake = Record::whereIn('lakes_id', $lakeIds)
+            ->whereNotNull('caught')
+            ->selectRaw('lakes_id, MIN(caught) as first_caught')
+            ->groupBy('lakes_id')
+            ->pluck('first_caught', 'lakes_id');
+
+        // Narrow candidate records to those matching the lake's earliest catch date
+        $candidateLakeIds = [];
         foreach ($records as $record) {
-            if (!$record->lakes_id) {
+            if (!$record->lakes_id || !$record->caught) {
                 continue;
             }
+            $firstCaught = $earliestDatesByLake[$record->lakes_id] ?? null;
+            if ($firstCaught !== null && substr((string) $record->caught, 0, 10) === substr((string) $firstCaught, 0, 10)) {
+                $candidateLakeIds[$record->lakes_id] = substr((string) $firstCaught, 0, 10);
+            }
+        }
 
-            // Check if this record is the earliest catch logged on this lake across all anglers
-            $firstRecordOnLake = Record::where('lakes_id', $record->lakes_id)
-                ->orderBy('caught', 'asc')
-                ->first();
+        if (empty($candidateLakeIds)) {
+            return null;
+        }
 
-            if ($firstRecordOnLake && $firstRecordOnLake->id === $record->id) {
+        // Resolve the first record ID per candidate lake in a single batched query
+        $firstRecordIdsByLake = Record::where(function ($query) use ($candidateLakeIds) {
+            foreach ($candidateLakeIds as $lakeId => $date) {
+                $query->orWhere(function ($sub) use ($lakeId, $date) {
+                    $sub->where('lakes_id', $lakeId)->where('caught', $date);
+                });
+            }
+        })
+            ->orderBy('caught', 'asc')
+            ->orderBy('id', 'asc')
+            ->get(['id', 'lakes_id'])
+            ->unique('lakes_id')
+            ->pluck('id', 'lakes_id');
+
+        foreach ($records as $record) {
+            if ($record->lakes_id && isset($firstRecordIdsByLake[$record->lakes_id]) && (string) $firstRecordIdsByLake[$record->lakes_id] === (string) $record->id) {
                 $lakeName = $record->lake ? $record->lake->name : 'New Water';
 
                 return [
@@ -413,18 +449,18 @@ class BadgeEvaluatorService
      */
     protected function evaluateWeatherPressureDrop(Badge $badge, EloquentCollection $records): ?array
     {
-        // Search for pressure drop telemetry in daily weather or record context
+        // Search for pressure drop telemetry on the exact catch date or cold-water record context
         $qualifyingRecord = $records->first(function (Record $r) {
             if ($r->temperature && $r->temperature < 45.0) {
                 return true;
             }
-            if ($r->caught && $r->lake) {
-                return $r->lake->dailyWeather()
-                    ->where(function ($q) {
-                        $q->where('pressure_trend', 'falling')
-                          ->orWhere('window_pressure_delta', '<', -0.05);
-                    })->exists();
+
+            $weather = $r->relationLoaded('dailyWeather') ? $r->getRelation('dailyWeather') : null;
+            if ($weather !== null) {
+                return $weather->pressure_trend === 'falling'
+                    || ($weather->window_pressure_delta !== null && (float) $weather->window_pressure_delta < -0.05);
             }
+
             return false;
         });
 
@@ -433,7 +469,7 @@ class BadgeEvaluatorService
                 'record' => $qualifyingRecord,
                 'expedition' => $qualifyingRecord->expedition,
                 'awarded_at' => $qualifyingRecord->caught ?? now(),
-                'summary' => "Catch logged during rapid barometer plunge: " . $this->formatRecordSummary($qualifyingRecord),
+                'summary' => 'Catch logged during rapid barometer plunge: ' . $this->formatRecordSummary($qualifyingRecord),
             ];
         }
 
@@ -445,18 +481,18 @@ class BadgeEvaluatorService
      */
     protected function evaluateWeatherStorm(Badge $badge, EloquentCollection $records): ?array
     {
-        // Checks for severe weather / low water temp / storm telemetry
+        // Checks for severe weather / low water temp / storm telemetry on the exact catch date
         $qualifyingRecord = $records->first(function (Record $r) {
             if ($r->temperature && $r->temperature < 50.0) {
                 return true;
             }
-            if ($r->caught && $r->lake) {
-                return $r->lake->dailyWeather()
-                    ->where(function ($q) {
-                        $q->whereIn('weather_condition', ['Rain', 'Storm', 'Thunderstorm', 'Heavy Rain'])
-                          ->orWhere('wind_speed_max', '>', 20.0);
-                    })->exists();
+
+            $weather = $r->relationLoaded('dailyWeather') ? $r->getRelation('dailyWeather') : null;
+            if ($weather !== null) {
+                return in_array($weather->weather_condition, ['Rain', 'Storm', 'Thunderstorm', 'Heavy Rain'], true)
+                    || ($weather->wind_speed_max !== null && (float) $weather->wind_speed_max > 20.0);
             }
+
             return false;
         });
 
@@ -465,7 +501,7 @@ class BadgeEvaluatorService
                 'record' => $qualifyingRecord,
                 'expedition' => $qualifyingRecord->expedition,
                 'awarded_at' => $qualifyingRecord->caught ?? now(),
-                'summary' => "Storm & rough water catch: " . $this->formatRecordSummary($qualifyingRecord),
+                'summary' => 'Storm & rough water catch: ' . $this->formatRecordSummary($qualifyingRecord),
             ];
         }
 
@@ -598,20 +634,26 @@ class BadgeEvaluatorService
      */
     protected function evaluateCrewRank(Badge $badge, Angler $angler, EloquentCollection $expeditions, int $rank): ?array
     {
-        foreach ($expeditions as $expedition) {
-            $crewAnglerIds = $expedition->crews->pluck('anglers_id')->unique();
-            if ($crewAnglerIds->count() < 2) {
-                continue;
-            }
+        $multiCrewExpeditions = $expeditions->filter(fn (Expedition $exp): bool => $exp->crews->pluck('anglers_id')->unique()->count() >= 2);
+        if ($multiCrewExpeditions->isEmpty()) {
+            return null;
+        }
 
-            // Tally catches per crew member on this expedition
-            $leaderboard = $expedition->crews->map(function ($crew) use ($expedition) {
-                $count = Record::where('anglers_id', $crew->anglers_id)
-                    ->where('trip_id', $expedition->id)
-                    ->count();
+        // Single grouped aggregate query across all candidate expeditions instead of nested per-crew count() queries
+        $countsByTripAndAngler = Record::whereIn('trip_id', $multiCrewExpeditions->pluck('id'))
+            ->selectRaw('trip_id, anglers_id, COUNT(*) as catch_count')
+            ->groupBy('trip_id', 'anglers_id')
+            ->get()
+            ->groupBy('trip_id')
+            ->map(fn ($rows) => $rows->pluck('catch_count', 'anglers_id'));
+
+        foreach ($multiCrewExpeditions as $expedition) {
+            $tripCounts = $countsByTripAndAngler->get($expedition->id, collect());
+
+            $leaderboard = $expedition->crews->pluck('anglers_id')->unique()->map(function ($crewAnglerId) use ($tripCounts) {
                 return [
-                    'angler_id' => $crew->anglers_id,
-                    'count' => $count,
+                    'angler_id' => $crewAnglerId,
+                    'count' => (int) ($tripCounts[$crewAnglerId] ?? 0),
                 ];
             })->sortByDesc('count')->values();
 
