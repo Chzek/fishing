@@ -6,10 +6,13 @@ use Fishinglog\Models\Angler;
 use Fishinglog\Models\Crew;
 use Fishinglog\Models\Expedition;
 use Fishinglog\Models\FishBreed;
+use Fishinglog\Models\FishingRule;
 use Fishinglog\Models\Lake;
+use Fishinglog\Models\Lure;
 use Fishinglog\Models\Record;
 use Fishinglog\Models\User;
 use Illuminate\Support\Facades\DB;
+use Livewire\Attributes\Locked;
 use Livewire\Attributes\Url;
 use Livewire\Component;
 use Livewire\WithPagination;
@@ -18,25 +21,101 @@ class GenericDataTable extends Component
 {
     use WithPagination;
 
+    private const MIN_PER_PAGE = 5;
+
+    private const MAX_PER_PAGE = 100;
+
+    /**
+     * Allowlisted Eloquent models permitted for rendering in GenericDataTable.
+     *
+     * @var array<int, class-string>
+     */
+    private const ALLOWED_MODELS = [
+        Record::class,
+        Lake::class,
+        Angler::class,
+        Lure::class,
+        Expedition::class,
+        FishingRule::class,
+        FishBreed::class,
+        User::class,
+    ];
+
+    /**
+     * Allowlisted query scopes per model class.
+     *
+     * @var array<class-string, array<int, string>>
+     */
+    private const ALLOWED_SCOPES = [
+        Lake::class => ['withCoordinates'],
+    ];
+
+    /**
+     * Virtual/computed sort keys handled via explicit query joins or aggregates.
+     *
+     * @var array<int, string>
+     */
+    private const VIRTUAL_SORT_KEYS = [
+        'records_count',
+        'visits',
+        'anglers_count',
+        'lakes_count',
+        'crews_count',
+        'posts_count',
+        'longest_record',
+        'heaviest_record',
+        'catches',
+        'lakes',
+        'crew',
+        'expedition_crew',
+        'anglers',
+        'posts',
+        'family',
+        'family.name',
+        'lake',
+        'lake.name',
+        'species',
+        'species_name',
+        'fishBreed.name',
+        'dailyWeather',
+        'weather',
+        'air_temp',
+        'angler',
+        'angler.lastName',
+        'lure',
+        'lure.name',
+        'full_name',
+        'lastName',
+        'name',
+    ];
+
     protected string $paginationTheme = 'tailwind';
 
+    #[Locked]
     public string $modelClass = '';
 
+    #[Locked]
     public array $columns = [];
 
+    #[Locked]
     public array $with = [];
 
+    #[Locked]
     public array $withCount = [];
 
+    #[Locked]
     public string $searchPlaceholder = 'Search...';
 
+    #[Locked]
     public string $itemName = 'items';
 
     #[Url(history: true)]
     public int $perPage = 15;
 
+    #[Locked]
     public string $defaultSortBy = 'id';
 
+    #[Locked]
     public string $defaultSortOrder = 'asc';
 
     #[Url(history: true)]
@@ -57,16 +136,22 @@ class GenericDataTable extends Component
     #[Url(history: true)]
     public string $lure = '';
 
+    #[Locked]
     public bool $onlyTrashed = false;
 
+    #[Locked]
     public string $expeditionId = '';
 
+    #[Locked]
     public string $lureId = '';
 
+    #[Locked]
     public string $categoryId = '';
 
+    #[Locked]
     public string $fishingZoneId = '';
 
+    #[Locked]
     public string $lakeId = '';
 
     #[Url(history: true, as: 'sort_by')]
@@ -83,6 +168,7 @@ class GenericDataTable extends Component
     /**
      * Dynamic pluggable filter definitions.
      */
+    #[Locked]
     public array $filters = [];
 
     /**
@@ -94,6 +180,7 @@ class GenericDataTable extends Component
     /**
      * Optional query scopes to apply to the model query.
      */
+    #[Locked]
     public array $scopes = [];
 
     public function mount(
@@ -126,10 +213,13 @@ class GenericDataTable extends Component
         $this->withCount = $withCount;
         $this->searchPlaceholder = $searchPlaceholder;
         $this->itemName = $itemName;
-        $this->perPage = $perPage;
+        $this->perPage = $this->clampPerPage($perPage);
         $this->onlyTrashed = $onlyTrashed;
         $this->filters = $filters;
         $this->scopes = $scopes;
+
+        $this->guardModelAccess();
+        $this->guardScopes();
 
         $this->expeditionId = $expeditionId;
         $this->lureId = $lureId;
@@ -332,6 +422,7 @@ class GenericDataTable extends Component
 
     public function updatedPerPage(): void
     {
+        $this->perPage = $this->clampPerPage($this->perPage);
         $this->resetPage();
     }
 
@@ -381,11 +472,56 @@ class GenericDataTable extends Component
         $this->resetPage();
     }
 
+    private function clampPerPage(int $perPage): int
+    {
+        return max(self::MIN_PER_PAGE, min(self::MAX_PER_PAGE, $perPage));
+    }
+
+    private function guardModelAccess(): void
+    {
+        if (empty($this->modelClass) || !in_array($this->modelClass, self::ALLOWED_MODELS, true) || !class_exists($this->modelClass)) {
+            throw new \InvalidArgumentException('Invalid or disallowed model class provided to GenericDataTable.');
+        }
+
+        abort_unless(auth()->check(), 403);
+
+        if ($this->modelClass === User::class || $this->onlyTrashed) {
+            abort_unless(auth()->user()?->isAdmin(), 403);
+        }
+    }
+
+    private function guardScopes(): void
+    {
+        $allowedForModel = self::ALLOWED_SCOPES[$this->modelClass] ?? [];
+
+        foreach ($this->scopes as $scopeName => $scopeArgs) {
+            $resolvedName = is_int($scopeName) && is_string($scopeArgs) ? $scopeArgs : (is_string($scopeName) ? $scopeName : '');
+            if ($resolvedName === '' || !in_array($resolvedName, $allowedForModel, true)) {
+                throw new \InvalidArgumentException("Disallowed query scope [{$resolvedName}] provided to GenericDataTable.");
+            }
+        }
+    }
+
+    private function isAllowedSortKey(string $sortColKey): bool
+    {
+        if ($sortColKey === $this->defaultSortBy || in_array($sortColKey, self::VIRTUAL_SORT_KEYS, true)) {
+            return true;
+        }
+
+        foreach ($this->columns as $colDef) {
+            if (($colDef['key'] ?? null) === $sortColKey || ($colDef['sortKey'] ?? null) === $sortColKey) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
     public function render()
     {
-        if (empty($this->modelClass) || !class_exists($this->modelClass)) {
-            throw new \InvalidArgumentException("Invalid model class provided to GenericDataTable.");
-        }
+        $this->guardModelAccess();
+        $this->guardScopes();
+        $this->perPage = $this->clampPerPage($this->perPage);
 
         /** @var \Illuminate\Database\Eloquent\Builder $query */
         $query = $this->onlyTrashed
@@ -402,15 +538,20 @@ class GenericDataTable extends Component
             }
         }
 
-        // Apply caller-provided model scopes
+        // Apply allowlisted model scopes
+        $modelInstance = new $this->modelClass();
         foreach ($this->scopes as $scopeName => $scopeArgs) {
             if (is_int($scopeName) && is_string($scopeArgs)) {
-                $query->{$scopeArgs}();
+                if (method_exists($modelInstance, 'scope' . ucfirst($scopeArgs))) {
+                    $query->{$scopeArgs}();
+                }
             } elseif (is_string($scopeName)) {
-                if (is_array($scopeArgs)) {
-                    $query->{$scopeName}(...$scopeArgs);
-                } else {
-                    $query->{$scopeName}($scopeArgs);
+                if (method_exists($modelInstance, 'scope' . ucfirst($scopeName))) {
+                    if (is_array($scopeArgs)) {
+                        $query->{$scopeName}(...$scopeArgs);
+                    } else {
+                        $query->{$scopeName}($scopeArgs);
+                    }
                 }
             }
         }
@@ -510,6 +651,10 @@ class GenericDataTable extends Component
 
             $fType = $flt['type'] ?? 'select';
             $col = $flt['column'] ?? $fKey;
+
+            if (is_string($col) && preg_match('/^[a-zA-Z_][a-zA-Z0-9_.]*$/', $col) !== 1) {
+                continue;
+            }
 
             if ($fType === 'operator_number') {
                 $opKey = $flt['operatorKey'] ?? ($fKey . 'Operator');
@@ -671,6 +816,10 @@ class GenericDataTable extends Component
                 }
             }
 
+            if (!$this->isAllowedSortKey($sortColKey)) {
+                $sortColKey = $this->defaultSortBy;
+            }
+
             if ($sortColKey === 'catches') {
                 $sortColKey = 'records_count';
             } elseif ($sortColKey === 'lakes') {
@@ -731,11 +880,11 @@ class GenericDataTable extends Component
                 }
             }
 
-            if (in_array($sortColKey, ['records_count', 'visits', 'anglers_count', 'lakes_count', 'crews_count', 'posts_count', 'longest_record', 'heaviest_record'])) {
+            if (in_array($sortColKey, ['records_count', 'visits', 'anglers_count', 'lakes_count', 'crews_count', 'posts_count', 'longest_record', 'heaviest_record'], true)) {
                 $query->orderByRaw("`{$sortColKey}` {$order}");
-            } elseif (in_array($sortColKey, ['full_name', 'angler', 'lastName']) || (str_contains($this->modelClass, 'Angler') && in_array($sortColKey, ['name', 'angler']))) {
+            } elseif (in_array($sortColKey, ['full_name', 'angler', 'lastName'], true) || (str_contains($this->modelClass, 'Angler') && in_array($sortColKey, ['name', 'angler'], true))) {
                 $query->orderBy('lastName', $order)->orderBy('firstName', $order);
-            } else {
+            } elseif (preg_match('/^[a-zA-Z_][a-zA-Z0-9_]*$/', $sortColKey) === 1) {
                 $query->orderBy($sortColKey, $order);
             }
         }

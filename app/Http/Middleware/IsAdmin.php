@@ -15,9 +15,12 @@ class IsAdmin
      */
     public function handle($request, Closure $next)
     {
-        if(auth()->user()->isAdmin())
-        {
+        if (auth()->user()?->isAdmin()) {
             return $next($request);
+        }
+
+        if ($request->expectsJson() || $request->hasHeader('X-Livewire')) {
+            abort(403, 'Administrator privileges required.');
         }
 
         return redirect('home');

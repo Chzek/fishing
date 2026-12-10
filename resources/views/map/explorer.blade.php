@@ -540,7 +540,10 @@
         if (trophy) queryUrl += `&is_trophy=${trophy}`;
         if (year) queryUrl += `&year=${year}`;
 
-        fetch(queryUrl)
+        fetch(queryUrl, {
+            credentials: 'same-origin',
+            headers: { 'Accept': 'application/json' }
+        })
             .then(res => res.json())
             .then(resData => {
                 markersLayer.clearLayers();
@@ -626,7 +629,10 @@
         if (trophy) queryUrl += `&is_trophy=${trophy}`;
         if (year) queryUrl += `&year=${year}`;
 
-        fetch(queryUrl)
+        fetch(queryUrl, {
+            credentials: 'same-origin',
+            headers: { 'Accept': 'application/json' }
+        })
             .then(res => res.json())
             .then(data => {
                 document.getElementById('drawer-stat-catches').innerText = data.total_catches || 0;

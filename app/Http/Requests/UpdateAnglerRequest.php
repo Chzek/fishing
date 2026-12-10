@@ -20,6 +20,7 @@ class UpdateAnglerRequest extends FormRequest
             'lastName' => 'required|string|max:255',
             'birthdate' => 'nullable|date',
             'user_id' => 'nullable|string|max:36',
+            'avatar' => 'nullable|file|image|mimes:jpeg,png,jpg,webp|max:10240',
         ];
     }
 }

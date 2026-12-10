@@ -230,8 +230,8 @@ class GenericDataTableLivewireTest extends TestCase
     #[Test]
     public function generic_data_table_supports_only_trashed_records()
     {
-        $user = User::factory()->create();
-        $this->be($user);
+        $admin = User::factory()->create(['type' => User::ADMIN_TYPE]);
+        $this->be($admin);
 
         $lake = Lake::factory()->create(['name' => 'Ghost Lake']);
         $lake->delete(); // Soft delete

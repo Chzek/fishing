@@ -41,6 +41,14 @@ class Kernel extends HttpKernel
             'throttle:60,1',
             'bindings',
         ],
+
+        'api.session' => [
+            \Fishinglog\Http\Middleware\EncryptCookies::class,
+            \Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse::class,
+            \Illuminate\Session\Middleware\StartSession::class,
+            \Fishinglog\Http\Middleware\VerifyCsrfToken::class,
+            'auth',
+        ],
     ];
 
     /**

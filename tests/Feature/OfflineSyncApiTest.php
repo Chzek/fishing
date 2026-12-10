@@ -32,7 +32,8 @@ class OfflineSyncApiTest extends TestCase
             'color' => 'Silver Blue',
         ]);
 
-        $response = $this->getJson('/api/v1/reference-data');
+        $user = User::factory()->create();
+        $response = $this->actingAs($user)->getJson('/api/v1/reference-data');
 
         $response->assertStatus(200);
         $response->assertJsonStructure([
@@ -74,8 +75,10 @@ class OfflineSyncApiTest extends TestCase
             'caught' => '2026-08-01',
         ];
 
+        $user = User::factory()->create();
+
         // First submission -> Created
-        $response1 = $this->postJson('/api/v1/records', $payload);
+        $response1 = $this->actingAs($user)->postJson('/api/v1/records', $payload);
         $response1->assertSuccessful();
         $response1->assertJsonPath('status', 'created');
 
@@ -85,7 +88,7 @@ class OfflineSyncApiTest extends TestCase
         ]);
 
         // Duplicate submission with same client_id -> Ignored safely
-        $response2 = $this->postJson('/api/v1/records', $payload);
+        $response2 = $this->actingAs($user)->postJson('/api/v1/records', $payload);
         $response2->assertSuccessful();
         $response2->assertJsonPath('status', 'duplicate_ignored');
 

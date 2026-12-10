@@ -158,7 +158,10 @@ class OfflineSyncManager {
     if (!navigator.onLine) return;
 
     try {
-      const response = await fetch('/api/v1/reference-data');
+      const response = await fetch('/api/v1/reference-data', {
+        credentials: 'same-origin',
+        headers: { 'Accept': 'application/json' }
+      });
       if (response.ok) {
         const data = await response.json();
         localStorage.setItem('fishinglog_ref_data', JSON.stringify(data));
@@ -203,6 +206,7 @@ class OfflineSyncManager {
       try {
         const res = await fetch('/api/v1/records', {
           method: 'POST',
+          credentials: 'same-origin',
           headers: {
             'Content-Type': 'application/json',
             'Accept': 'application/json',

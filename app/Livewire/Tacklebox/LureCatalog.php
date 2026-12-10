@@ -187,6 +187,8 @@ class LureCatalog extends Component
 
     public function saveVariant(CreateLureVariantAction $action): void
     {
+        abort_unless(auth()->check(), 403);
+
         $this->validate([
             'newVariantColors' => 'required|string|min:2',
             'targetModelName' => 'required|string',
@@ -217,6 +219,8 @@ class LureCatalog extends Component
 
     public function deleteVariant(string $lureId): void
     {
+        abort_unless(auth()->check(), 403);
+
         $lure = Lure::find($lureId);
         if ($lure) {
             $name = $lure->displayName;

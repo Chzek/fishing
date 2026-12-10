@@ -21,8 +21,14 @@ class SyncDiagnosticConsole extends Component
     public ?string $statusMessage = null;
     public string $statusType = 'success';
 
+    private function authorizeAdmin(): void
+    {
+        abort_unless(auth()->user()?->isAdmin(), 403, 'Administrator privileges required.');
+    }
+
     public function mount(NasSyncService $syncService): void
     {
+        $this->authorizeAdmin();
         $this->targetName = $syncService->getTargetName();
         $this->instanceName = $syncService->getInstanceName();
         $this->refreshData($syncService);
@@ -30,6 +36,7 @@ class SyncDiagnosticConsole extends Component
 
     public function refreshData(NasSyncService $syncService): void
     {
+        $this->authorizeAdmin();
         $this->diagnostics = $syncService->checkConnectivity();
         $this->modelMatrix = $syncService->getDetailedModelMatrix();
         $this->mediaStatus = $syncService->getMediaDiagnosticStatus();
@@ -38,6 +45,7 @@ class SyncDiagnosticConsole extends Component
 
     public function testConnection(NasSyncService $syncService): void
     {
+        $this->authorizeAdmin();
         $this->isTesting = true;
         $this->diagnostics = $syncService->checkConnectivity(true);
         $this->isTesting = false;
@@ -56,6 +64,8 @@ class SyncDiagnosticConsole extends Component
 
     public function triggerSync(): void
     {
+        $this->authorizeAdmin();
+
         try {
             SyncNasJob::dispatch(false);
             $this->statusMessage = "Incremental {$this->targetName} synchronization job queued for background execution!";
@@ -73,6 +83,8 @@ class SyncDiagnosticConsole extends Component
 
     public function triggerBaselineSync(): void
     {
+        $this->authorizeAdmin();
+
         try {
             SyncNasJob::dispatch(true);
             $this->statusMessage = "Full Baseline {$this->targetName} synchronization job queued for background execution!";
@@ -90,6 +102,8 @@ class SyncDiagnosticConsole extends Component
 
     public function markAllSynced(NasSyncService $syncService): void
     {
+        $this->authorizeAdmin();
+
         try {
             $count = $syncService->markAllSynced();
             $this->modelMatrix = $syncService->getDetailedModelMatrix();

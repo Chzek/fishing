@@ -11,6 +11,27 @@ use Illuminate\Support\Str;
 class ProcessPhotoUploadAction
 {
     /**
+     * Strictly permitted raster image extensions derived from MIME inspection.
+     *
+     * @var array<int, string>
+     */
+    private const ALLOWED_IMAGE_EXTENSIONS = ['jpg', 'jpeg', 'png', 'webp', 'gif'];
+
+    /**
+     * Resolve and verify a safe raster image extension from the uploaded file's detected MIME type.
+     */
+    private function resolveSafeImageExtension(UploadedFile $file): string
+    {
+        $extension = strtolower((string) $file->extension());
+
+        if (!in_array($extension, self::ALLOWED_IMAGE_EXTENSIONS, true)) {
+            throw new \InvalidArgumentException('Unsupported or disallowed image file type.');
+        }
+
+        return $extension === 'jpeg' ? 'jpg' : $extension;
+    }
+
+    /**
      * Store uploaded file and attach polymorphic Photo model to target entity.
      *
      * @param Model $target
@@ -29,16 +50,17 @@ class ProcessPhotoUploadAction
         ?string $caption = null,
         int|string|null $userId = null
     ): Photo {
-        $extension = $file->getClientOriginalExtension() ?: 'jpg';
+        $extension = $this->resolveSafeImageExtension($file);
         $filename = Str::uuid() . '.' . $extension;
         $path = $file->storeAs($folder, $filename, 'public');
+        $safeOriginalName = basename($file->getClientOriginalName());
 
         return Photo::create([
             'photoable_type' => get_class($target),
             'photoable_id' => (string) $target->getKey(),
             'path' => $path,
-            'original_name' => $file->getClientOriginalName(),
-            'caption' => $caption ?? $file->getClientOriginalName(),
+            'original_name' => $safeOriginalName,
+            'caption' => $caption ?? $safeOriginalName,
             'is_cover' => $isCover,
             'user_id' => $userId ?? auth()->id(),
             'sync_status' => 'pending_upstream',
@@ -60,7 +82,11 @@ class ProcessPhotoUploadAction
         int $maxDimension = 1600,
         bool $syncToLegacyPublic = false
     ): void {
-        $extension = strtolower($file->getClientOriginalExtension());
+        $extension = $this->resolveSafeImageExtension($file);
+        $targetExt = strtolower(pathinfo($relativeStoragePath, PATHINFO_EXTENSION));
+        if (!in_array($targetExt, self::ALLOWED_IMAGE_EXTENSIONS, true)) {
+            throw new \InvalidArgumentException('Disallowed target image file extension.');
+        }
         $disk = Storage::disk('public');
 
         if (in_array($extension, ['jpg', 'jpeg', 'png', 'webp']) && extension_loaded('gd')) {
