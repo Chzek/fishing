@@ -7,6 +7,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Validation\Rule;
 use Spatie\Backup\Config\Config as SpatieBackupConfig;
 use Spatie\Backup\Tasks\Monitor\BackupDestinationStatusFactory;
 
@@ -143,20 +144,40 @@ class AdminBackupController extends Controller
         }
     }
 
-    public function download(Request $request)
+    /**
+     * Validate and normalize a requested backup disk and archive file path.
+     *
+     * @return array{0: string, 1: string}
+     */
+    private function validateBackupTarget(Request $request): array
     {
+        $allowedDisks = (array) config('backup.backup.destination.disks', ['backups']);
+
         $request->validate([
-            'disk' => 'required|string',
-            'file' => 'required|string',
+            'disk' => ['required', 'string', Rule::in($allowedDisks)],
+            'file' => ['required', 'string', 'max:512'],
         ]);
 
         $diskName = $request->string('disk')->value();
         $filePath = $request->string('file')->value();
 
-        // Prevent path traversal
-        if (str_contains($filePath, '..')) {
-            abort(400, 'Invalid file path.');
+        // Prevent path traversal, absolute paths, and non-archive targets
+        if (
+            str_contains($filePath, '..')
+            || str_contains($filePath, '\\')
+            || str_contains($filePath, "\0")
+            || str_starts_with($filePath, '/')
+            || strtolower(pathinfo($filePath, PATHINFO_EXTENSION)) !== 'zip'
+        ) {
+            abort(400, 'Invalid backup archive path.');
         }
+
+        return [$diskName, $filePath];
+    }
+
+    public function download(Request $request)
+    {
+        [$diskName, $filePath] = $this->validateBackupTarget($request);
 
         $disk = Storage::disk($diskName);
 
@@ -169,26 +190,16 @@ class AdminBackupController extends Controller
 
     public function destroy(Request $request)
     {
-        $request->validate([
-            'disk' => 'required|string',
-            'file' => 'required|string',
-        ]);
-
-        $diskName = $request->string('disk')->value();
-        $filePath = $request->string('file')->value();
-
-        if (str_contains($filePath, '..')) {
-            abort(400, 'Invalid file path.');
-        }
+        [$diskName, $filePath] = $this->validateBackupTarget($request);
 
         $disk = Storage::disk($diskName);
 
         if ($disk->exists($filePath)) {
             $disk->delete($filePath);
-            return redirect()->route('admin.backups')->with('status', "Backup archive [".basename($filePath)."] has been deleted.");
+            return redirect()->route('admin.backups')->with('status', 'Backup archive [' . basename($filePath) . '] has been deleted.');
         }
 
-        return redirect()->route('admin.backups')->with('error', "Backup archive not found.");
+        return redirect()->route('admin.backups')->with('error', 'Backup archive not found.');
     }
 
     protected function formatBytes(int|float $bytes, int $precision = 2): string

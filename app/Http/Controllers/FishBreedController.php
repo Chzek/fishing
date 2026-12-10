@@ -22,6 +22,8 @@ class FishBreedController extends Controller
      */
     public function create()
     {
+        $this->authorize('create', FishBreed::class);
+
         $breed = new FishBreed;
 
         return view('fish.breed.create', [
@@ -37,19 +39,25 @@ class FishBreedController extends Controller
      */
     public function store(StoreFishBreedRequest $request)
     {
+        $this->authorize('create', FishBreed::class);
+
         $breed = new FishBreed;
         $breed->name = $request->name;
         $breed->fish_families_id = $request->fish_families_id;
 
         if ($request->hasFile('avatar')) {
-            $avatarName = 'fish_avatar_' . time() . '.' . $request->avatar->getClientOriginalExtension();
-            $this->photoUploadAction->optimizeAndSave($request->avatar, 'fish/avatars/' . $avatarName, 600);
+            $avatarFile = $request->file('avatar');
+            $ext = strtolower((string) $avatarFile->extension()) ?: 'jpg';
+            $avatarName = 'fish_avatar_' . \Illuminate\Support\Str::uuid() . '.' . ($ext === 'jpeg' ? 'jpg' : $ext);
+            $this->photoUploadAction->optimizeAndSave($avatarFile, 'fish/avatars/' . $avatarName, 600);
             $breed->avatar = $avatarName;
         }
 
         if ($request->hasFile('image')) {
-            $imageName = 'fish_img_' . time() . '.' . $request->image->getClientOriginalExtension();
-            $this->photoUploadAction->optimizeAndSave($request->image, 'fish/' . $imageName, 1600, syncToLegacyPublic: true);
+            $imageFile = $request->file('image');
+            $ext = strtolower((string) $imageFile->extension()) ?: 'jpg';
+            $imageName = 'fish_img_' . \Illuminate\Support\Str::uuid() . '.' . ($ext === 'jpeg' ? 'jpg' : $ext);
+            $this->photoUploadAction->optimizeAndSave($imageFile, 'fish/' . $imageName, 1600, syncToLegacyPublic: true);
             $breed->image = $imageName;
         }
 
@@ -66,6 +74,8 @@ class FishBreedController extends Controller
      */
     public function edit(FishBreed $fishBreed)
     {
+        $this->authorize('update', $fishBreed);
+
         return view('fish.breed.edit', [
             'breed' => $fishBreed,
         ]);
@@ -80,25 +90,29 @@ class FishBreedController extends Controller
      */
     public function update(UpdateFishBreedRequest $request, FishBreed $fishBreed)
     {
-        $breed = FishBreed::find($request->id) ?? $fishBreed;
+        $this->authorize('update', $fishBreed);
 
-        $breed->fish_families_id = $request->fish_families_id;
-        $breed->name = $request->name;
+        $fishBreed->fish_families_id = $request->fish_families_id;
+        $fishBreed->name = $request->name;
 
         if ($request->hasFile('avatar')) {
-            $avatarName = 'fish_avatar_' . time() . '.' . $request->avatar->getClientOriginalExtension();
-            $this->photoUploadAction->optimizeAndSave($request->avatar, 'fish/avatars/' . $avatarName, 600);
-            $breed->avatar = $avatarName;
+            $avatarFile = $request->file('avatar');
+            $ext = strtolower((string) $avatarFile->extension()) ?: 'jpg';
+            $avatarName = 'fish_avatar_' . \Illuminate\Support\Str::uuid() . '.' . ($ext === 'jpeg' ? 'jpg' : $ext);
+            $this->photoUploadAction->optimizeAndSave($avatarFile, 'fish/avatars/' . $avatarName, 600);
+            $fishBreed->avatar = $avatarName;
         }
 
         if ($request->hasFile('image')) {
-            $imageName = 'fish_img_' . time() . '.' . $request->image->getClientOriginalExtension();
-            $this->photoUploadAction->optimizeAndSave($request->image, 'fish/' . $imageName, 1600, syncToLegacyPublic: true);
-            $breed->image = $imageName;
+            $imageFile = $request->file('image');
+            $ext = strtolower((string) $imageFile->extension()) ?: 'jpg';
+            $imageName = 'fish_img_' . \Illuminate\Support\Str::uuid() . '.' . ($ext === 'jpeg' ? 'jpg' : $ext);
+            $this->photoUploadAction->optimizeAndSave($imageFile, 'fish/' . $imageName, 1600, syncToLegacyPublic: true);
+            $fishBreed->image = $imageName;
         }
 
-        $breed->save();
+        $fishBreed->save();
 
-        return redirect('/fish/' . $breed->id);
+        return redirect('/fish/' . $fishBreed->id);
     }
 }

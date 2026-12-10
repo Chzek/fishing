@@ -147,6 +147,8 @@ class LureController extends Controller
      */
     public function importCatalog()
     {
+        $this->authorize('importCatalog', Lure::class);
+
         $seeder = new LureSeeder;
         $seeder->run();
 
@@ -188,6 +190,8 @@ class LureController extends Controller
      */
     public function edit(Lure $lure)
     {
+        $this->authorize('update', $lure);
+
         $categoriesList = ['Crankbait', 'Soft Plastic', 'Swimbait', 'Inline Spinner', 'Spinnerbait', 'Jig', 'Spoon', 'Topwater', 'Fly', 'Other'];
         $existingBrands = Lure::whereNotNull('brand')->distinct()->pluck('brand');
 
@@ -207,19 +211,19 @@ class LureController extends Controller
      */
     public function update(UpdateLureRequest $request, Lure $lure)
     {
-        $targetLure = Lure::find($request->id) ?? $lure;
+        $this->authorize('update', $lure);
 
-        $targetLure->name = $request->name;
-        $targetLure->brand = $request->brand;
-        $targetLure->category = $request->category ?: 'Other';
-        $targetLure->color = $request->color;
-        $targetLure->size = $request->size;
-        $targetLure->weight = $request->weight ?: $request->size;
-        $targetLure->depth_range = $request->depth_range;
+        $lure->name = $request->name;
+        $lure->brand = $request->brand;
+        $lure->category = $request->category ?: 'Other';
+        $lure->color = $request->color;
+        $lure->size = $request->size;
+        $lure->weight = $request->weight ?: $request->size;
+        $lure->depth_range = $request->depth_range;
 
-        $targetLure->save();
+        $lure->save();
 
-        return redirect('/lure/' . $targetLure->id)->with('status', 'Tackle details updated!');
+        return redirect('/lure/' . $lure->id)->with('status', 'Tackle details updated!');
     }
 
     /**
@@ -230,6 +234,8 @@ class LureController extends Controller
      */
     public function destroy(Lure $lure)
     {
+        $this->authorize('delete', $lure);
+
         $lure->delete();
 
         return redirect('/lure')->with('status', 'Lure removed from tackle box.');

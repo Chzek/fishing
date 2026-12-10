@@ -117,7 +117,8 @@ class ExpeditionControllerTest extends TestCase
     #[Test]
     public function authenticated_user_can_update_an_expedition()
     {
-        $this->actingAs($this->user);
+        $admin = User::factory()->create(['type' => User::ADMIN_TYPE]);
+        $this->actingAs($admin);
 
         $expedition = new Expedition();
         $expedition->description = 'Initial Trip Description';
@@ -125,7 +126,7 @@ class ExpeditionControllerTest extends TestCase
         $expedition->finish = '2026-08-03';
         $expedition->save();
 
-        $response = $this->put('/expedition', [
+        $response = $this->put('/expedition/' . $expedition->id, [
             'id' => $expedition->id,
             'description' => 'Updated Trip Description',
             'start' => '2026-08-01',
@@ -142,7 +143,8 @@ class ExpeditionControllerTest extends TestCase
     #[Test]
     public function authenticated_user_can_view_edit_expedition_with_populated_dates()
     {
-        $this->actingAs($this->user);
+        $admin = User::factory()->create(['type' => User::ADMIN_TYPE]);
+        $this->actingAs($admin);
 
         $expedition = Expedition::create([
             'description' => 'Guys Trip 2026',

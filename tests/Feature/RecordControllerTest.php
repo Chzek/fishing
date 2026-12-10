@@ -104,14 +104,18 @@ class RecordControllerTest extends TestCase
     #[Test]
     public function authenticated_user_can_update_a_record()
     {
-        $this->actingAs($this->user);
+        $owner = User::factory()->create();
+        $angler = Angler::factory()->create(['user_id' => $owner->id]);
+        $record = Record::factory()->create(['anglers_id' => $angler->id]);
 
-        $response = $this->put('/record/' . $this->record->id, [
-            'id' => $this->record->id,
-            'anglers_id' => $this->record->anglers_id,
-            'lakes_id' => $this->record->lakes_id,
-            'fish_breeds_id' => $this->record->fish_breeds_id,
-            'lures_id' => $this->record->lures_id,
+        $this->actingAs($owner);
+
+        $response = $this->put('/record/' . $record->id, [
+            'id' => $record->id,
+            'anglers_id' => $record->anglers_id,
+            'lakes_id' => $record->lakes_id,
+            'fish_breeds_id' => $record->fish_breeds_id,
+            'lures_id' => $record->lures_id,
             'weight' => 8.50,
             'length' => 24.0,
             'temperature' => 68,
@@ -119,9 +123,9 @@ class RecordControllerTest extends TestCase
             'caught' => '2026-08-01',
         ]);
 
-        $response->assertRedirect('/record/' . $this->record->id);
+        $response->assertRedirect('/record/' . $record->id);
         $this->assertDatabaseHas('records', [
-            'id' => $this->record->id,
+            'id' => $record->id,
             'length' => 24.0,
         ]);
     }
@@ -129,9 +133,12 @@ class RecordControllerTest extends TestCase
     #[Test]
     public function authenticated_user_can_view_edit_record_with_populated_date()
     {
-        $this->actingAs($this->user);
+        $owner = User::factory()->create();
+        $angler = Angler::factory()->create(['user_id' => $owner->id]);
+        $this->actingAs($owner);
 
         $record = Record::factory()->create([
+            'anglers_id' => $angler->id,
             'caught' => '2026-06-15 14:30:00',
         ]);
 

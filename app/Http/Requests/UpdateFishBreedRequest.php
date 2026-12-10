@@ -11,7 +11,7 @@ class UpdateFishBreedRequest extends FormRequest
      */
     public function authorize(): bool
     {
-        return true;
+        return auth()->check();
     }
 
     /**
@@ -21,14 +21,17 @@ class UpdateFishBreedRequest extends FormRequest
      */
     public function rules(): array
     {
+        $routeBreed = $this->route('fishBreed');
+        $ignoreId = $routeBreed instanceof \Fishinglog\Models\FishBreed ? $routeBreed->id : $this->id;
+
         return [
             'fish_families_id' => 'required|exists:fish_families,id',
             'name' => [
                 'required',
-                \Illuminate\Validation\Rule::unique('fish_breeds')->ignore($this->id),
+                \Illuminate\Validation\Rule::unique('fish_breeds')->ignore($ignoreId),
             ],
-            'image' => 'nullable|image|mimes:jpeg,png,jpg,gif,svg,webp|max:30720',
-            'avatar' => 'nullable|image|mimes:jpeg,png,jpg,gif,svg,webp|max:30720',
+            'image' => 'nullable|file|image|mimes:jpeg,png,jpg,gif,webp|max:30720',
+            'avatar' => 'nullable|file|image|mimes:jpeg,png,jpg,gif,webp|max:30720',
         ];
 
 

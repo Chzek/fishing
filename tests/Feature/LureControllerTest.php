@@ -70,9 +70,10 @@ class LureControllerTest extends TestCase
     #[Test]
     public function authenticated_user_can_update_a_lure()
     {
-        $this->actingAs($this->user);
+        $admin = User::factory()->create(['type' => User::ADMIN_TYPE]);
+        $this->actingAs($admin);
 
-        $response = $this->put('/lure', [
+        $response = $this->put('/lure/' . $this->lure->id, [
             'id' => $this->lure->id,
             'name' => 'Updated Lure Name',
             'color' => 'Black/Blue',

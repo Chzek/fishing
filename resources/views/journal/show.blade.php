@@ -148,7 +148,10 @@
 
                 <!-- Markdown Transcription Content -->
                 <div class="prose dark:prose-invert max-w-none text-slate-800 dark:text-slate-200 text-sm leading-relaxed space-y-4">
-                    {!! \Illuminate\Support\Str::markdown($entry->body_markdown) !!}
+                    {!! \Illuminate\Support\Str::markdown($entry->body_markdown, [
+                        'html_input' => 'strip',
+                        'allow_unsafe_links' => false,
+                    ]) !!}
                 </div>
             </div>
         </div>

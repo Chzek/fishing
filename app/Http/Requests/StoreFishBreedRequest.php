@@ -11,7 +11,7 @@ class StoreFishBreedRequest extends FormRequest
      */
     public function authorize(): bool
     {
-        return true;
+        return auth()->check();
     }
 
     /**
@@ -24,8 +24,8 @@ class StoreFishBreedRequest extends FormRequest
         return [
             'fish_families_id' => 'required|exists:fish_families,id',
             'name' => 'required|unique:fish_breeds,name|max:255',
-            'image' => 'nullable|image|mimes:jpeg,png,jpg,gif,svg,webp|max:30720',
-            'avatar' => 'nullable|image|mimes:jpeg,png,jpg,gif,svg,webp|max:30720',
+            'image' => 'nullable|file|image|mimes:jpeg,png,jpg,gif,webp|max:30720',
+            'avatar' => 'nullable|file|image|mimes:jpeg,png,jpg,gif,webp|max:30720',
         ];
 
 

@@ -11,7 +11,7 @@ class UpdateExpeditionRequest extends FormRequest
      */
     public function authorize(): bool
     {
-        return true;
+        return auth()->check();
     }
 
     /**
@@ -22,7 +22,7 @@ class UpdateExpeditionRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'id' => 'required|string|exists:expeditions,id',
+            'id' => 'nullable|string|exists:expeditions,id',
             'description' => 'required|string|max:1000',
             'start' => 'required|date',
             'finish' => 'required|date|after_or_equal:start',

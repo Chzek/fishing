@@ -770,7 +770,7 @@
 
                                         @if(auth()->id() !== $record->id)
                                             <!-- Toggle Admin Privileges -->
-                                            <form action="{{ route('admin.users.toggle-admin', $record) }}" method="POST" class="inline" onsubmit="return confirm('Change admin privileges for {{ $record->name }}?')">
+                                            <form action="{{ route('admin.users.toggle-admin', $record) }}" method="POST" class="inline" data-confirm-message="Change admin privileges for {{ $record->name }}?" onsubmit="return confirm(this.dataset.confirmMessage)">
                                                 @csrf
                                                 <button type="submit" class="h-8 px-2.5 rounded-xl border text-xs font-semibold transition-colors cursor-pointer {{ $record->isAdmin() ? 'text-amber-800 dark:text-amber-300 bg-amber-50 dark:bg-amber-950/60 hover:bg-amber-100 dark:hover:bg-amber-900/60 border-amber-200 dark:border-amber-800/60' : 'text-slate-700 dark:text-slate-300 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 border-slate-200 dark:border-slate-700' }}">
                                                     {{ $record->isAdmin() ? 'Demote' : 'Make Admin' }}
@@ -778,7 +778,7 @@
                                             </form>
 
                                             <!-- Delete User Account -->
-                                            <form action="{{ route('admin.users.delete', $record) }}" method="POST" class="inline" onsubmit="return confirm('Are you sure you want to PERMANENTLY remove user account {{ $record->name }}?')">
+                                            <form action="{{ route('admin.users.delete', $record) }}" method="POST" class="inline" data-confirm-message="Are you sure you want to PERMANENTLY remove user account {{ $record->name }}?" onsubmit="return confirm(this.dataset.confirmMessage)">
                                                 @csrf
                                                 @method('DELETE')
                                                 <button type="submit" class="h-8 px-2.5 bg-rose-50 dark:bg-rose-950/60 border border-rose-200 dark:border-rose-800/60 text-rose-700 dark:text-rose-300 hover:bg-rose-100 dark:hover:bg-rose-900/60 font-bold text-xs rounded-xl transition-colors cursor-pointer" title="Delete User">

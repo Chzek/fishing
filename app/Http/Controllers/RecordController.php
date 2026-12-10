@@ -161,6 +161,8 @@ class RecordController extends Controller
      */
     public function edit(Record $record)
     {
+        $this->authorize('update', $record);
+
         $record->load('photos');
 
         return view('record.edit', [
@@ -178,11 +180,12 @@ class RecordController extends Controller
      */
     public function update(UpdateRecordRequest $request, Record $record, UpdateCatchRecordAction $updateRecordAction)
     {
-        $targetRecord = Record::find($request->id) ?? $record;
+        $this->authorize('update', $record);
+
         $uploadedPhotos = $request->hasFile('photos') ? (array) $request->file('photos') : [];
 
         $updatedRecord = $updateRecordAction->execute(
-            record: $targetRecord,
+            record: $record,
             data: $request->validated(),
             uploadedPhotos: $uploadedPhotos
         );
@@ -198,6 +201,8 @@ class RecordController extends Controller
      */
     public function destroy(Record $record)
     {
+        $this->authorize('delete', $record);
+
         $record->delete();
 
         return redirect('/record')->with('status', 'Catch record removed successfully.');

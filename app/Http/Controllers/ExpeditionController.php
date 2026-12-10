@@ -140,6 +140,8 @@ class ExpeditionController extends Controller
      */
     public function edit(Expedition $expedition)
     {
+        $this->authorize('update', $expedition);
+
         return view('expedition.edit', [
             'expedition' => $expedition,
         ]);
@@ -154,15 +156,15 @@ class ExpeditionController extends Controller
      */
     public function update(UpdateExpeditionRequest $request, Expedition $expedition)
     {
-        $targetExpedition = Expedition::find($request->id) ?? $expedition;
+        $this->authorize('update', $expedition);
 
-        $targetExpedition->description = $request->description;
-        $targetExpedition->start = $request->start;
-        $targetExpedition->finish = $request->finish;
+        $expedition->description = $request->description;
+        $expedition->start = $request->start;
+        $expedition->finish = $request->finish;
 
-        $targetExpedition->save();
+        $expedition->save();
 
-        return redirect('/expedition/' . $targetExpedition->id);
+        return redirect('/expedition/' . $expedition->id);
     }
 
     /**
@@ -173,6 +175,8 @@ class ExpeditionController extends Controller
      */
     public function destroy(Expedition $expedition)
     {
+        $this->authorize('delete', $expedition);
+
         $expedition->delete();
 
         return redirect('/expedition')->with('status', 'Expedition removed successfully.');

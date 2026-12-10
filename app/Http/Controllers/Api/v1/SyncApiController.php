@@ -50,18 +50,102 @@ class SyncApiController extends Controller
     ];
 
     /**
-     * Check if request is authorized via NAS_API_TOKEN or admin user.
+     * Permitted public disk prefixes for synchronized media files.
+     *
+     * @var array<int, string>
+     */
+    private const ALLOWED_MEDIA_PREFIXES = ['photos/', 'avatars/', 'fish/', 'journals/'];
+
+    /**
+     * Permitted raster image extensions for synchronized media files.
+     *
+     * @var array<int, string>
+     */
+    private const ALLOWED_MEDIA_EXTENSIONS = ['jpg', 'jpeg', 'png', 'webp', 'gif'];
+
+    private const MAX_BASE64_MEDIA_BYTES = 33554432; // 32 MiB
+
+    private const MAX_TOTAL_CHUNKS = 100;
+
+    /**
+     * Validate that a media path targets an allowed directory prefix and safe image extension.
+     */
+    protected function isSafePublicMediaPath(string $path): bool
+    {
+        if (
+            $path === ''
+            || str_contains($path, '..')
+            || str_contains($path, '\\')
+            || str_contains($path, "\0")
+            || str_starts_with($path, '/')
+        ) {
+            return false;
+        }
+
+        $hasAllowedPrefix = false;
+        foreach (self::ALLOWED_MEDIA_PREFIXES as $prefix) {
+            if (str_starts_with($path, $prefix)) {
+                $hasAllowedPrefix = true;
+                break;
+            }
+        }
+
+        if (!$hasAllowedPrefix) {
+            return false;
+        }
+
+        $extension = strtolower(pathinfo($path, PATHINFO_EXTENSION));
+
+        return in_array($extension, self::ALLOWED_MEDIA_EXTENSIONS, true);
+    }
+
+    /**
+     * Decode and safely store a base64-encoded media payload on the public disk.
+     */
+    protected function storeSafeBase64Media(string $path, string $base64Payload): void
+    {
+        if (!$this->isSafePublicMediaPath($path)) {
+            throw new \InvalidArgumentException("Rejected unsafe media sync path [{$path}].");
+        }
+
+        $decoded = base64_decode($base64Payload, true);
+        if ($decoded === false || strlen($decoded) > self::MAX_BASE64_MEDIA_BYTES) {
+            throw new \InvalidArgumentException("Invalid or oversized base64 media payload for [{$path}].");
+        }
+
+        \Illuminate\Support\Facades\Storage::disk('public')->put($path, $decoded);
+    }
+
+    /**
+     * Strip credentials and binary payloads before writing error telemetry.
+     *
+     * @param array<string, mixed> $itemData
+     * @return array<string, mixed>
+     */
+    protected function redactItemForLog(array $itemData): array
+    {
+        foreach (['password', 'remember_token', 'file_base64', 'avatar_base64', 'image_base64'] as $sensitiveKey) {
+            if (array_key_exists($sensitiveKey, $itemData)) {
+                $itemData[$sensitiveKey] = '[REDACTED]';
+            }
+        }
+
+        return $itemData;
+    }
+
+    /**
+     * Check if request is authorized via NAS_API_TOKEN header or admin user.
      */
     protected function isAuthorized(Request $request): bool
     {
-        $token = $request->bearerToken() ?? $request->header('X-API-TOKEN') ?? $request->input('api_token');
+        $token = $request->bearerToken() ?? $request->header('X-API-TOKEN');
         $configuredToken = (string) config('services.nas.token', '');
 
         if (!empty($configuredToken) && !empty($token) && hash_equals($configuredToken, $token)) {
             return true;
         }
 
-        $user = $request->user() ?? auth('api')->user();
+        $user = $request->user();
         return (bool) ($user && $user->isAdmin());
     }
 
@@ -90,22 +174,22 @@ class SyncApiController extends Controller
                 }
 
                 try {
-                    // If receiving a photo or avatar with binary content, store to disk
+                    // If receiving a photo or avatar with binary content, validate path/extension and store safely
                     if ($key === 'photos' && !empty($itemData['file_base64']) && !empty($itemData['path'])) {
-                        \Illuminate\Support\Facades\Storage::disk('public')->put($itemData['path'], base64_decode($itemData['file_base64']));
+                        $this->storeSafeBase64Media((string) $itemData['path'], (string) $itemData['file_base64']);
                     }
                     if ($key === 'journal_pages' && !empty($itemData['file_base64']) && !empty($itemData['photo_path'])) {
-                        \Illuminate\Support\Facades\Storage::disk('public')->put($itemData['photo_path'], base64_decode($itemData['file_base64']));
+                        $this->storeSafeBase64Media((string) $itemData['photo_path'], (string) $itemData['file_base64']);
                     }
                     if ($key === 'anglers' && !empty($itemData['avatar_base64']) && !empty($itemData['avatar'])) {
-                        \Illuminate\Support\Facades\Storage::disk('public')->put('avatars/' . $itemData['avatar'], base64_decode($itemData['avatar_base64']));
+                        $this->storeSafeBase64Media('avatars/' . basename((string) $itemData['avatar']), (string) $itemData['avatar_base64']);
                     }
                     if ($key === 'fish_breeds') {
                         if (!empty($itemData['avatar_base64']) && !empty($itemData['avatar'])) {
-                            \Illuminate\Support\Facades\Storage::disk('public')->put('fish/avatars/' . $itemData['avatar'], base64_decode($itemData['avatar_base64']));
+                            $this->storeSafeBase64Media('fish/avatars/' . basename((string) $itemData['avatar']), (string) $itemData['avatar_base64']);
                         }
                         if (!empty($itemData['image_base64']) && !empty($itemData['image'])) {
-                            \Illuminate\Support\Facades\Storage::disk('public')->put('fish/' . $itemData['image'], base64_decode($itemData['image_base64']));
+                            $this->storeSafeBase64Media('fish/' . basename((string) $itemData['image']), (string) $itemData['image_base64']);
                         }
                     }
 
@@ -223,7 +307,7 @@ class SyncApiController extends Controller
                 } catch (\Throwable $e) {
                     Log::error("Failed to process sync push item for model {$key} ID [{$id}]: " . $e->getMessage(), [
                         'exception' => $e,
-                        'item_data' => $itemData,
+                        'item_data' => is_array($itemData) ? $this->redactItemForLog($itemData) : null,
                     ]);
                     report($e);
                 }
@@ -375,24 +459,28 @@ class SyncApiController extends Controller
         }
 
         $request->validate([
-            'upload_id' => 'required|string',
-            'path' => 'required|string',
+            'upload_id' => ['required', 'string', 'regex:/^[a-zA-Z0-9\-]{8,64}$/'],
+            'path' => 'required|string|max:512',
             'chunk_index' => 'required|integer|min:0',
-            'total_chunks' => 'required|integer|min:1',
-            'file_hash' => 'required|string',
-            'chunk_hash' => 'required|string',
-            'chunk_data' => 'required|file',
+            'total_chunks' => ['required', 'integer', 'min:1', 'max:' . self::MAX_TOTAL_CHUNKS],
+            'file_hash' => 'required|string|max:128',
+            'chunk_hash' => 'required|string|max:128',
+            'chunk_data' => 'required|file|max:2048',
         ]);
 
-        $uploadId = preg_replace('/[^a-zA-Z0-9\-]/', '', (string) $request->input('upload_id'));
+        $uploadId = (string) $request->input('upload_id');
         $targetPath = (string) $request->input('path');
 
-        if (str_contains($targetPath, '..')) {
-            return response()->json(['message' => 'Invalid path.'], 422);
+        if (!$this->isSafePublicMediaPath($targetPath)) {
+            return response()->json(['message' => 'Invalid or disallowed media path.'], 422);
         }
 
         $chunkIndex = (int) $request->input('chunk_index');
         $totalChunks = (int) $request->input('total_chunks');
+
+        if ($chunkIndex >= $totalChunks) {
+            return response()->json(['message' => 'Invalid chunk index.'], 422);
+        }
         $fileHash = (string) $request->input('file_hash');
         $expectedChunkHash = (string) $request->input('chunk_hash');
 
@@ -480,8 +568,8 @@ class SyncApiController extends Controller
         }
 
         $path = (string) $request->query('path', '');
-        if (empty($path) || str_contains($path, '..')) {
-            return response()->json(['message' => 'Invalid media path.'], 422);
+        if (!$this->isSafePublicMediaPath($path)) {
+            return response()->json(['message' => 'Invalid or disallowed media path.'], 422);
         }
 
         if (!\Illuminate\Support\Facades\Storage::disk('public')->exists($path)) {

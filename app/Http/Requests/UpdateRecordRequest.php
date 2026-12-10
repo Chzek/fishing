@@ -22,7 +22,7 @@ class UpdateRecordRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'id' => 'required|string|exists:records,id',
+            'id' => 'nullable|string|exists:records,id',
             'anglers_id' => 'required|string|exists:anglers,id',
             'lakes_id' => 'required|string|exists:lakes,id',
             'fish_breeds_id' => 'required|string|exists:fish_breeds,id',

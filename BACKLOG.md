@@ -768,6 +768,25 @@ _Completed P3 initiatives: PHP 8.3.37 Runtime Alignment across Sail/NAS/CI and Z
       * Passed Larastan Level 5 with **0 errors across 159 files** on PHP 8.3.37.
       * Passed full PHPUnit test suite on Sail PHP 8.3.37 (**397 passed, 1,809 assertions**) with **0 failures**.
 
+73. **Wave 2 High-Severity Security Hardening (S5–S10: Dependency CVEs, Eloquent Policies, Invite/Sync/Backup Hardening & XSS Remediation)**:
+    - **S5 — Composer Security Advisories Patched**:
+      * Upgraded `laravel/framework` (`v12.73.0` → `v12.76.0`), `symfony/*` (`v7.4.22–23` → `v7.4.26`), `nesbot/carbon` (`3.15.0` → `3.15.2`), `guzzlehttp/guzzle` (`7.15.5` → `7.17.5`), `league/commonmark` (`2.10.4` → `2.10.11`), and `laravel/mcp` (`v1.1.1` → `v1.3.0`), eliminating all **7 High/Symfony advisories** (`CVE-2026-142610`, `CVE-2026-142612`, `CVE-2026-133743`, `CVE-2026-133751`, `CVE-2026-133755`, `CVE-2026-133746`, `CVE-2026-133754`) plus both Carbon CVEs (**0 High advisories remaining**).
+    - **S6 — Eloquent Policies, IDOR Remediation & RESTful Route Binding**:
+      * Created and registered 7 Policies in [`app/Policies/`](file:///home/gmroczek/git/fishing/app/Policies/) and [`AuthServiceProvider.php`](file:///home/gmroczek/git/fishing/app/Providers/AuthServiceProvider.php) (`RecordPolicy`, `PhotoPolicy`, `AnglerPolicy`, `ExpeditionPolicy`, `LakePolicy`, `LurePolicy`, `FishBreedPolicy`).
+      * Wired `$this->authorize(...)` across `RecordController`, `PhotoController`, `AnglerController`, `ExpeditionController`, `LakeController`, `LureController` (including admin-only `importCatalog`), and `FishBreedController`; restricted `User` email listing and `angler.user_id` linking to admins; removed legacy parameterless `PUT /` routes in [`routes/web.php`](file:///home/gmroczek/git/fishing/routes/web.php) and `$request->id` route-binding overrides across all 6 edit forms/controllers.
+    - **S7 — Invited Registration Email Binding & Single-Use Invalidation**:
+      * Hardened [`AdminInviteController.php`](file:///home/gmroczek/git/fishing/app/Http/Controllers/Admin/AdminInviteController.php) to bind registration strictly to the signed query-string email (rejecting POST body overrides with `403`) and invalidate signed invite links after first consumption while preserving cross-machine laptop→NAS signed invites.
+    - **S8 — NAS Sync API Media, Token & Log Hardening**:
+      * Hardened [`SyncApiController.php`](file:///home/gmroczek/git/fishing/app/Http/Controllers/Api/v1/SyncApiController.php) to reject query-string `api_token` (header-only auth), fix the `auth('api')->user()` `Unknown column 'api_token'` crash on bad tokens, enforce allowed media directory prefixes (`photos/`, `avatars/`, `fish/`, `journals/`) and raster extensions (`jpg`, `jpeg`, `png`, `webp`, `gif`), validate `upload_id` and chunk bounds, and redact credentials/base64 payloads from error logs.
+    - **S9 — Stored XSS Vectors & SVG Upload Removal**:
+      * Configured `Str::markdown(..., ['html_input' => 'strip', 'allow_unsafe_links' => false])` in [`journal/show.blade.php`](file:///home/gmroczek/git/fishing/resources/views/journal/show.blade.php), replaced inline JS string interpolation in [`generic-data-table.blade.php`](file:///home/gmroczek/git/fishing/resources/views/livewire/components/generic-data-table.blade.php) with `data-confirm-message`, replaced `innerHTML` with DOM text nodes in [`map/explorer.blade.php`](file:///home/gmroczek/git/fishing/resources/views/map/explorer.blade.php), and removed `svg` from `StoreFishBreedRequest` and `UpdateFishBreedRequest`.
+    - **S10 — AdminBackupController Disk Allowlist & Archive Path Check**:
+      * Hardened [`AdminBackupController.php`](file:///home/gmroczek/git/fishing/app/Http/Controllers/Admin/AdminBackupController.php) to restrict `disk` via `Rule::in(config('backup.backup.destination.disks'))` and reject traversal/non-`.zip` archive paths.
+    - **Automated Verification**:
+      * Added 7 comprehensive security regression tests in [`tests/Feature/SecurityWaveTwoHardeningTest.php`](file:///home/gmroczek/git/fishing/tests/Feature/SecurityWaveTwoHardeningTest.php).
+      * Passed Larastan Level 5 with **0 errors across 166 files**.
+      * Passed full PHPUnit test suite on Sail PHP 8.3.37 (**404 passed, 1,852 assertions**) with **0 failures**.
+
 
 
 

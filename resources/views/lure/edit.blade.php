@@ -16,7 +16,7 @@
             <a href="/lure/{{ $lure->id }}" class="text-xs font-semibold text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 bg-slate-100 dark:bg-slate-800 px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700">Cancel</a>
         </div>
 
-        <form action="{{ url('/lure') }}" method="POST" class="space-y-4">
+        <form action="{{ url('/lure/' . $lure->id) }}" method="POST" class="space-y-4">
             @csrf
             @method('PUT')
             <input type="hidden" name="id" value="{{ $lure->id }}">

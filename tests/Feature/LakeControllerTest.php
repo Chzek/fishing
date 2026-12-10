@@ -99,9 +99,10 @@ class LakeControllerTest extends TestCase
     #[Test]
     public function authenticated_user_can_update_a_lake()
     {
-        $this->actingAs($this->user);
+        $admin = User::factory()->create(['type' => User::ADMIN_TYPE]);
+        $this->actingAs($admin);
 
-        $response = $this->put('/lake', [
+        $response = $this->put('/lake/' . $this->lake->id, [
             'id' => $this->lake->id,
             'name' => 'Updated Lake Name',
             'latitude' => 46.000000,
@@ -130,7 +131,8 @@ class LakeControllerTest extends TestCase
     #[Test]
     public function authenticated_user_can_view_edit_lake_form()
     {
-        $this->actingAs($this->user);
+        $admin = User::factory()->create(['type' => User::ADMIN_TYPE]);
+        $this->actingAs($admin);
 
         $response = $this->get('/lake/' . $this->lake->id . '/edit');
         $response->assertStatus(200);
