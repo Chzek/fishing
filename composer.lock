@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "84a2e601bed89bc4c0f4174e17819673",
+    "content-hash": "576aeb40e0e563bcc63a276acb5d7435",
     "packages": [
         {
             "name": "blade-ui-kit/blade-icons",
@@ -8677,7 +8677,8 @@
                     "type": "github"
                 }
             ],
-            "time": "2026-10-24T11:36:00+00:00"
+            "time": "2026-10-24T11:36:00+00:00",
+            "published-time": "2026-10-24T11:36:12+00:00"
         },
         {
             "name": "phpunit/php-code-coverage",

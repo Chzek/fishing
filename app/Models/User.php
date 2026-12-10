@@ -36,7 +36,7 @@ class User extends Authenticatable implements MustVerifyEmail
      * @var list<string>
      */
     protected $fillable = [
-        'id', 'sync_status', 'synced_at', 'name', 'email', 'password', 'type', 'theme_preference',
+        'name', 'email', 'password', 'theme_preference',
     ];
 
     /**

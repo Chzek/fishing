@@ -42,14 +42,14 @@ Route::get('/', function () {
 });
 
 Route::get('login', [Fishinglog\Http\Controllers\Auth\LoginController::class, 'showLoginForm'])->name('login');
-Route::post('login', [Fishinglog\Http\Controllers\Auth\LoginController::class, 'login']);
+Route::post('login', [Fishinglog\Http\Controllers\Auth\LoginController::class, 'login'])->middleware('throttle:5,1');
 Route::post('logout', [Fishinglog\Http\Controllers\Auth\LoginController::class, 'logout'])->name('logout');
 
 // Password Reset Routes
 Route::get('password/reset', [Fishinglog\Http\Controllers\Auth\ForgotPasswordController::class, 'showLinkRequestForm'])->name('password.request');
-Route::post('password/email', [Fishinglog\Http\Controllers\Auth\ForgotPasswordController::class, 'sendResetLinkEmail'])->name('password.email');
+Route::post('password/email', [Fishinglog\Http\Controllers\Auth\ForgotPasswordController::class, 'sendResetLinkEmail'])->name('password.email')->middleware('throttle:5,1');
 Route::get('password/reset/{token}', [Fishinglog\Http\Controllers\Auth\ResetPasswordController::class, 'showResetForm'])->name('password.reset');
-Route::post('password/reset', [Fishinglog\Http\Controllers\Auth\ResetPasswordController::class, 'reset'])->name('password.update');
+Route::post('password/reset', [Fishinglog\Http\Controllers\Auth\ResetPasswordController::class, 'reset'])->name('password.update')->middleware('throttle:5,1');
 
 // Fallback direct storage delivery for uploaded media (ensures photos display across all platforms)
 Route::get('/storage/{path}', function ($path) {
@@ -60,7 +60,7 @@ Route::get('/storage/{path}', function ($path) {
 })->where('path', '.*')->name('storage.local');
 
 Route::get('/register/invited', [Fishinglog\Http\Controllers\Admin\AdminInviteController::class, 'showInvitedRegistration'])->name('register.invited')->middleware('signed:relative');
-Route::post('/register/invited', [Fishinglog\Http\Controllers\Admin\AdminInviteController::class, 'processInvitedRegistration'])->name('register.invited.process')->middleware('signed:relative');
+Route::post('/register/invited', [Fishinglog\Http\Controllers\Admin\AdminInviteController::class, 'processInvitedRegistration'])->name('register.invited.process')->middleware(['signed:relative', 'throttle:10,1']);
 
 Route::prefix('profile')->group(function () {
     Route::get('/', [ProfileController::class, 'show'])->name('home');

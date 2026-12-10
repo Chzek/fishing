@@ -8,8 +8,8 @@ This folder contains all production configuration files and pull-deployment scri
 
 | File | Description |
 |---|---|
-| `docker-compose.yml` | Synology Container Manager Docker Compose configuration (`nginx:1.30.7-alpine`, PHP 8.3.37-FPM, MySQL 8.0) |
-| `Dockerfile.nas` | Custom PHP 8.3.37-FPM Alpine container with GD, PDO, ZIP, Composer, and hardened PHP security ini |
+| `docker-compose.yml` | Synology Container Manager Docker Compose configuration (`nginx:1.30.7-alpine` on `127.0.0.1:8085`, PHP 8.3.37-FPM `app` + `worker` + `scheduler`, MySQL 8.0) |
+| `Dockerfile.nas` | Custom PHP 8.3.37-FPM Alpine container with GD, PDO, ZIP, Composer, `mariadb-client`/`mariadb-connector-c`, and hardened PHP security ini |
 | `Dockerfile` | Copy of `Dockerfile.nas` for compatibility |
 | `nginx.conf` | Web server configuration with HTTPS header forwarding |
 | `.env.nas` | Production environment configuration template (placeholders only) |

@@ -29,6 +29,11 @@ class SyncNasJob implements ShouldQueue
     public array $backoff = [10, 30, 60];
 
     /**
+     * Maximum number of seconds the job may run before timing out.
+     */
+    public int $timeout = 300;
+
+    /**
      * Create a new job instance.
      */
     public function __construct(public bool $forceBaseline = false)
