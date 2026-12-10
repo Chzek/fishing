@@ -750,6 +750,24 @@ _Completed P3 initiatives: PHP 8.3.37 Runtime Alignment across Sail/NAS/CI and Z
       * Passed Larastan Level 5 with **0 errors across 159 files** on PHP 8.3.37.
       * Passed full PHPUnit test suite on Sail PHP 8.3.37 (**387 passed, 1,765 assertions**) with **0 failures**.
 
+72. **Wave 1 Critical Security Hardening (S1–S4: API Auth, Upload & Nginx Lockdown, Livewire Property Locking & Persistent Middleware)**:
+    - **S1 — Authenticated `/api/v1/*` Endpoints**:
+      * Added `'api.session'` middleware group (`EncryptCookies`, `AddQueuedCookiesToResponse`, `StartSession`, `VerifyCsrfToken`, `auth`) in [`app/Http/Kernel.php`](file:///home/gmroczek/git/fishing/app/Http/Kernel.php) and protected all non-sync `/api/v1/*` routes in [`routes/api.php`](file:///home/gmroczek/git/fishing/routes/api.php) while keeping `/api/v1/sync/*` stateless for Bearer-token `sync:nas`.
+      * Updated [`Authenticate.php`](file:///home/gmroczek/git/fishing/app/Http/Middleware/Authenticate.php) to return `null` (JSON `401`) for `/api/*` and JSON requests, enforced `auth()->check()` in `StoreRecordRequest` / `UpdateRecordRequest`, and added `credentials: 'same-origin'` + `Accept: application/json` to all browser `fetch()` callers.
+    - **S2 — Upload Validation, MIME Extension Enforcement & Nginx Script Lockdown**:
+      * Added raster image validation rules (`photos`, `photos.*`, `avatar`) to [`StoreRecordRequest.php`](file:///home/gmroczek/git/fishing/app/Http/Requests/StoreRecordRequest.php), [`UpdateRecordRequest.php`](file:///home/gmroczek/git/fishing/app/Http/Requests/UpdateRecordRequest.php), [`UpdateAnglerRequest.php`](file:///home/gmroczek/git/fishing/app/Http/Requests/UpdateAnglerRequest.php), and [`UpdateAnglerAvatarRequest.php`](file:///home/gmroczek/git/fishing/app/Http/Requests/UpdateAnglerAvatarRequest.php) (excluding `svg`).
+      * Hardened [`ProcessPhotoUploadAction.php`](file:///home/gmroczek/git/fishing/app/Actions/Media/ProcessPhotoUploadAction.php) and [`AnglerController.php`](file:///home/gmroczek/git/fishing/app/Http/Controllers/Angler/AnglerController.php) to derive stored extensions strictly from MIME detection (`$file->extension()`) against a raster allowlist (`jpg`, `jpeg`, `png`, `webp`, `gif`).
+      * Locked down [`synology-nas-deploy/nginx.conf`](file:///home/gmroczek/git/fishing/synology-nas-deploy/nginx.conf) to serve `/storage/` strictly as static files, execute FastCGI **only** on `location = /index.php`, reject all other `.php` paths (`404`), disable `server_tokens`, and deny hidden dotfiles except `/.well-known`.
+    - **S3 — Livewire `GenericDataTable` & `FishDirectory` Hardening**:
+      * Locked all 16 server-configured properties on [`GenericDataTable.php`](file:///home/gmroczek/git/fishing/app/Livewire/Components/GenericDataTable.php) with `#[Locked]`, enforced strict `ALLOWED_MODELS` and per-model `ALLOWED_SCOPES` allowlists, admin-gated `User::class` and `onlyTrashed`, validated sort/filter column identifiers, and clamped `perPage` (`5–100`) on both `GenericDataTable` and [`FishDirectory.php`](file:///home/gmroczek/git/fishing/app/Livewire/Directory/FishDirectory.php).
+    - **S4 — Livewire `PersistentMiddleware` & Component Action Authorization**:
+      * Registered `Authenticate::class` and `IsAdmin::class` via `Livewire::addPersistentMiddleware(...)` in [`AppServiceProvider.php`](file:///home/gmroczek/git/fishing/app/Providers/AppServiceProvider.php).
+      * Fixed null-safety and added JSON/Livewire `403` handling in [`IsAdmin.php`](file:///home/gmroczek/git/fishing/app/Http/Middleware/IsAdmin.php), and enforced explicit auth/admin checks in [`SyncDiagnosticConsole.php`](file:///home/gmroczek/git/fishing/app/Livewire/Admin/SyncDiagnosticConsole.php), [`QuickCatchModal.php`](file:///home/gmroczek/git/fishing/app/Livewire/Modals/QuickCatchModal.php), and [`LureCatalog.php`](file:///home/gmroczek/git/fishing/app/Livewire/Tacklebox/LureCatalog.php).
+    - **Automated Verification**:
+      * Added 10 comprehensive regression tests in [`tests/Feature/SecurityWaveOneHardeningTest.php`](file:///home/gmroczek/git/fishing/tests/Feature/SecurityWaveOneHardeningTest.php) and verified `nginx -t` on `nginx:1.30.7-alpine`.
+      * Passed Larastan Level 5 with **0 errors across 159 files** on PHP 8.3.37.
+      * Passed full PHPUnit test suite on Sail PHP 8.3.37 (**397 passed, 1,809 assertions**) with **0 failures**.
+
 
 
 

@@ -131,8 +131,10 @@ class AnglerController extends Controller
         $targetAngler->birthdate = $request->birthdate;
 
         if ($request->hasFile('avatar')) {
-            $avatarName = 'avatar_' . time() . '.' . $request->avatar->getClientOriginalExtension();
-            $this->photoUploadAction->optimizeAndSave($request->avatar, 'avatars/' . $avatarName, 600);
+            $avatarFile = $request->file('avatar');
+            $safeExtension = strtolower((string) $avatarFile->extension()) ?: 'jpg';
+            $avatarName = 'avatar_' . \Illuminate\Support\Str::uuid() . '.' . ($safeExtension === 'jpeg' ? 'jpg' : $safeExtension);
+            $this->photoUploadAction->optimizeAndSave($avatarFile, 'avatars/' . $avatarName, 600);
             $targetAngler->avatar = $avatarName;
         }
 
@@ -164,8 +166,10 @@ class AnglerController extends Controller
             return back()->with('error', 'No angler profile linked to your user account.');
         }
 
-        $avatarName = 'avatar_' . $angler->id . '_' . time() . '.' . $request->avatar->getClientOriginalExtension();
-        $this->photoUploadAction->optimizeAndSave($request->avatar, 'avatars/' . $avatarName, 600);
+        $avatarFile = $request->file('avatar');
+        $safeExtension = strtolower((string) $avatarFile->extension()) ?: 'jpg';
+        $avatarName = 'avatar_' . $angler->id . '_' . \Illuminate\Support\Str::uuid() . '.' . ($safeExtension === 'jpeg' ? 'jpg' : $safeExtension);
+        $this->photoUploadAction->optimizeAndSave($avatarFile, 'avatars/' . $avatarName, 600);
 
         $angler->avatar = $avatarName;
         $angler->save();

@@ -90,6 +90,8 @@ class QuickCatchModal extends Component
     #[On('open-quick-catch')]
     public function openQuickCatch(array $params = []): void
     {
+        abort_unless(Auth::check(), 403);
+
         $this->isOpen = true;
         $this->statusMessage = null;
         $this->statusType = null;
@@ -149,6 +151,8 @@ class QuickCatchModal extends Component
 
     public function save(CreateCatchRecordAction $createRecordAction): void
     {
+        abort_unless(Auth::check(), 403);
+
         $validated = $this->validate();
 
         /** @var Record $record */

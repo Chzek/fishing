@@ -158,7 +158,10 @@
             radius: 3218.68
         }).addTo(lakeMap);
 
-        fetch(`/api/v1/lakes/nearby?lat=${lat}&lng=${lng}&radius=2`)
+        fetch(`/api/v1/lakes/nearby?lat=${lat}&lng=${lng}&radius=2`, {
+            credentials: 'same-origin',
+            headers: { 'Accept': 'application/json' }
+        })
             .then(res => res.json())
             .then(resData => {
                 if (resData && resData.data && resData.data.length > 0) {

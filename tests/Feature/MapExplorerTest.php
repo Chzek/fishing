@@ -64,7 +64,8 @@ class MapExplorerTest extends TestCase
             'caught' => '2026-06-15',
         ]);
 
-        $response = $this->getJson('/api/v1/explorer/lakes?min_lat=47.5&max_lat=48.5&min_lng=-85.0&max_lng=-84.0&fish_breed_id=' . $walleye->id);
+        $user = User::factory()->create();
+        $response = $this->actingAs($user)->getJson('/api/v1/explorer/lakes?min_lat=47.5&max_lat=48.5&min_lng=-85.0&max_lng=-84.0&fish_breed_id=' . $walleye->id);
 
         $response->assertStatus(200);
         $response->assertJsonPath('count', 1);
@@ -94,7 +95,8 @@ class MapExplorerTest extends TestCase
             'caught' => '2026-07-04',
         ]);
 
-        $response = $this->getJson('/api/v1/explorer/lake/' . $hawkLake->id);
+        $user = User::factory()->create();
+        $response = $this->actingAs($user)->getJson('/api/v1/explorer/lake/' . $hawkLake->id);
 
         $response->assertStatus(200);
         $response->assertJsonPath('total_catches', 1);

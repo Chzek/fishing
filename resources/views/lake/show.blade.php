@@ -268,7 +268,10 @@
             const minLng = bounds.getWest();
             const maxLng = bounds.getEast();
 
-            fetch(`/api/v1/explorer/lakes?min_lat=${minLat}&max_lat=${maxLat}&min_lng=${minLng}&max_lng=${maxLng}`)
+            fetch(`/api/v1/explorer/lakes?min_lat=${minLat}&max_lat=${maxLat}&min_lng=${minLng}&max_lng=${maxLng}`, {
+                credentials: 'same-origin',
+                headers: { 'Accept': 'application/json' }
+            })
                 .then(res => res.json())
                 .then(resData => {
                     viewportMarkersLayer.clearLayers();

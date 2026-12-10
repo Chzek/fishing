@@ -15,6 +15,10 @@ class FishDirectory extends Component
 {
     use WithPagination;
 
+    private const MIN_PER_PAGE = 6;
+
+    private const MAX_PER_PAGE = 100;
+
     protected string $paginationTheme = 'tailwind';
 
     #[Url(history: true)]
@@ -56,6 +60,8 @@ class FishDirectory extends Component
         if (!request()->has('perPage')) {
             $this->perPage = $this->viewMode === 'grid' ? 12 : 15;
         }
+
+        $this->perPage = max(self::MIN_PER_PAGE, min(self::MAX_PER_PAGE, $this->perPage));
     }
 
     public function updatedSearch(): void
@@ -70,6 +76,7 @@ class FishDirectory extends Component
 
     public function updatedPerPage(): void
     {
+        $this->perPage = max(self::MIN_PER_PAGE, min(self::MAX_PER_PAGE, $this->perPage));
         $this->resetPage();
     }
 
@@ -146,14 +153,17 @@ class FishDirectory extends Component
         }
 
         // Apply sorting
+        $order = in_array(strtolower($this->sortOrder), ['asc', 'desc'], true) ? strtolower($this->sortOrder) : 'asc';
+        $this->perPage = max(self::MIN_PER_PAGE, min(self::MAX_PER_PAGE, $this->perPage));
+
         if ($this->sortBy === 'family' || $this->sortBy === 'family.name') {
             $query->join('fish_families', 'fish_breeds.fish_families_id', '=', 'fish_families.id')
-                  ->orderBy('fish_families.name', $this->sortOrder)
+                  ->orderBy('fish_families.name', $order)
                   ->select('fish_breeds.*');
-        } elseif (in_array($this->sortBy, ['records_count', 'longest_record', 'heaviest_record'])) {
-            $query->orderBy($this->sortBy, $this->sortOrder);
+        } elseif (in_array($this->sortBy, ['records_count', 'longest_record', 'heaviest_record'], true)) {
+            $query->orderBy($this->sortBy, $order);
         } else {
-            $query->orderBy('fish_breeds.name', $this->sortOrder);
+            $query->orderBy('fish_breeds.name', $order);
         }
 
         /** @var LengthAwarePaginator $fishes */

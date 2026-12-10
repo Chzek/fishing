@@ -78,13 +78,14 @@ class OfflineMapTest extends TestCase
 
     public function test_nearby_lakes_api_endpoint(): void
     {
+        $user = User::factory()->create();
         Lake::create([
             'name' => 'Hawk Lake',
             'latitude' => 48.1500,
             'longitude' => -84.8500,
         ]);
 
-        $response = $this->getJson('/api/v1/lakes/nearby?lat=48.1510&lng=-84.8510&radius=2');
+        $response = $this->actingAs($user)->getJson('/api/v1/lakes/nearby?lat=48.1510&lng=-84.8510&radius=2');
 
         $response->assertStatus(200);
         $response->assertJsonPath('count', 1);

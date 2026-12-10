@@ -21,6 +21,14 @@ class AppServiceProvider extends ServiceProvider
 
         Paginator::useTailwind();
 
+        // Ensure Livewire re-applies Fishinglog auth and admin middleware on /livewire/update requests
+        if (class_exists(\Livewire\Livewire::class)) {
+            \Livewire\Livewire::addPersistentMiddleware([
+                \Fishinglog\Http\Middleware\Authenticate::class,
+                \Fishinglog\Http\Middleware\IsAdmin::class,
+            ]);
+        }
+
         // Disable Debugbar on mobile devices and boat field catch route
         if (class_exists(\Barryvdh\Debugbar\Facades\Debugbar::class)) {
             $userAgent = request()->header('User-Agent', '');

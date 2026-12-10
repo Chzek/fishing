@@ -11,7 +11,7 @@ class UpdateRecordRequest extends FormRequest
      */
     public function authorize(): bool
     {
-        return true;
+        return auth()->check();
     }
 
     /**
@@ -34,6 +34,8 @@ class UpdateRecordRequest extends FormRequest
             'longitude' => 'nullable|numeric|between:-180,180',
             'released' => 'required|boolean',
             'caught' => 'required|date|before_or_equal:today',
+            'photos' => 'nullable|array|max:10',
+            'photos.*' => 'file|image|mimes:jpeg,png,jpg,webp,gif|max:20480',
         ];
     }
 }
