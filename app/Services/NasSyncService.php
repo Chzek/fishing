@@ -432,6 +432,8 @@ class NasSyncService
         }
 
         $pullData = $pullResponse->json();
+        /** @var array<string, array<string, int>> $tableColumnsCache */
+        $tableColumnsCache = [];
 
         foreach ($this->modelMap as $key => $modelClass) {
             $remoteItems = $pullData[$key] ?? [];
@@ -521,8 +523,11 @@ class NasSyncService
                 }
 
                 $entity = $existing ?? new $modelClass();
-                $columns = \Illuminate\Support\Facades\Schema::getColumnListing($entity->getTable());
-                $filtered = array_intersect_key($attributes, array_flip($columns));
+                $tableName = $entity->getTable();
+                if (!isset($tableColumnsCache[$tableName])) {
+                    $tableColumnsCache[$tableName] = array_flip(\Illuminate\Support\Facades\Schema::getColumnListing($tableName));
+                }
+                $filtered = array_intersect_key($attributes, $tableColumnsCache[$tableName]);
 
                 // Strip raw array spatial location object to allow latitude/longitude to cleanly populate Spatial Point
                 if (isset($filtered['location']) && is_array($filtered['location'])) {

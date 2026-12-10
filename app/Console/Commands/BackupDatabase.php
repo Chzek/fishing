@@ -43,12 +43,12 @@ class BackupDatabase extends Command
         $this->info("Creating database backup for database '{$dbName}'...");
 
         $command = sprintf(
-            'mysqldump --no-tablespaces -h %s -P %s -u %s -p%s %s > %s 2>/dev/null',
-            escapeshellarg($dbHost),
-            escapeshellarg($dbPort),
-            escapeshellarg($dbUser),
-            escapeshellarg($dbPass),
-            escapeshellarg($dbName),
+            'MYSQL_PWD=%s mysqldump --no-tablespaces -h %s -P %s -u %s %s > %s 2>/dev/null',
+            escapeshellarg((string) $dbPass),
+            escapeshellarg((string) $dbHost),
+            escapeshellarg((string) $dbPort),
+            escapeshellarg((string) $dbUser),
+            escapeshellarg((string) $dbName),
             escapeshellarg($sqlPath)
         );
 

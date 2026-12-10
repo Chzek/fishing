@@ -42,7 +42,7 @@ class AdminController extends Controller
         $weatherJoinedRecordsCount = DB::table('records')
             ->join('lake_daily_weather', function ($join) {
                 $join->on('records.lakes_id', '=', 'lake_daily_weather.lakes_id')
-                     ->on(DB::raw('DATE(records.caught)'), '=', 'lake_daily_weather.date');
+                     ->on('records.caught', '=', 'lake_daily_weather.date');
             })
             ->whereNull('records.deleted_at')
             ->count();
@@ -53,7 +53,7 @@ class AdminController extends Controller
             ->join('lakes', 'records.lakes_id', '=', 'lakes.id')
             ->leftJoin('lake_daily_weather', function ($join) {
                 $join->on('records.lakes_id', '=', 'lake_daily_weather.lakes_id')
-                     ->on(DB::raw('DATE(records.caught)'), '=', 'lake_daily_weather.date');
+                     ->on('records.caught', '=', 'lake_daily_weather.date');
             })
             ->whereNull('records.deleted_at')
             ->whereNull('lakes.deleted_at')
@@ -66,7 +66,7 @@ class AdminController extends Controller
             ->join('lakes', 'records.lakes_id', '=', 'lakes.id')
             ->leftJoin('lake_daily_weather', function ($join) {
                 $join->on('records.lakes_id', '=', 'lake_daily_weather.lakes_id')
-                     ->on(DB::raw('DATE(records.caught)'), '=', 'lake_daily_weather.date');
+                     ->on('records.caught', '=', 'lake_daily_weather.date');
             })
             ->whereNull('records.deleted_at')
             ->whereNull('lakes.deleted_at')
@@ -98,6 +98,8 @@ class AdminController extends Controller
             ]);
         }
 
+        $pendingSyncBreakdown = $syncService->getPendingBreakdown();
+
         return view('admin.index', [
             'anglers' => $anglers,
             'lakes' => $lakes,
@@ -110,8 +112,8 @@ class AdminController extends Controller
             'posts' => $posts,
             'years' => $years > 0 ? $years : 1,
             'trashedCount' => Record::onlyTrashed()->count() + Lake::onlyTrashed()->count() + Angler::onlyTrashed()->count() + Lure::onlyTrashed()->count() + Expedition::onlyTrashed()->count(),
-            'pendingSyncCount' => $syncService->getPendingCount(),
-            'pendingSyncBreakdown' => $syncService->getPendingBreakdown(),
+            'pendingSyncCount' => array_sum(array_column($pendingSyncBreakdown, 'count')),
+            'pendingSyncBreakdown' => $pendingSyncBreakdown,
             'lastSyncedAt' => $syncService->getLastSyncedAt(),
             'syncTargetName' => $syncService->getTargetName(),
             'syncInstanceName' => $syncService->getInstanceName(),

@@ -195,7 +195,7 @@ Route::group(['middleware' => 'auth'], function () {
     // Plural route aliases to prevent 404s on /records/{id}
     Route::get('/records/{record}', [RecordController::class, 'show']);
     Route::get('/records', function () {
-        return redirect('/catches');
+        return redirect()->route('record.directory');
     });
 
     // Journal & Logbook Archive routes

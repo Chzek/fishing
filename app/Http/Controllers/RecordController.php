@@ -14,11 +14,9 @@ use Fishinglog\Models\Lure;
 use Fishinglog\Models\Record;
 use Fishinglog\Services\CatchTelemetryService;
 use Illuminate\Http\Request;
-use Illuminate\Notifications\Notifiable;
 
 class RecordController extends Controller
 {
-    use Notifiable;
 
     /**
      * Display a listing of the resource.

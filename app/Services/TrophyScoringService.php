@@ -95,12 +95,13 @@ class TrophyScoringService
     {
         /** @var Collection<int, Record> $records */
         $records = (clone $query)
-            ->with(['angler', 'fishBreed', 'lake', 'lure', 'photos'])
+            ->with(['fishBreed'])
             ->whereNotNull('length')
             ->where('length', '>', 0)
             ->get();
 
-        return $records->map(function (Record $record) {
+        /** @var Collection<int, Record> $topRecords */
+        $topRecords = $records->map(function (Record $record) {
             $record->setAttribute('trophy_score', $this->calculateScore($record));
             $record->setAttribute('trophy_tier', $this->getTrophyTier((float) $record->getAttribute('trophy_score')));
             return $record;
@@ -132,6 +133,14 @@ class TrophyScoringService
         })
         ->values()
         ->take($limit);
+
+        // Eager-load display relations only for the final top N winners
+        if ($topRecords->isNotEmpty()) {
+            (new \Illuminate\Database\Eloquent\Collection($topRecords->all()))
+                ->load(['angler', 'lake', 'lure', 'photos']);
+        }
+
+        return $topRecords;
     }
 
     /**

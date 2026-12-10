@@ -154,8 +154,15 @@ class OfflineSyncManager {
     }
   }
 
-  async fetchAndCacheReferenceData() {
+  async fetchAndCacheReferenceData(force = false) {
     if (!navigator.onLine) return;
+
+    // Throttle reference-data refreshes to once every 15 minutes unless forced
+    const TTL_MS = 15 * 60 * 1000;
+    const lastFetched = parseInt(localStorage.getItem('fishinglog_ref_data_ts') || '0', 10);
+    if (!force && lastFetched > 0 && (Date.now() - lastFetched) < TTL_MS && localStorage.getItem('fishinglog_ref_data')) {
+      return;
+    }
 
     try {
       const response = await fetch('/api/v1/reference-data', {
@@ -165,6 +172,7 @@ class OfflineSyncManager {
       if (response.ok) {
         const data = await response.json();
         localStorage.setItem('fishinglog_ref_data', JSON.stringify(data));
+        localStorage.setItem('fishinglog_ref_data_ts', String(Date.now()));
       }
     } catch (err) {
       console.log('Using cached reference data due to offline status:', err);
