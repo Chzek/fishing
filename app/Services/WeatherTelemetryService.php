@@ -149,6 +149,8 @@ class WeatherTelemetryService
                 }
             }
 
+            $computedVelocity = $this->calculatePressureVelocity($hourlyPoints, $pDelta, $pTrend)['velocity_3h'] ?? null;
+
             return LakeDailyWeather::updateOrCreate(
                 [
                     'lakes_id' => $lake->id,
@@ -167,6 +169,7 @@ class WeatherTelemetryService
                     'window_pressure_start' => $pStart,
                     'window_pressure_end' => $pEnd,
                     'window_pressure_delta' => $pDelta,
+                    'pressure_velocity_3h' => $computedVelocity,
                     'pressure_trend' => $pTrend,
                 ]
             );
@@ -202,11 +205,12 @@ class WeatherTelemetryService
         ?array $hourlyPoints = null,
         ?float $fallbackDelta = null,
         ?string $fallbackTrend = null,
-        ?int $targetHour = null
+        ?int $targetHour = null,
+        ?float $storedVelocity3h = null
     ): array {
-        $velocity = null;
+        $velocity = ($targetHour === null && $storedVelocity3h !== null) ? round($storedVelocity3h, 2) : null;
 
-        if (!empty($hourlyPoints)) {
+        if ($velocity === null && !empty($hourlyPoints)) {
             $pointsByHour = [];
             foreach ($hourlyPoints as $pt) {
                 if (isset($pt['hour']) && isset($pt['pressure'])) {

@@ -107,7 +107,7 @@ class WaveThreePerformanceAndCorrectnessTest extends TestCase
         $lakeIndexes = array_column(Schema::getIndexes('lakes'), 'name');
         $lureIndexes = array_column(Schema::getIndexes('lures'), 'name');
 
-        $this->assertContains('records_trip_id_idx', $recordIndexes);
+        $this->assertContains('records_deleted_caught_idx', $recordIndexes);
         $this->assertContains('records_sync_status_idx', $recordIndexes);
         $this->assertContains('lakes_lat_lng_idx', $lakeIndexes);
         $this->assertContains('lures_category_idx', $lureIndexes);

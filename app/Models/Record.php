@@ -28,7 +28,6 @@ use MatanYadaev\EloquentSpatial\Traits\HasSpatial;
  * @property bool $released
  * @property \Illuminate\Support\Carbon|null $caught
  * @property string|null $caught_date
- * @property string|null $trip_id
  * @property int|null $month_num
  * @property float|null $max_length
  * @property int|null $catches
@@ -50,7 +49,6 @@ use MatanYadaev\EloquentSpatial\Traits\HasSpatial;
  * @property-read \Fishinglog\Models\Lake|null $lake
  * @property-read \Fishinglog\Models\FishBreed|null $fishBreed
  * @property-read \Fishinglog\Models\Lure|null $lure
- * @property-read \Fishinglog\Models\Expedition|null $expedition
  * @property-read \Illuminate\Database\Eloquent\Collection<int, \Fishinglog\Models\Photo> $photos
  */
 class Record extends Model
@@ -68,7 +66,7 @@ class Record extends Model
     protected $fillable = [
         'id', 'sync_status', 'synced_at', 'client_id', 'anglers_id', 'lakes_id', 'fish_breeds_id', 'lures_id',
         'weight', 'length', 'temperature', 'latitude', 'longitude', 'location', 'released',
-        'caught', 'trip_id',
+        'caught',
     ];
 
     /**
@@ -147,11 +145,6 @@ class Record extends Model
         return $this->belongsTo(Lure::class, 'lures_id', 'id');
     }
 
-    public function expedition(): BelongsTo
-    {
-        return $this->belongsTo(Expedition::class, 'trip_id', 'id');
-    }
-
     /**
      * Scope a query to eager load lake daily weather efficiently for collections.
      *
@@ -217,13 +210,15 @@ class Record extends Model
             return;
         }
 
-        $weatherModels = LakeDailyWeather::where(function ($query) use ($lakesAndDates) {
-            foreach ($lakesAndDates as $item) {
-                $query->orWhere(function ($q) use ($item) {
-                    $q->where('lakes_id', $item['lake_id'])->where('date', $item['date']);
-                });
-            }
-        })->get()->keyBy(function (LakeDailyWeather $w): string {
+        $weatherModels = LakeDailyWeather::query()
+            ->select(LakeDailyWeather::SUMMARY_COLUMNS)
+            ->where(function ($query) use ($lakesAndDates) {
+                foreach ($lakesAndDates as $item) {
+                    $query->orWhere(function ($q) use ($item) {
+                        $q->where('lakes_id', $item['lake_id'])->where('date', $item['date']);
+                    });
+                }
+            })->get()->keyBy(function (LakeDailyWeather $w): string {
             $wDate = $w->date instanceof \DateTimeInterface
                 ? $w->date->format('Y-m-d')
                 : substr((string) $w->date, 0, 10);
