@@ -603,7 +603,7 @@ _Completed P3 initiatives: PHP 8.3.37 Runtime Alignment & Zero-SSH Pull Deployme
 
 </details>
 
-### Recent Completed Milestones (#65–#79)
+### Recent Completed Milestones (#65–#80)
 
 65. **Security Maintenance & Dependency Hygiene (P1.3)**:
     - **NPM Vulnerability Remediation**:
@@ -855,3 +855,15 @@ _Completed P3 initiatives: PHP 8.3.37 Runtime Alignment & Zero-SSH Pull Deployme
       * Updated `fishinglog_worker` in [`synology-nas-deploy/docker-compose.yml`](file:///home/gmroczek/git/fishing/synology-nas-deploy/docker-compose.yml) to wrap `php artisan queue:work --max-time=3600` in a POSIX `/bin/sh` loop with `TERM`/`INT`/`QUIT` signal forwarding so hourly memory recycles and deploy-time `queue:restart` recycle the PHP worker process inside the running container without stopping PID 1.
     - **Verification**:
       * Verified `bash -n`, `docker compose config`, runtime Docker Compose `$$` escaping, Alpine BusyBox `sh` recycle + `SIGTERM` forwarding (`exit 0`), and mocked `synowebapi` stop ordering.
+
+80. **December 2026 Runtime & Dependency Security Patch Wave (PHP 8.3.38, NGINX 1.30.9, 29 Composer CVEs & Vite RCE Fix)**:
+    - **Runtime & Container Security Upgrades**:
+      * Upgraded [`synology-nas-deploy/Dockerfile.nas`](file:///home/gmroczek/git/fishing/synology-nas-deploy/Dockerfile.nas) and [`synology-nas-deploy/Dockerfile`](file:///home/gmroczek/git/fishing/synology-nas-deploy/Dockerfile) from `php:8.3.37-fpm-alpine` to **`php:8.3.38-fpm-alpine`** (Dec 17, 2026 security release patching 15 vulnerabilities including 5 Critical CVEs: `CVE-2026-128988`, `CVE-2026-151070`, `CVE-2026-150691`, plus `CVE-2026-150739`).
+      * Upgraded [`synology-nas-deploy/docker-compose.yml`](file:///home/gmroczek/git/fishing/synology-nas-deploy/docker-compose.yml) from `nginx:1.30.7-alpine` to **`nginx:1.30.9-alpine`** (Dec 9, 2026 security release patching FastCGI buffer overflow `CVE-2026-141132`, `$document_root` memory disclosure `CVE-2026-141133`, `CVE-2026-137663`, `CVE-2026-141128`, `CVE-2026-141135`, and `CVE-2026-141138`).
+    - **Composer & npm Vulnerability Remediation (30 Advisories → 0)**:
+      * Upgraded `laravel/framework` (`v12.76.0` → `v12.77.0`), `livewire/livewire` (`v4.4.8` → `v4.4.13`, patching persistent middleware Host-header bypass `GHSA-vw9g-2c4c-g767`), `laravel/pulse` (`v1.8.1` → `v1.12.0`), `guzzlehttp/guzzle` (`7.17.5` → `7.19.1`), and all `symfony/*` packages (`v7.4.26` → `v7.4.27`, patching multipart `FileBag` arbitrary file CVE `CVE-2026-149603`, `UriSigner` bypass `CVE-2026-149628`, and 23 additional advisories).
+      * Patched Critical `vite` dev-server RCE (`GHSA-p4f5-76q4-ffq7`) to **`vite@6.4.6`** via `npm audit fix` and rebuilt Vite production assets (`public/build/`).
+    - **Automated Verification**:
+      * Verified `Dockerfile.nas` builds cleanly (`PHP 8.3.38` with Zend OPcache `8.3.38`) and `nginx:1.30.9-alpine` passes `nginx -t`.
+      * Verified `composer audit` (**0 advisories**) and `npm audit` (**0 vulnerabilities**).
+      * Passed Larastan Level 5 (**0 errors across 164 files**) and full PHPUnit test suite (**410 passed, 1,878 assertions**, 0 failures).
