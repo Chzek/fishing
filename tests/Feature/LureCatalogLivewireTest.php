@@ -5,13 +5,13 @@ namespace Tests\Feature;
 use Fishinglog\Livewire\Tacklebox\LureCatalog;
 use Fishinglog\Models\Lure;
 use Fishinglog\Models\User;
-use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Livewire\Livewire;
 use Tests\TestCase;
 
 class LureCatalogLivewireTest extends TestCase
 {
-    use RefreshDatabase;
+    use DatabaseTransactions;
 
     public function test_lure_catalog_mounts_with_default_state(): void
     {

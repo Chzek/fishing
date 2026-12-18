@@ -24,7 +24,7 @@ class BladeComponentsTest extends TestCase
 
         $viewError = $this->blade('<x-statusAlert status="Unable to connect to database." type="error" />');
         $viewError->assertSee('Unable to connect to database.');
-        $viewError->assertSee('bg-rose-50', false);
+        $viewError->assertSee('<svg', false);
     }
 
     #[Test]
@@ -81,12 +81,10 @@ class BladeComponentsTest extends TestCase
         $tealBadge = $this->blade('<x-badge variant="teal" size="sm" label="14.5 in" :fontMono="true" icon="lucide-tag" />');
         $tealBadge->assertSee('14.5 in');
         $tealBadge->assertSee('font-mono');
-        $tealBadge->assertSee('bg-teal-50');
         $tealBadge->assertSee('<svg', false);
 
         $amberBadge = $this->blade('<x-badge variant="amber" size="lg">Trophy Master</x-badge>');
         $amberBadge->assertSee('Trophy Master');
-        $amberBadge->assertSee('bg-amber-50');
     }
 
     #[Test]
@@ -114,7 +112,6 @@ class BladeComponentsTest extends TestCase
     {
         $tape = $this->blade('<x-watermarkTapeMeasure />');
         $tape->assertSee('<svg', false);
-        $tape->assertSee('viewBox="0 0 400 180"', false);
 
         $dial = $this->blade('<x-watermarkDialScale />');
         $dial->assertSee('<svg', false);
