@@ -114,11 +114,11 @@ _Completed P3 initiatives: PHP 8.3.37 Runtime Alignment & Zero-SSH Pull Deployme
   - Page-scope `leaflet.js` and `leaflet.css` out of global [`layouts/app.blade.php`](file:///home/gmroczek/git/fishing/resources/views/layouts/app.blade.php) into map-enabled views (`@push('scripts')` / `@push('styles')`) so non-map pages avoid render-blocking Leaflet downloads.
   - Add Vite `/build/assets/*` bundle precaching to [`public/sw.js`](file:///home/gmroczek/git/fishing/public/sw.js) for true cold-boot offline rendering.
 
-#### 6. NAS Container Hardening, Telescope Dev-Scoping & Sync Matrix Query Batching
+#### 6. NAS Container Hardening & Sync Matrix Query Batching
 - **Agents**: `laravel-architect`, `nas-sync-architect`, `query-profiler-optimizer`
 - **Impact**: **Low-Medium** (Defense-in-Depth & Production Efficiency)
 - **Description**:
-  - Move `laravel/telescope` from `require` to `require-dev` in [`composer.json`](file:///home/gmroczek/git/fishing/composer.json) with conditional `TelescopeServiceProvider` registration so production images stay lean.
+  - ~~Move `laravel/telescope` from `require` to `require-dev`~~ *(Completed in #81 — DB-1)*.
   - Narrow `fishinglog_web` volume mounts in [`synology-nas-deploy/docker-compose.yml`](file:///home/gmroczek/git/fishing/synology-nas-deploy/docker-compose.yml) to read-only `public/` and `storage/app/public/` paths.
   - Batch `NasSyncService::getDetailedModelMatrix()` (currently 85 queries across 17 models) into grouped conditional-sum queries.
 
@@ -139,6 +139,11 @@ _Completed P3 initiatives: PHP 8.3.37 Runtime Alignment & Zero-SSH Pull Deployme
   * **Lake Association & Storage**: Link imported contour maps and depth points directly to specific `Lake` records in the database.
   * **Interactive Map Layer**: Render private, high-definition (1-foot / 3-foot) bathymetric contours on both the **Map Explorer** (`/map/explorer`) and **Lake Dossier** (`/lake/{id}`) with custom color ramping, depth labels in feet, and bottom hardness / weedline overlays.
   * **Offline Support**: Integrate custom lake contours into the Offline Region Downloader (`/map/offline`) for 100% offline navigation out on the water.
+
+#### 3. UUID Primary/Foreign Key `ascii_bin` Collation Optimization *(DB-9 — Deferred Until 10k+ Catches)*
+- **Agents**: `query-profiler-optimizer`, `laravel-architect`
+- **Impact**: **Low** (Index Footprint & Multi-Table Join CPU at Large Scale)
+- **Description**: Convert `char(36)` UUID PK/FK columns from `utf8mb4_unicode_ci` (144 bytes/UUID in indexes) to `ascii_bin` (36 bytes/UUID) along with a custom Blueprint macro so future Laravel `foreignUuid()` migrations match the collation without triggering MySQL Error 3780. Deferred while total domain tables remain `< 5 MB`.
 
 ---
 
@@ -603,7 +608,7 @@ _Completed P3 initiatives: PHP 8.3.37 Runtime Alignment & Zero-SSH Pull Deployme
 
 </details>
 
-### Recent Completed Milestones (#65–#80)
+### Recent Completed Milestones (#65–#81)
 
 65. **Security Maintenance & Dependency Hygiene (P1.3)**:
     - **NPM Vulnerability Remediation**:
@@ -867,3 +872,19 @@ _Completed P3 initiatives: PHP 8.3.37 Runtime Alignment & Zero-SSH Pull Deployme
       * Verified `Dockerfile.nas` builds cleanly (`PHP 8.3.38` with Zend OPcache `8.3.38`) and `nginx:1.30.9-alpine` passes `nginx -t`.
       * Verified `composer audit` (**0 advisories**) and `npm audit` (**0 vulnerabilities**).
       * Passed Larastan Level 5 (**0 errors across 164 files**) and full PHPUnit test suite (**410 passed, 1,878 assertions**, 0 failures).
+
+81. **Database Schema Audit Hardening & Optimization (`DB-1`–`DB-8` & `DB-10`)**:
+    - **DB-1 — Dev-Only Telescope, Backup Exclusion & 1.24 GB Space Reclaim**:
+      * Moved `laravel/telescope` from `require` to `require-dev` in [`composer.json`](file:///home/gmroczek/git/fishing/composer.json) with `extra.laravel.dont-discover`, removed unconditional registration from [`config/app.php`](file:///home/gmroczek/git/fishing/config/app.php), and registered Telescope conditionally in [`AppServiceProvider.php`](file:///home/gmroczek/git/fishing/app/Providers/AppServiceProvider.php) for `local` environments only.
+      * Excluded `telescope_entries`, `telescope_entries_tags`, and `telescope_monitoring` from MySQL/MariaDB Spatie dumps in [`config/database.php`](file:///home/gmroczek/git/fishing/config/database.php), and added idempotent truncation in [`2026_12_18_093001_reclaim_telescope_space_and_drop_legacy_trip_id.php`](file:///home/gmroczek/git/fishing/database/migrations/2026_12_18_093001_reclaim_telescope_space_and_drop_legacy_trip_id.php) — shrinking Telescope tables from **1.24 GB → 144 KB** and cutting `backup:run --only-db` from **1m 09s (183.59 MB zip)** to **1.68s (278.1 KB zip)** (**41× faster, 675× smaller**).
+    - **DB-2 (Option A) — Date-Window Expedition Badges & Dead `records.trip_id` Removal**:
+      * Dropped the legacy `int` `records.trip_id` column and removed its broken relation from [`Record.php`](file:///home/gmroczek/git/fishing/app/Models/Record.php).
+      * Refactored [`BadgeEvaluatorService.php`](file:///home/gmroczek/git/fishing/app/Services/BadgeEvaluatorService.php) (`evaluateSkunkedTrip()`, `evaluateCrewRank()`, and `resolveExpeditionForRecord()`) to match catches via expedition `start..finish` date windows (aligned with `ExpeditionAnalyticsService`), fixing previously unreachable Crew Rank & Skunked Trip badges and populating `angler_badges.expedition_id`.
+    - **DB-3 — Orphan Cleanup, `UNIQUE` Constraints & 15 Restored Foreign Keys**:
+      * Added [`2026_12_18_093002_enforce_referential_integrity_and_unique_constraints.php`](file:///home/gmroczek/git/fishing/database/migrations/2026_12_18_093002_enforce_referential_integrity_and_unique_constraints.php) to remove 22 orphaned `fishing_rules` rows, 2 orphaned `lake_daily_weather` rows, and 2 duplicate `crews` rows, backfill 1:1 `fishing_rules.fish_breed_id` links, add `UNIQUE` constraints on `crews(expeditions_id, anglers_id)` and `anglers(user_id)`, and restore all **15 missing foreign keys** (total FKs: **12 → 27**).
+      * Reordered `'fishing_zones'` above `'lakes'` in `$modelMap` across [`SyncApiController.php`](file:///home/gmroczek/git/fishing/app/Http/Controllers/Api/v1/SyncApiController.php) and [`NasSyncService.php`](file:///home/gmroczek/git/fishing/app/Services/NasSyncService.php) for FK-safe topological NAS sync order.
+    - **DB-4, DB-5, DB-6, DB-7, DB-8 & DB-10 — Indexes, Weather Velocity Column, Column Types & Hygiene**:
+      * Added [`2026_12_18_093003_optimize_indexes_weather_velocity_and_column_types.php`](file:///home/gmroczek/git/fishing/database/migrations/2026_12_18_093003_optimize_indexes_weather_velocity_and_column_types.php) implementing: `records(deleted_at, caught)` + pruning **7 strict left-prefix duplicate indexes** (DB-4); shrinking `sync_status` to `varchar(24)`, fixing `photos.sync_status` default to `'pending_upstream'`, and indexing the remaining **9 synced tables** (DB-5); adding & backfilling `lake_daily_weather.pressure_velocity_3h` and excluding `hourly_telemetry` JSON from [`Record::hydrateDailyWeatherForCollection()`](file:///home/gmroczek/git/fishing/app/Models/Record.php) + [`LakeDailyWeather.php`](file:///home/gmroczek/git/fishing/app/Models/LakeDailyWeather.php) + [`WeatherTelemetryService.php`](file:///home/gmroczek/git/fishing/app/Services/WeatherTelemetryService.php) + `<x-barometerTrend>` / `<x-tacticalPressureBadge>` (DB-6); converting deprecated `DOUBLE(M,D)` columns to `DECIMAL` and backfilling `Catfish Creek`'s SRID 4326 `location` POINT (DB-7); adding `FULLTEXT` search indexes (`journal_entries`, `journal_pages`, `lakes`, `lures`), covering `notifications(notifiable_type, notifiable_id, read_at)`, and `expeditions(deleted_at, start, finish)` (DB-8); and adding `PRIMARY KEY (email)` on `password_resets`, `char(36)` on `notifications.notifiable_id`, and `varchar(64)` on `records.client_id` (DB-10). *(DB-9 `ascii_bin` UUID collation intentionally deferred to Deferred #3 to preserve Laravel `foreignUuid()` compatibility.)*
+    - **Automated Verification**:
+      * Added 6 regression tests in [`tests/Feature/DatabaseSchemaHardeningTest.php`](file:///home/gmroczek/git/fishing/tests/Feature/DatabaseSchemaHardeningTest.php) and verified covering `EXPLAIN` plans on `notifications` and `crews`.
+      * Passed Larastan Level 5 (**0 errors across 164 files**) and full PHPUnit test suite on Sail PHP 8.3.37 (**416 passed, 1,910 assertions**, 0 failures).

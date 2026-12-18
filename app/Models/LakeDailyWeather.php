@@ -24,10 +24,10 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property float|null $window_pressure_start
  * @property float|null $window_pressure_end
  * @property float|null $window_pressure_delta
+ * @property float|null $pressure_velocity_3h
  * @property string|null $pressure_trend
  * @property-read string $wind_direction_text
  * @property-read array<string, mixed> $tactical_feeding_advice
- * @property-read float|null $pressure_velocity_3h
  * @property-read \Fishinglog\Models\Lake|null $lake
  */
 class LakeDailyWeather extends Model
@@ -36,6 +36,34 @@ class LakeDailyWeather extends Model
     use \Fishinglog\Traits\HasUuidAndSyncTracking;
 
     protected $table = 'lake_daily_weather';
+
+    /**
+     * Scalar summary columns excluding the wide 24-hour JSON hourly_telemetry blob.
+     *
+     * @var list<string>
+     */
+    public const SUMMARY_COLUMNS = [
+        'id',
+        'lakes_id',
+        'date',
+        'air_temp_max',
+        'air_temp_min',
+        'air_temp_mean',
+        'barometric_pressure',
+        'wind_speed_max',
+        'wind_direction_dominant',
+        'weather_condition',
+        'weather_code',
+        'window_pressure_start',
+        'window_pressure_end',
+        'window_pressure_delta',
+        'pressure_velocity_3h',
+        'pressure_trend',
+        'sync_status',
+        'synced_at',
+        'created_at',
+        'updated_at',
+    ];
 
     protected $fillable = [
         'id',
@@ -55,6 +83,7 @@ class LakeDailyWeather extends Model
         'window_pressure_start',
         'window_pressure_end',
         'window_pressure_delta',
+        'pressure_velocity_3h',
         'pressure_trend',
     ];
 
@@ -78,6 +107,7 @@ class LakeDailyWeather extends Model
             'window_pressure_start' => 'float',
             'window_pressure_end' => 'float',
             'window_pressure_delta' => 'float',
+            'pressure_velocity_3h' => 'float',
             'synced_at' => 'datetime',
         ];
     }
@@ -129,21 +159,32 @@ class LakeDailyWeather extends Model
     {
         $service = app(\Fishinglog\Services\WeatherTelemetryService::class);
 
+        $rawStoredVelocity = $this->attributes['pressure_velocity_3h'] ?? null;
+        $storedVelocity = $rawStoredVelocity !== null ? (float) $rawStoredVelocity : null;
+
         /** @var array<int, array<string, mixed>>|null $hourly */
-        $hourly = is_array($this->hourly_telemetry) ? $this->hourly_telemetry : null;
+        $hourly = array_key_exists('hourly_telemetry', $this->attributes) && is_array($this->hourly_telemetry)
+            ? $this->hourly_telemetry
+            : null;
 
         return $service->calculatePressureVelocity(
             $hourly,
             $this->window_pressure_delta,
-            $this->pressure_trend
+            $this->pressure_trend,
+            null,
+            $storedVelocity
         );
     }
 
     /**
      * Get calculated 3-hour pressure velocity in hPa/3h.
      */
-    public function getPressureVelocity3hAttribute(): ?float
+    public function getPressureVelocity3hAttribute($value = null): ?float
     {
+        if ($value !== null) {
+            return (float) $value;
+        }
+
         return $this->tactical_feeding_advice['velocity_3h'] ?? null;
     }
 }

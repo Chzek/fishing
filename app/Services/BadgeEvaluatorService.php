@@ -38,12 +38,16 @@ class BadgeEvaluatorService
         // Preload angler records chronologically with related models
         /** @var EloquentCollection<int, Record> $records */
         $records = Record::where('anglers_id', $angler->id)
-            ->with(['lake.fishingZone', 'fishBreed.family', 'expedition'])
+            ->with(['lake.fishingZone', 'fishBreed.family'])
             ->orderBy('caught', 'asc')
             ->get();
 
         // Batch-hydrate matching catch-date weather telemetry once (eliminates N+1 and enforces catch-date accuracy)
         Record::hydrateDailyWeatherForCollection($records);
+
+        // Preload all expeditions once for date-window resolution (catches associate to trips by start..finish)
+        /** @var EloquentCollection<int, Expedition> $allExpeditions */
+        $allExpeditions = Expedition::select(['id', 'description', 'start', 'finish'])->get();
 
         // Preload expeditions the angler was a crew member on
         $expeditions = Expedition::whereHas('crews', function ($query) use ($angler) {
@@ -56,6 +60,10 @@ class BadgeEvaluatorService
             $qualification = $this->qualifyBadge($badge, $angler, $records, $expeditions);
 
             if ($qualification !== null) {
+                if ($qualification['expedition'] === null && $qualification['record'] !== null) {
+                    $qualification['expedition'] = $this->resolveExpeditionForRecord($qualification['record'], $allExpeditions);
+                }
+
                 $awarded = $this->awardBadge($angler, $badge, $qualification);
                 $newlyAwarded->push($awarded);
             }
@@ -143,7 +151,7 @@ class BadgeEvaluatorService
 
             return [
                 'record' => $qualifyingRecord,
-                'expedition' => $qualifyingRecord?->expedition,
+                'expedition' => null,
                 'awarded_at' => $awardedAt,
                 'summary' => "Career catch #{$threshold}: " . $this->formatRecordSummary($qualifyingRecord),
             ];
@@ -179,7 +187,7 @@ class BadgeEvaluatorService
 
             return [
                 'record' => $qualifyingRecord,
-                'expedition' => $qualifyingRecord?->expedition,
+                'expedition' => null,
                 'awarded_at' => $awardedAt,
                 'summary' => "Verified {$targetSpecies} #{$threshold}: " . $this->formatRecordSummary($qualifyingRecord),
             ];
@@ -209,7 +217,7 @@ class BadgeEvaluatorService
         if ($qualifyingRecord !== null) {
             return [
                 'record' => $qualifyingRecord,
-                'expedition' => $qualifyingRecord->expedition,
+                'expedition' => null,
                 'awarded_at' => $qualifyingRecord->caught ?? now(),
                 'summary' => "Diversity milestone reached ({$threshold} distinct species): " . $this->formatRecordSummary($qualifyingRecord),
             ];
@@ -241,7 +249,7 @@ class BadgeEvaluatorService
         if ($qualifyingRecord !== null) {
             return [
                 'record' => $qualifyingRecord,
-                'expedition' => $qualifyingRecord->expedition,
+                'expedition' => null,
                 'awarded_at' => $qualifyingRecord->caught ?? now(),
                 'summary' => "DEI Specialist unlocked ({$threshold} distinct fish families): " . $this->formatRecordSummary($qualifyingRecord),
             ];
@@ -272,7 +280,7 @@ class BadgeEvaluatorService
         if ($qualifyingRecord !== null) {
             return [
                 'record' => $qualifyingRecord,
-                'expedition' => $qualifyingRecord->expedition,
+                'expedition' => null,
                 'awarded_at' => $qualifyingRecord->caught ?? now(),
                 'summary' => "Day #{$threshold} logged on water: " . $this->formatRecordSummary($qualifyingRecord),
             ];
@@ -319,7 +327,7 @@ class BadgeEvaluatorService
 
             return [
                 'record' => $qualifyingRecord,
-                'expedition' => $qualifyingRecord?->expedition,
+                'expedition' => null,
                 'awarded_at' => $awardedAt,
                 'summary' => "Active across {$threshold} consecutive calendar years (through {$streakEndYear})",
             ];
@@ -351,7 +359,7 @@ class BadgeEvaluatorService
 
             return [
                 'record' => $qualifyingRecord,
-                'expedition' => $qualifyingRecord->expedition,
+                'expedition' => null,
                 'awarded_at' => $qualifyingRecord->caught ?? now(),
                 'summary' => "Explored lake #{$threshold}: {$lakeName}",
             ];
@@ -372,7 +380,7 @@ class BadgeEvaluatorService
         if ($qualifyingRecord !== null) {
             return [
                 'record' => $qualifyingRecord,
-                'expedition' => $qualifyingRecord->expedition,
+                'expedition' => null,
                 'awarded_at' => $qualifyingRecord->caught ?? now(),
                 'summary' => "Lake Superior open water catch: " . $this->formatRecordSummary($qualifyingRecord),
             ];
@@ -434,7 +442,7 @@ class BadgeEvaluatorService
 
                 return [
                     'record' => $record,
-                    'expedition' => $record->expedition,
+                    'expedition' => null,
                     'awarded_at' => $record->caught ?? now(),
                     'summary' => "First angler to map verified catch on {$lakeName}",
                 ];
@@ -467,7 +475,7 @@ class BadgeEvaluatorService
         if ($qualifyingRecord !== null) {
             return [
                 'record' => $qualifyingRecord,
-                'expedition' => $qualifyingRecord->expedition,
+                'expedition' => null,
                 'awarded_at' => $qualifyingRecord->caught ?? now(),
                 'summary' => 'Catch logged during rapid barometer plunge: ' . $this->formatRecordSummary($qualifyingRecord),
             ];
@@ -499,7 +507,7 @@ class BadgeEvaluatorService
         if ($qualifyingRecord !== null) {
             return [
                 'record' => $qualifyingRecord,
-                'expedition' => $qualifyingRecord->expedition,
+                'expedition' => null,
                 'awarded_at' => $qualifyingRecord->caught ?? now(),
                 'summary' => 'Storm & rough water catch: ' . $this->formatRecordSummary($qualifyingRecord),
             ];
@@ -530,7 +538,7 @@ class BadgeEvaluatorService
         if ($qualifyingRecord !== null) {
             return [
                 'record' => $qualifyingRecord,
-                'expedition' => $qualifyingRecord->expedition,
+                'expedition' => null,
                 'awarded_at' => $qualifyingRecord->caught ?? now(),
                 'summary' => "Catches across {$threshold} Fisheries Management Zones",
             ];
@@ -566,7 +574,7 @@ class BadgeEvaluatorService
 
             return [
                 'record' => $qualifyingRecord,
-                'expedition' => $qualifyingRecord->expedition,
+                'expedition' => null,
                 'awarded_at' => $qualifyingRecord->caught ?? now(),
                 'summary' => "Cumulative fish yardage crossed {$unitLabel} (" . number_format($threshold) . "\")",
             ];
@@ -589,7 +597,7 @@ class BadgeEvaluatorService
 
             return [
                 'record' => $qualifyingRecord,
-                'expedition' => $qualifyingRecord?->expedition,
+                'expedition' => null,
                 'awarded_at' => $awardedAt,
                 'summary' => "Verified release #{$threshold}: " . $this->formatRecordSummary($qualifyingRecord),
             ];
@@ -599,22 +607,77 @@ class BadgeEvaluatorService
     }
 
     /**
+     * Resolve the expedition whose start..finish date window contains the given catch record.
+     *
+     * @param EloquentCollection<int, Expedition> $expeditions
+     */
+    protected function resolveExpeditionForRecord(?Record $record, EloquentCollection $expeditions): ?Expedition
+    {
+        if ($record === null || $record->caught === null) {
+            return null;
+        }
+
+        $caughtDate = $record->caught instanceof \DateTimeInterface
+            ? $record->caught->format('Y-m-d')
+            : substr((string) $record->caught, 0, 10);
+
+        return $expeditions->first(function (Expedition $exp) use ($caughtDate): bool {
+            if ($exp->start === null || $exp->finish === null) {
+                return false;
+            }
+
+            $start = $exp->start->format('Y-m-d');
+            $finish = $exp->finish->format('Y-m-d');
+
+            return $caughtDate >= $start && $caughtDate <= $finish;
+        });
+    }
+
+    /**
+     * Count an angler's records falling inside an expedition's start..finish date window.
+     *
+     * @param EloquentCollection<int, Record> $records
+     */
+    protected function countRecordsInExpeditionWindow(EloquentCollection $records, Expedition $expedition): int
+    {
+        if ($expedition->start === null || $expedition->finish === null) {
+            return 0;
+        }
+
+        $start = $expedition->start->format('Y-m-d');
+        $finish = $expedition->finish->format('Y-m-d');
+
+        return $records->filter(function (Record $record) use ($start, $finish): bool {
+            if ($record->caught === null) {
+                return false;
+            }
+
+            $caughtDate = $record->caught instanceof \DateTimeInterface
+                ? $record->caught->format('Y-m-d')
+                : substr((string) $record->caught, 0, 10);
+
+            return $caughtDate >= $start && $caughtDate <= $finish;
+        })->count();
+    }
+
+    /**
      * @param EloquentCollection<int, Record> $records
      * @param EloquentCollection<int, Expedition> $expeditions
      */
     protected function evaluateSkunkedTrip(Badge $badge, EloquentCollection $records, EloquentCollection $expeditions): ?array
     {
         // Requires angler to have at least 1 successful expedition with catches, plus an expedition with 0 catches
-        $expeditionsWithCatches = $records->pluck('trip_id')->filter()->unique();
+        $hasSuccessfulExpedition = $expeditions->contains(
+            fn (Expedition $expedition): bool => $this->countRecordsInExpeditionWindow($records, $expedition) > 0
+        );
 
-        if ($expeditionsWithCatches->isEmpty()) {
+        if (!$hasSuccessfulExpedition) {
             return null;
         }
 
-        $skunkedExpedition = $expeditions->first(function (Expedition $expedition) use ($records) {
-            $anglerCatchesOnTrip = $records->where('trip_id', $expedition->id)->count();
-            return $anglerCatchesOnTrip === 0;
-        });
+        $skunkedExpedition = $expeditions->first(
+            fn (Expedition $expedition): bool => $this->countRecordsInExpeditionWindow($records, $expedition) === 0
+        );
 
         if ($skunkedExpedition !== null) {
             $title = $skunkedExpedition->title ?: 'Expedition';
@@ -634,21 +697,43 @@ class BadgeEvaluatorService
      */
     protected function evaluateCrewRank(Badge $badge, Angler $angler, EloquentCollection $expeditions, int $rank): ?array
     {
-        $multiCrewExpeditions = $expeditions->filter(fn (Expedition $exp): bool => $exp->crews->pluck('anglers_id')->unique()->count() >= 2);
+        $multiCrewExpeditions = $expeditions->filter(
+            fn (Expedition $exp): bool => $exp->start !== null
+                && $exp->finish !== null
+                && $exp->crews->pluck('anglers_id')->unique()->count() >= 2
+        );
+
         if ($multiCrewExpeditions->isEmpty()) {
             return null;
         }
 
-        // Single grouped aggregate query across all candidate expeditions instead of nested per-crew count() queries
-        $countsByTripAndAngler = Record::whereIn('trip_id', $multiCrewExpeditions->pluck('id'))
-            ->selectRaw('trip_id, anglers_id, COUNT(*) as catch_count')
-            ->groupBy('trip_id', 'anglers_id')
-            ->get()
-            ->groupBy('trip_id')
-            ->map(fn ($rows) => $rows->pluck('catch_count', 'anglers_id'));
+        // Single batched date-window query across all candidate expeditions (matches ExpeditionAnalyticsService)
+        $windowRecords = Record::whereNotNull('caught')
+            ->whereNotNull('anglers_id')
+            ->where(function ($query) use ($multiCrewExpeditions): void {
+                foreach ($multiCrewExpeditions as $exp) {
+                    $query->orWhereBetween('caught', [
+                        $exp->start->format('Y-m-d'),
+                        $exp->finish->format('Y-m-d'),
+                    ]);
+                }
+            })
+            ->get(['anglers_id', 'caught']);
 
         foreach ($multiCrewExpeditions as $expedition) {
-            $tripCounts = $countsByTripAndAngler->get($expedition->id, collect());
+            $start = $expedition->start->format('Y-m-d');
+            $finish = $expedition->finish->format('Y-m-d');
+
+            $tripCounts = [];
+            foreach ($windowRecords as $rec) {
+                $caughtDate = $rec->caught instanceof \DateTimeInterface
+                    ? $rec->caught->format('Y-m-d')
+                    : substr((string) $rec->caught, 0, 10);
+
+                if ($caughtDate >= $start && $caughtDate <= $finish) {
+                    $tripCounts[$rec->anglers_id] = ($tripCounts[$rec->anglers_id] ?? 0) + 1;
+                }
+            }
 
             $leaderboard = $expedition->crews->pluck('anglers_id')->unique()->map(function ($crewAnglerId) use ($tripCounts) {
                 return [

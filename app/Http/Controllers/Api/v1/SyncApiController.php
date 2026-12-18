@@ -32,6 +32,7 @@ class SyncApiController extends Controller
     protected array $modelMap = [
         'users' => User::class,
         'anglers' => Angler::class,
+        'fishing_zones' => FishingZone::class,
         'lakes' => Lake::class,
         'fish_families' => FishFamily::class,
         'fish_breeds' => FishBreed::class,
@@ -40,7 +41,6 @@ class SyncApiController extends Controller
         'expeditions' => Expedition::class,
         'crews' => Crew::class,
         'posts' => Post::class,
-        'fishing_zones' => FishingZone::class,
         'fishing_rules' => FishingRule::class,
         'photos' => Photo::class,
         'journal_entries' => JournalEntry::class,
