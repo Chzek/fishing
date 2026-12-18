@@ -608,7 +608,7 @@ _Completed P3 initiatives: PHP 8.3.37 Runtime Alignment & Zero-SSH Pull Deployme
 
 </details>
 
-### Recent Completed Milestones (#65–#81)
+### Recent Completed Milestones (#65–#82)
 
 65. **Security Maintenance & Dependency Hygiene (P1.3)**:
     - **NPM Vulnerability Remediation**:
@@ -888,3 +888,16 @@ _Completed P3 initiatives: PHP 8.3.37 Runtime Alignment & Zero-SSH Pull Deployme
     - **Automated Verification**:
       * Added 6 regression tests in [`tests/Feature/DatabaseSchemaHardeningTest.php`](file:///home/gmroczek/git/fishing/tests/Feature/DatabaseSchemaHardeningTest.php) and verified covering `EXPLAIN` plans on `notifications` and `crews`.
       * Passed Larastan Level 5 (**0 errors across 164 files**) and full PHPUnit test suite on Sail PHP 8.3.37 (**416 passed, 1,910 assertions**, 0 failures).
+
+82. **Test Coverage Gap Closure & PHPUnit Suite Hygiene (`testing-best-practices` Audit)**:
+    - **High-Value Coverage Gaps Closed (+15 tests, +116 assertions)**:
+      * Added [`tests/Feature/Policies/AuthorizationPoliciesTest.php`](file:///home/gmroczek/git/fishing/tests/Feature/Policies/AuthorizationPoliciesTest.php) exercising the complete Owner / Non-Owner / Unlinked / Admin permission matrix across all **7 Eloquent Policies** (`AnglerPolicy`, `ExpeditionPolicy`, `FishBreedPolicy`, `LakePolicy`, `LurePolicy`, `PhotoPolicy`, `RecordPolicy`).
+      * Added [`tests/Feature/Jobs/SyncNasJobTest.php`](file:///home/gmroczek/git/fishing/tests/Feature/Jobs/SyncNasJobTest.php) covering `SyncNasJob::handle()` success, retry/backoff/timeout contract, and failure logging + exception rethrow.
+      * Added [`tests/Feature/FishBreedCrudTest.php`](file:///home/gmroczek/git/fishing/tests/Feature/FishBreedCrudTest.php) covering `FishBreedController` `create`, `store`, `edit`, `update`, avatar/image uploads, SVG rejection, and non-admin `403` enforcement.
+      * Expanded [`tests/Feature/PostControllerTest.php`](file:///home/gmroczek/git/fishing/tests/Feature/PostControllerTest.php) to cover `create` form rendering and linked-angler `store` persistence alongside unlinked `404` handling.
+      * Added [`tests/Feature/PhotoAndMediaSyncEdgeCasesTest.php`](file:///home/gmroczek/git/fishing/tests/Feature/PhotoAndMediaSyncEdgeCasesTest.php) covering JSON `store`/`cover`/`destroy`/`avatar` flows in `PhotoController` plus missing-file, 0-byte, HTTP 500/404, and SHA-256 hash mismatch failure modes in `MediaSyncManager`.
+    - **Suite Speed & Anti-Brittleness Cleanup**:
+      * Converted the last 2 `RefreshDatabase` feature test files ([`AuthenticationTest.php`](file:///home/gmroczek/git/fishing/tests/Feature/Auth/AuthenticationTest.php), [`LureCatalogLivewireTest.php`](file:///home/gmroczek/git/fishing/tests/Feature/LureCatalogLivewireTest.php)) to `DatabaseTransactions` and removed the unused `RefreshDatabase` import in [`SpatieBackupTest.php`](file:///home/gmroczek/git/fishing/tests/Feature/SpatieBackupTest.php), cutting full-suite runtime by ~20 seconds (`154s → 134.5s`) despite adding 15 new tests.
+      * Removed brittle Tailwind CSS color & SVG `viewBox` assertions from [`BladeComponentsTest.php`](file:///home/gmroczek/git/fishing/tests/Feature/BladeComponentsTest.php) ahead of P2 #3 Dark Mode Parity, and standardized `#[Test]` naming + guarded `setUp()` catalog seeding in [`MeritBadgeCarouselTest.php`](file:///home/gmroczek/git/fishing/tests/Feature/Livewire/MeritBadgeCarouselTest.php).
+    - **Automated Verification**:
+      * Passed Larastan Level 5 (**0 errors across 164 files**) and full PHPUnit test suite (**431 passed, 2,026 assertions**, `134.53s`, 0 failures).

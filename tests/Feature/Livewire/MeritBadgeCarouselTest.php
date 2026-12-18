@@ -25,11 +25,14 @@ class MeritBadgeCarouselTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
-        $this->seed(BadgeCatalogSeeder::class);
+
+        if (Badge::count() < 33) {
+            $this->seed(BadgeCatalogSeeder::class);
+        }
     }
 
     #[Test]
-    public function test_merit_badge_carousel_mounts_in_empty_state_without_errors(): void
+    public function merit_badge_carousel_mounts_in_empty_state_without_errors(): void
     {
         Livewire::test(MeritBadgeCarousel::class)
             ->assertStatus(200)
@@ -38,7 +41,7 @@ class MeritBadgeCarouselTest extends TestCase
     }
 
     #[Test]
-    public function test_merit_badge_carousel_renders_passed_badges_collection(): void
+    public function merit_badge_carousel_renders_passed_badges_collection(): void
     {
         $badge = Badge::first();
         $this->assertNotNull($badge);
@@ -55,7 +58,7 @@ class MeritBadgeCarouselTest extends TestCase
     }
 
     #[Test]
-    public function test_merit_badge_carousel_binds_to_angler_and_computes_points(): void
+    public function merit_badge_carousel_binds_to_angler_and_computes_points(): void
     {
         $angler = Angler::factory()->create();
         $badges = Badge::take(2)->get();
@@ -85,7 +88,7 @@ class MeritBadgeCarouselTest extends TestCase
     }
 
     #[Test]
-    public function test_merit_badge_carousel_binds_to_expedition(): void
+    public function merit_badge_carousel_binds_to_expedition(): void
     {
         $angler = Angler::factory()->create();
         $expedition = Expedition::create([
@@ -116,7 +119,7 @@ class MeritBadgeCarouselTest extends TestCase
     }
 
     #[Test]
-    public function test_merit_badge_carousel_renders_overflow_pill_when_exceeding_max_visible(): void
+    public function merit_badge_carousel_renders_overflow_pill_when_exceeding_max_visible(): void
     {
         $badges = Badge::take(4)->get();
 
@@ -130,7 +133,7 @@ class MeritBadgeCarouselTest extends TestCase
     }
 
     #[Test]
-    public function test_merit_badge_carousel_renders_in_unboxed_mode_without_header(): void
+    public function merit_badge_carousel_renders_in_unboxed_mode_without_header(): void
     {
         $badge = Badge::first();
 
@@ -147,7 +150,7 @@ class MeritBadgeCarouselTest extends TestCase
     }
 
     #[Test]
-    public function test_merit_badge_carousel_renders_telemetry_inspector_strip(): void
+    public function merit_badge_carousel_renders_telemetry_inspector_strip(): void
     {
         $badge = Badge::first();
 
@@ -161,7 +164,7 @@ class MeritBadgeCarouselTest extends TestCase
     }
 
     #[Test]
-    public function test_angler_profile_route_renders_merit_badge_carousel_in_hero(): void
+    public function angler_profile_route_renders_merit_badge_carousel_in_hero(): void
     {
         $user = User::factory()->create();
         $angler = Angler::factory()->create([
@@ -175,7 +178,7 @@ class MeritBadgeCarouselTest extends TestCase
     }
 
     #[Test]
-    public function test_expedition_show_route_does_not_render_merit_badge_carousel(): void
+    public function expedition_show_route_does_not_render_merit_badge_carousel(): void
     {
         $user = User::factory()->create();
         $expedition = Expedition::create([
@@ -191,7 +194,7 @@ class MeritBadgeCarouselTest extends TestCase
     }
 
     #[Test]
-    public function test_user_profile_route_renders_merit_badge_carousel_in_hero(): void
+    public function user_profile_route_renders_merit_badge_carousel_in_hero(): void
     {
         $user = User::factory()->create();
         Angler::factory()->create([
@@ -205,7 +208,7 @@ class MeritBadgeCarouselTest extends TestCase
     }
 
     #[Test]
-    public function test_merit_badge_carousel_renders_modal_dialog_markup_and_teleport_container(): void
+    public function merit_badge_carousel_renders_modal_dialog_markup_and_teleport_container(): void
     {
         $badge = Badge::first();
 
@@ -223,7 +226,7 @@ class MeritBadgeCarouselTest extends TestCase
     }
 
     #[Test]
-    public function test_merit_badge_carousel_extracts_catch_photo_and_telemetry_for_linked_record(): void
+    public function merit_badge_carousel_extracts_catch_photo_and_telemetry_for_linked_record(): void
     {
         $user = User::factory()->create();
         $angler = Angler::factory()->create(['user_id' => $user->id]);
