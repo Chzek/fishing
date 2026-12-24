@@ -53,8 +53,13 @@ test.describe('Boat Quick Catch & Hydrographic Map Explorer - E2E Test Suite', (
         const leafletMap = page.locator('#explorer-map');
         await expect(leafletMap).toBeVisible({ timeout: 10000 });
 
-        // Right-click center of map canvas
-        await leafletMap.click({ button: 'right', position: { x: 400, y: 300 } });
+        // Right-click center of map canvas (responsive for both desktop and mobile viewports)
+        const box = await leafletMap.boundingBox();
+        expect(box).not.toBeNull();
+        await leafletMap.click({
+            button: 'right',
+            position: { x: Math.round(box.width / 2), y: Math.round(box.height / 2) },
+        });
 
         const menu = page.locator('[data-testid="map-context-menu"]');
         await expect(menu).toBeVisible({ timeout: 5000 });

@@ -147,6 +147,10 @@ Run a specific test class:
 ```
 
 ### 2. Playwright End-to-End Browser Tests
+Install the Playwright Chromium browser binary once (persisted in `playwright/.browsers/` across `npm` updates and container rebuilds):
+```bash
+./vendor/bin/sail npm run test:e2e:install
+```
 Run the complete browser E2E test suite in headless mode:
 ```bash
 ./vendor/bin/sail npm run test:e2e

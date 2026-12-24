@@ -11,6 +11,8 @@ const REF_STORE = 'reference_data';
 class OfflineSyncManager {
   constructor() {
     this.db = null;
+    this.dbPromise = null;
+    this.refFetchPromise = null;
     this.isSyncing = false;
     this.initDB();
   }
@@ -31,7 +33,10 @@ class OfflineSyncManager {
   }
 
   async initDB() {
-    return new Promise((resolve, reject) => {
+    if (this.db) return this.db;
+    if (this.dbPromise) return this.dbPromise;
+
+    this.dbPromise = new Promise((resolve, reject) => {
       const request = indexedDB.open(DB_NAME, DB_VERSION);
 
       request.onupgradeneeded = (event) => {
@@ -52,10 +57,13 @@ class OfflineSyncManager {
       };
 
       request.onerror = (event) => {
+        this.dbPromise = null;
         console.error('IndexedDB init error:', event.target.error);
         reject(event.target.error);
       };
     });
+
+    return this.dbPromise;
   }
 
   async saveCatchOffline(catchData) {
@@ -156,6 +164,7 @@ class OfflineSyncManager {
 
   async fetchAndCacheReferenceData(force = false) {
     if (!navigator.onLine) return;
+    if (this.refFetchPromise) return this.refFetchPromise;
 
     // Throttle reference-data refreshes to once every 15 minutes unless forced
     const TTL_MS = 15 * 60 * 1000;
@@ -164,19 +173,28 @@ class OfflineSyncManager {
       return;
     }
 
-    try {
-      const response = await fetch('/api/v1/reference-data', {
-        credentials: 'same-origin',
-        headers: { 'Accept': 'application/json' }
-      });
-      if (response.ok) {
-        const data = await response.json();
-        localStorage.setItem('fishinglog_ref_data', JSON.stringify(data));
-        localStorage.setItem('fishinglog_ref_data_ts', String(Date.now()));
+    this.refFetchPromise = (async () => {
+      try {
+        const response = await fetch('/api/v1/reference-data', {
+          credentials: 'same-origin',
+          headers: { 'Accept': 'application/json' }
+        });
+        if (response.status === 401 || response.status === 403) {
+          return;
+        }
+        if (response.ok) {
+          const data = await response.json();
+          localStorage.setItem('fishinglog_ref_data', JSON.stringify(data));
+          localStorage.setItem('fishinglog_ref_data_ts', String(Date.now()));
+        }
+      } catch (err) {
+        console.log('Using cached reference data due to offline status:', err);
       }
-    } catch (err) {
-      console.log('Using cached reference data due to offline status:', err);
-    }
+    })().finally(() => {
+      this.refFetchPromise = null;
+    });
+
+    return this.refFetchPromise;
   }
 
   getCachedReferenceData() {

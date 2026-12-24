@@ -599,7 +599,7 @@ _Completed P3 initiatives: PHP 8.3.37 Runtime Alignment & Zero-SSH Pull Deployme
 
 </details>
 
-### Recent Completed Milestones (#65–#84)
+### Recent Completed Milestones (#65–#85)
 
 65. **Security Maintenance & Dependency Hygiene (P1.3)**:
     - **NPM Vulnerability Remediation**:
@@ -917,3 +917,16 @@ _Completed P3 initiatives: PHP 8.3.37 Runtime Alignment & Zero-SSH Pull Deployme
     - **Automated Verification**:
       * Added `quick_catch_modal_accepts_livewire_named_event_parameters_from_tacklebox_and_expeditions` in [`QuickCatchModalLivewireTest.php`](file:///home/gmroczek/git/fishing/tests/Feature/QuickCatchModalLivewireTest.php) covering all four dispatch forms.
       * Verified `composer audit` (**0 advisories**), `npm audit` (**0 vulnerabilities**), Larastan Level 5 (**0 errors across 164 files**), targeted tests (**26 passed, 123 assertions**), and full PHPUnit suite (**436 passed, 2,060 assertions**, `199.29s`, 0 failures).
+
+85. **Persistent Playwright E2E Setup in Sail & PWA / Quick Catch Bug Fixes**:
+    - **Persistent Chromium Cache in Sail (Option A)**:
+      * Configured `PLAYWRIGHT_BROWSERS_PATH=/var/www/html/playwright/.browsers` on `laravel.test` in [`docker-compose.yml`](file:///home/gmroczek/git/fishing/docker-compose.yml) and ignored `playwright/.browsers/` in [`.gitignore`](file:///home/gmroczek/git/fishing/.gitignore) so browser binaries survive `npm` updates and container rebuilds.
+      * Added `"test:e2e:install": "playwright install chromium"` to [`package.json`](file:///home/gmroczek/git/fishing/package.json) and updated execution docs in [`README.md`](file:///home/gmroczek/git/fishing/README.md) and [`.agents/skills/playwright-e2e-tester/SKILL.md`](file:///home/gmroczek/git/fishing/.agents/skills/playwright-e2e-tester/SKILL.md).
+    - **Real Bugs Caught & Fixed by Restoring E2E Testing**:
+      * **Auth/PWA Session-Clobbering Race Condition:** Gated `offline-sync.js` and Service Worker registration behind `@auth` in [`layouts/app.blade.php`](file:///home/gmroczek/git/fishing/resources/views/layouts/app.blade.php), bumped [`public/sw.js`](file:///home/gmroczek/git/fishing/public/sw.js) from `fishinglog-v4` → **`fishinglog-v5`** (removing auth-protected routes from `STATIC_ASSETS` and blocking caching of redirected responses), and deduplicated `initDB()` / `fetchAndCacheReferenceData()` in [`public/js/offline-sync.js`](file:///home/gmroczek/git/fishing/public/js/offline-sync.js) — eliminating post-login redirects to `/map/offline`, cookie clobbering, `401` request storms, and Livewire `419` errors.
+      * **`/record/quick` JS `SyntaxError` & Missing Test IDs:** Replaced multi-line `<x-lucide-wifi>` / `<x-lucide-wifi-off>` Blade SVG components inside single-quoted JS strings in [`resources/views/record/quick.blade.php`](file:///home/gmroczek/git/fishing/resources/views/record/quick.blade.php) with pre-rendered hidden spans toggled via `.hidden`, and restored the 5 `data-testid` attributes (`lure-selector-root`, `lure-selected-card`, `lure-search-input`, `lure-dropdown-tray`, `lure-item-{id}`) on the Alpine `offlineLureSelector`.
+      * **E2E Seeder & Mobile Viewport Fixes:** Updated [`EnsureE2ETestUserSeeder.php`](file:///home/gmroczek/git/fishing/database/seeders/EnsureE2ETestUserSeeder.php) to assign `$user->type = User::ADMIN_TYPE` explicitly (since `'type'` is no longer fillable), and updated [`tests/e2e/quick-catch-map.spec.js`](file:///home/gmroczek/git/fishing/tests/e2e/quick-catch-map.spec.js) to right-click the computed `boundingBox()` center for responsive desktop and `Pixel 10 Pro` runs.
+    - **Automated Verification**:
+      * Playwright E2E full suite (`./vendor/bin/sail npm run test:e2e`): **68 passed** (`4.8m`, 0 failures) across both `chromium` and `Pixel 10 Pro` (including `quick-catch-map.spec.js` **10/10 passed** in `53.6s`).
+      * Larastan Level 5: **0 errors across 164 files**.
+      * Full PHPUnit suite: **436 passed (2,060 assertions)** in `194.85s` (0 failures).
