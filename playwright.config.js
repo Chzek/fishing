@@ -33,6 +33,7 @@ export default defineConfig({
   use: {
     baseURL: process.env.APP_URL || 'http://localhost',
     storageState: path.join(process.cwd(), 'playwright', '.auth', 'user.json'),
+    extraHTTPHeaders: { 'X-Playwright-Test': '1' },
     trace: 'on-first-retry',
     screenshot: 'only-on-failure',
   },

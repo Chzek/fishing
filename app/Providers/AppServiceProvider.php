@@ -29,14 +29,28 @@ class AppServiceProvider extends ServiceProvider
             ]);
         }
 
-        // Disable Debugbar on mobile devices and boat field catch route
+        $userAgent = (string) request()->header('User-Agent', '');
+        $isPlaywright = $this->app->environment('local')
+            && (request()->hasHeader('X-Playwright-Test') || str_contains($userAgent, 'HeadlessChrome'));
+
+        // Disable Debugbar on mobile devices, boat field catch route, and local Playwright runs
         if (class_exists(\Barryvdh\Debugbar\Facades\Debugbar::class)) {
-            $userAgent = request()->header('User-Agent', '');
             $isMobile = preg_match('/(android|bb\d+|meego).+mobile|blackberry|iphone|ipod|opera mini|iemobile|mobile/i', $userAgent)
                 || request()->is('record/quick');
 
-            if ($isMobile) {
+            if ($isMobile || $isPlaywright) {
                 \Barryvdh\Debugbar\Facades\Debugbar::disable();
+            }
+        }
+
+        // Suppress Telescope and Pulse DB recording during local Playwright E2E runs
+        if ($isPlaywright) {
+            if (class_exists(\Laravel\Telescope\Telescope::class)) {
+                \Laravel\Telescope\Telescope::stopRecording();
+            }
+
+            if (class_exists(\Laravel\Pulse\Facades\Pulse::class)) {
+                \Laravel\Pulse\Facades\Pulse::stopRecording();
             }
         }
 

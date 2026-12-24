@@ -582,7 +582,7 @@ _Completed P3 initiatives: PHP 8.3.37 Runtime Alignment & Zero-SSH Pull Deployme
 
 </details>
 
-### Recent Completed Milestones (#65–#87)
+### Recent Completed Milestones (#65–#88)
 
 65. **Security Maintenance & Dependency Hygiene (P1.3)**:
     - **NPM Vulnerability Remediation**:
@@ -938,3 +938,19 @@ _Completed P3 initiatives: PHP 8.3.37 Runtime Alignment & Zero-SSH Pull Deployme
     - **Automated Verification**:
       * Added Playwright E2E spec [`tests/e2e/dark-mode-parity.spec.js`](file:///home/gmroczek/git/fishing/tests/e2e/dark-mode-parity.spec.js) verifying light vs. dark surface switching across `/login`, `/search?q=walleye`, `/profile/edit`, `/record/quick`, `/record/create`, `/lake/create`, `/map/offline`, `/expedition/create`, and `/admin/sync`.
       * Rebuilt Vite assets (`public/build/assets/app-CvZhL7dM.css`, `public/build/assets/app-C0ufPU7O.js`), passed Larastan Level 5 (**0 errors across 164 files**), full PHPUnit suite (**441 passed, 2,099 assertions**, `238.57s`, 0 failures), and full Playwright E2E suite (**74 passed**, `5.7m`, 0 failures across `chromium` and `Pixel 10 Pro`).
+
+88. **Test Suite Performance Optimization (PHPUnit & Playwright E2E)**:
+    - **Sail Xdebug Default Off**:
+      * Added `XDEBUG_MODE: '${SAIL_XDEBUG_MODE:-off}'` and `XDEBUG_CONFIG: '${SAIL_XDEBUG_CONFIG:-client_host=host.docker.internal}'` in [`docker-compose.yml`](file:///home/gmroczek/git/fishing/docker-compose.yml) (still overridable on demand via `SAIL_XDEBUG_MODE=debug,develop`).
+      * Verified runtime mode via `xdebug_info("mode")` returns empty (`array(0) {}`) after recreating `laravel.test`.
+    - **PHPUnit Overhead Elimination**:
+      * Added `PULSE_ENABLED=false` and `DEBUGBAR_ENABLED=false` to [`phpunit.xml`](file:///home/gmroczek/git/fishing/phpunit.xml) alongside `TELESCOPE_ENABLED=false`.
+      * Enabled Laravel's in-memory `WithCachedConfig` and `WithCachedRoutes` traits in [`tests/TestCase.php`](file:///home/gmroczek/git/fishing/tests/TestCase.php) (removing unused `Test` attribute import).
+    - **Local Playwright Profiler Suppression**:
+      * Added `extraHTTPHeaders: { 'X-Playwright-Test': '1' }` in [`playwright.config.js`](file:///home/gmroczek/git/fishing/playwright.config.js) and [`tests/e2e/global-setup.js`](file:///home/gmroczek/git/fishing/tests/e2e/global-setup.js).
+      * Updated [`AppServiceProvider.php`](file:///home/gmroczek/git/fishing/app/Providers/AppServiceProvider.php) to disable Debugbar and call `Telescope::stopRecording()` / `Pulse::stopRecording()` during `local` Playwright requests (`X-Playwright-Test` header or `HeadlessChrome` user agent).
+    - **Before / After Benchmarks (0 new dependencies)**:
+      * **Larastan Level 5**: `[OK] No errors` across 164 files.
+      * **PHPUnit (`441 passed, 2,099 assertions`)**: `238.57s` → **`71.42s`** (**3.3× faster**, −70.1%; top 10 slowest tests sum to `9.73s`).
+      * **Playwright E2E (`74 passed`, `chromium` + `Pixel 10 Pro`)**: `5.7m` → **`2.2m`** (**2.6× faster**, −61.4%).
+      * **Combined verification run (Larastan + PHPUnit + E2E)**: `10m0s` → **`3m44s`**.
