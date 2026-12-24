@@ -5,6 +5,59 @@
     <!-- Leaflet Map Container -->
     <div id="explorer-map" class="w-full h-full z-0"></div>
 
+    <!-- Tactical Right-Click / Long-Press Context Menu Popover -->
+    <div id="explorer-context-menu"
+         data-testid="map-context-menu"
+         role="menu"
+         class="hidden absolute z-40 w-64 bg-slate-900/95 backdrop-blur-md border border-slate-700/80 text-white rounded-2xl shadow-2xl overflow-hidden pointer-events-auto">
+        <div class="px-3.5 py-2.5 bg-slate-950/90 border-b border-slate-800 flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2 min-w-0">
+                <x-lucide-crosshair class="w-3.5 h-3.5 text-teal-400 shrink-0" />
+                <div class="min-w-0">
+                    <span class="block text-[10px] font-bold uppercase tracking-wider text-slate-400 leading-none">Pinned Coordinates</span>
+                    <span id="ctx-coords-label" data-testid="map-context-coords" class="block text-[11px] font-mono text-teal-300 truncate mt-0.5">--</span>
+                </div>
+            </div>
+            <button type="button"
+                    onclick="closeMapContextMenu()"
+                    aria-label="Close context menu"
+                    class="p-1 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition-colors cursor-pointer shrink-0">
+                <x-lucide-x class="w-3.5 h-3.5" />
+            </button>
+        </div>
+
+        <div class="p-1.5 divide-y divide-slate-800/80">
+            <a id="ctx-add-lake-btn"
+               data-testid="map-context-add-lake"
+               role="menuitem"
+               href="{{ url('/lake/create') }}"
+               class="flex items-center gap-3 w-full min-h-[44px] px-3 py-2.5 rounded-xl text-left hover:bg-slate-800/90 transition-colors">
+                <div class="w-8 h-8 rounded-xl bg-teal-500/15 border border-teal-500/30 flex items-center justify-center shrink-0">
+                    <x-lucide-map-pin class="w-4 h-4 text-teal-400" />
+                </div>
+                <div class="min-w-0">
+                    <span class="block text-xs font-bold text-white leading-tight">Add Lake Here</span>
+                    <span class="block text-[10px] text-slate-400 truncate mt-0.5">Pre-fill GPS &amp; auto-detect FMZ</span>
+                </div>
+            </a>
+
+            <button type="button"
+                    id="ctx-quick-catch-btn"
+                    data-testid="map-context-quick-catch"
+                    role="menuitem"
+                    onclick="triggerContextQuickCatch()"
+                    class="flex items-center gap-3 w-full min-h-[44px] px-3 py-2.5 rounded-xl text-left hover:bg-slate-800/90 transition-colors cursor-pointer">
+                <div class="w-8 h-8 rounded-xl bg-amber-500/15 border border-amber-500/30 flex items-center justify-center shrink-0">
+                    <x-lucide-zap class="w-4 h-4 text-amber-400" />
+                </div>
+                <div class="min-w-0">
+                    <span class="block text-xs font-bold text-white leading-tight">Log Catch Here</span>
+                    <span class="block text-[10px] text-slate-400 truncate mt-0.5">Open Quick Catch with GPS pin</span>
+                </div>
+            </button>
+        </div>
+    </div>
+
     <!-- In-Map Floating Header & Filter Toolbar (Telemetry v2 Option C) -->
     <div id="explorer-floating-panel" class="absolute top-3 left-3 right-3 z-20 bg-slate-900/95 backdrop-blur-md border border-slate-700/80 text-white rounded-2xl shadow-2xl p-2.5 sm:p-3 transition-all duration-200">
         <!-- Top Toolbar Header Row -->
@@ -24,6 +77,11 @@
 
             <!-- Mobile Controls Action Buttons -->
             <div class="flex items-center gap-1.5 shrink-0">
+                <span class="hidden md:inline-flex items-center gap-1 px-2 py-1 text-[10px] font-medium text-slate-400 bg-slate-800/60 border border-slate-700/60 rounded-lg mr-1">
+                    <x-lucide-crosshair class="w-3 h-3 text-teal-400" />
+                    <span>Right-click map to pin</span>
+                </span>
+
                 <!-- Mobile Filter Toggle Button (lg:hidden) -->
                 <button type="button" id="mobile-filter-toggle-btn" onclick="toggleMobileFilters()" class="lg:hidden h-8 px-2.5 text-xs font-semibold rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition-colors flex items-center gap-1.5">
                     <x-lucide-sliders-horizontal class="w-3.5 h-3.5 text-teal-400" />
@@ -256,6 +314,8 @@
     let markersLayer;
     let activeSelectedLakeId = null;
     let debounceTimer = null;
+    let contextMenuCoords = null;
+    let contextPinMarker = null;
 
     document.addEventListener('DOMContentLoaded', function () {
         // Initialize Leaflet Map centered over Wawa / Northern Ontario
@@ -443,7 +503,105 @@
         // Initial fetch
         fetchExplorerLakes();
         updateActiveFilterBadge();
+
+        // Tactical Context Menu (right-click on desktop, long-press on mobile)
+        const ctxMenuEl = document.getElementById('explorer-context-menu');
+        if (ctxMenuEl) {
+            L.DomEvent.disableClickPropagation(ctxMenuEl);
+            L.DomEvent.disableScrollPropagation(ctxMenuEl);
+        }
+
+        explorerMap.on('contextmenu', function (e) {
+            if (e.originalEvent) {
+                L.DomEvent.preventDefault(e.originalEvent);
+            }
+            openMapContextMenu(e.latlng, e.containerPoint);
+        });
+
+        explorerMap.on('click movestart zoomstart', closeMapContextMenu);
+        document.addEventListener('keydown', function (e) {
+            if (e.key === 'Escape') {
+                closeMapContextMenu();
+            }
+        });
     });
+
+    function openMapContextMenu(latlng, containerPoint) {
+        const menuEl = document.getElementById('explorer-context-menu');
+        const mapEl = document.getElementById('explorer-map');
+        if (!menuEl || !mapEl || !latlng) return;
+
+        const lat = latlng.lat.toFixed(6);
+        const lng = latlng.lng.toFixed(6);
+        contextMenuCoords = {
+            lat: parseFloat(lat),
+            lng: parseFloat(lng),
+            latStr: lat,
+            lngStr: lng
+        };
+
+        const latDir = contextMenuCoords.lat >= 0 ? 'N' : 'S';
+        const lngDir = contextMenuCoords.lng >= 0 ? 'E' : 'W';
+        const coordsLabelEl = document.getElementById('ctx-coords-label');
+        if (coordsLabelEl) {
+            coordsLabelEl.textContent = `${Math.abs(contextMenuCoords.lat).toFixed(4)}°${latDir}, ${Math.abs(contextMenuCoords.lng).toFixed(4)}°${lngDir}`;
+        }
+
+        const addLakeBtn = document.getElementById('ctx-add-lake-btn');
+        if (addLakeBtn) {
+            addLakeBtn.href = `/lake/create?lat=${encodeURIComponent(lat)}&lng=${encodeURIComponent(lng)}`;
+        }
+
+        if (contextPinMarker) {
+            contextPinMarker.setLatLng(latlng);
+        } else {
+            contextPinMarker = L.circleMarker(latlng, {
+                radius: 8,
+                color: '#2dd4bf',
+                fillColor: '#0d9488',
+                fillOpacity: 0.35,
+                weight: 2.5
+            }).addTo(explorerMap);
+        }
+
+        menuEl.classList.remove('hidden');
+
+        const mapWidth = mapEl.clientWidth || 800;
+        const mapHeight = mapEl.clientHeight || 520;
+        const menuWidth = menuEl.offsetWidth || 256;
+        const menuHeight = menuEl.offsetHeight || 168;
+        const rawX = containerPoint ? containerPoint.x : (mapWidth / 2);
+        const rawY = containerPoint ? containerPoint.y : (mapHeight / 2);
+
+        const clampedX = Math.max(12, Math.min(rawX, mapWidth - menuWidth - 12));
+        const clampedY = Math.max(72, Math.min(rawY, mapHeight - menuHeight - 12));
+
+        menuEl.style.left = `${clampedX}px`;
+        menuEl.style.top = `${clampedY}px`;
+    }
+
+    function closeMapContextMenu() {
+        const menuEl = document.getElementById('explorer-context-menu');
+        if (menuEl) {
+            menuEl.classList.add('hidden');
+        }
+        contextMenuCoords = null;
+        if (contextPinMarker && explorerMap) {
+            explorerMap.removeLayer(contextPinMarker);
+            contextPinMarker = null;
+        }
+    }
+
+    function triggerContextQuickCatch() {
+        if (!contextMenuCoords) return;
+
+        const payload = {
+            latitude: contextMenuCoords.lat,
+            longitude: contextMenuCoords.lng
+        };
+        closeMapContextMenu();
+        window.Livewire?.dispatch('open-quick-catch', { params: payload });
+    }
 
     function toggleMobileFilters() {
         const drawer = document.getElementById('mobile-filter-drawer');
@@ -572,6 +730,7 @@
     }
 
     function openLakeDrawer(lake) {
+        closeMapContextMenu();
         activeSelectedLakeId = lake.id;
         const drawer = document.getElementById('explorer-drawer');
         
@@ -599,9 +758,11 @@
         qCatchBtn.onclick = (e) => {
             e.preventDefault();
             window.Livewire?.dispatch('open-quick-catch', {
-                lake_id: lake.id,
-                latitude: lake.latitude,
-                longitude: lake.longitude
+                params: {
+                    lake_id: lake.id,
+                    latitude: lake.latitude,
+                    longitude: lake.longitude
+                }
             });
         };
         document.getElementById('drawer-full-log-btn').href = `/lake/${lake.id}`;

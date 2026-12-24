@@ -129,6 +129,43 @@ class LakeControllerTest extends TestCase
     }
 
     #[Test]
+    public function create_lake_form_prepopulates_coordinates_and_detects_fishing_zone_from_query_params()
+    {
+        $this->actingAs($this->user);
+
+        $detectedCode = \Fishinglog\Services\GeoZoneDetector::detectZoneCode(48.0125, -84.6210);
+        $zone = null;
+        if ($detectedCode !== null) {
+            $zone = \Fishinglog\Models\FishingZone::firstOrCreate(
+                ['code' => $detectedCode],
+                ['name' => 'Test Auto-Detected Zone']
+            );
+        }
+
+        $response = $this->get('/lake/create?lat=48.012500&lng=-84.621000');
+        $response->assertStatus(200);
+        $response->assertViewHas('lake', function (Lake $lake) use ($zone): bool {
+            $coordsMatch = abs((float) $lake->latitude - 48.0125) < 0.00001
+                && abs((float) $lake->longitude - (-84.6210)) < 0.00001;
+            $zoneMatch = $zone === null || (string) $lake->fishing_zone_id === (string) $zone->id;
+
+            return $coordsMatch && $zoneMatch;
+        });
+        $response->assertSee('48.0125', false);
+        $response->assertSee('-84.621', false);
+    }
+
+    #[Test]
+    public function create_lake_form_ignores_invalid_or_out_of_range_query_coordinates()
+    {
+        $this->actingAs($this->user);
+
+        $response = $this->get('/lake/create?lat=999&lng=not-a-number');
+        $response->assertStatus(200);
+        $response->assertViewHas('lake', fn (Lake $lake): bool => $lake->latitude === null && $lake->longitude === null && $lake->fishing_zone_id === null);
+    }
+
+    #[Test]
     public function authenticated_user_can_view_edit_lake_form()
     {
         $admin = User::factory()->create(['type' => User::ADMIN_TYPE]);

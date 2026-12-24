@@ -98,10 +98,13 @@ class QuickCatchModal extends Component
         $this->trophyMilestone = null;
         $this->createdRecordId = null;
 
+        $explicitLakeProvided = false;
         if (!empty($params['lake_id'])) {
             $this->lakes_id = (string) $params['lake_id'];
+            $explicitLakeProvided = true;
         } elseif (!empty($params['lakes_id'])) {
             $this->lakes_id = (string) $params['lakes_id'];
+            $explicitLakeProvided = true;
         }
 
         if (!empty($params['species_id'])) {
@@ -126,12 +129,28 @@ class QuickCatchModal extends Component
             $this->lures_id = (string) $params['lure_id'];
         }
 
-        if (!empty($params['latitude']) && is_numeric($params['latitude'])) {
-            $this->latitude = (float) $params['latitude'];
-        }
+        $hasLat = isset($params['latitude']) && is_numeric($params['latitude']);
+        $hasLng = isset($params['longitude']) && is_numeric($params['longitude']);
 
-        if (!empty($params['longitude']) && is_numeric($params['longitude'])) {
-            $this->longitude = (float) $params['longitude'];
+        if ($hasLat && $hasLng) {
+            $lat = (float) $params['latitude'];
+            $lng = (float) $params['longitude'];
+
+            if ($lat >= -90.0 && $lat <= 90.0 && $lng >= -180.0 && $lng <= 180.0) {
+                $this->latitude = round($lat, 6);
+                $this->longitude = round($lng, 6);
+
+                if (!$explicitLakeProvided) {
+                    $nearestLake = Lake::nearby($this->latitude, $this->longitude, 2.0)->first();
+                    $this->lakes_id = $nearestLake !== null ? (string) $nearestLake->id : null;
+                }
+            } else {
+                $this->latitude = null;
+                $this->longitude = null;
+            }
+        } else {
+            $this->latitude = null;
+            $this->longitude = null;
         }
     }
 

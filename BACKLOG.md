@@ -14,25 +14,16 @@ _All Priority 1 initiatives and Security/Operations Waves 1–3 are completed. S
 
 ### 🚀 Priority 2 (P2): Tactical Intelligence, UI/UX & Spatial Visualizations
 
-_Completed P2 initiatives: Interactive JavaScript Telemetry Visualizations (#68), Lake Show Query Consolidation, `AnglerTelemetryService`, Action Class Standardization (`UpdateCatchRecordAction`, `CreateLakeAction`, `UpdateLakeAction`), Catch Directory Weather Hydration Optimization (#71), and Wave 3 Query/Index Optimization (#78)._
+_Completed P2 initiatives: Interactive JavaScript Telemetry Visualizations (#68), Lake Show Query Consolidation, `AnglerTelemetryService`, Action Class Standardization (`UpdateCatchRecordAction`, `CreateLakeAction`, `UpdateLakeAction`), Catch Directory Weather Hydration Optimization (#71), Wave 3 Query/Index Optimization (#78), and Map Explorer Context Menu: 1-Click "Create Lake" & "Quick Catch" Pinning (#83)._
 
-#### 1. Map Explorer Context Menu: 1-Click "Create Lake" & "Quick Catch" Pinning
-- **Agents**: `ui-ux-auditor`, `livewire-architect`
-- **Impact**: **High** (Field Mapping & Catch Logging Speed)
-- **Description**:
-  - Add Leaflet `contextmenu` (right-click on desktop, long-press on mobile) event handling on the Map Explorer (`/map/explorer`).
-  - Display a sleek tactical context popover at the clicked `(lat, lng)` coordinates with two quick actions:
-    1. **"Add Lake Here"**: Opens lake creation pre-populated with clicked coordinates.
-    2. **"Log Catch Here"**: Dispatches `open-quick-catch` with GPS coordinates pre-filled.
-
-#### 2. Fullscreen Catch & Expedition Media Lightbox / Multi-Photo Carousel (`<x-media-lightbox />`)
+#### 1. Fullscreen Catch & Expedition Media Lightbox / Multi-Photo Carousel (`<x-media-lightbox />`)
 - **Agents**: `ui-ux-auditor`, `livewire-architect`
 - **Impact**: **Medium-High** (Photo Gallery UX & Boat Sharing)
 - **Description**:
   - Build a global, responsive Alpine.js media lightbox component for viewing catch photos, expedition gallery snapshots, and journal scans in high resolution.
   - Support multi-photo sets with previous/next carousel controls, thumbnail navigation strip, keyboard shortcuts (`←`/`→`/`Esc`), touch swipe gestures, and photo metadata telemetry overlay (Angler, Species, Length/Weight, Lake, Date).
 
-#### 3. Secondary Views, Catch Dossier & Entity Forms Dark Mode Completion (`dark:` Parity)
+#### 2. Secondary Views, Catch Dossier & Entity Forms Dark Mode Completion (`dark:` Parity)
 - **Agents**: `ui-ux-auditor`, `tailwindcss-development`
 - **Impact**: **Medium-High** (Visual Consistency & Night/Dawn Boat Readability)
 - **Description**:
@@ -42,14 +33,14 @@ _Completed P2 initiatives: Interactive JavaScript Telemetry Visualizations (#68)
     * Entity Create & Edit Forms (`record/edit.blade.php`, `lake/create.blade.php`, `lake/edit.blade.php`, `expedition/create.blade.php`, `expedition/edit.blade.php`)
     * Offline Map Downloader & Sync Review (`map/offline.blade.php`, `record/offline-review.blade.php`)
 
-#### 4. Lake & Expedition Dossier Spatial Map Rebalancing (2-Column Taller Aspect Layout)
+#### 3. Lake & Expedition Dossier Spatial Map Rebalancing (2-Column Taller Aspect Layout)
 - **Agents**: `ui-ux-auditor`, `seasoned-angler-advisor`
 - **Impact**: **Medium** (Dossier Layout & Cartographic Usability)
 - **Description**:
   - Restructure map presentation on `/lake/{id}` and `/expedition/{id}` from narrow, full-width strips (420px) to a responsive 2-column grid layout (e.g. 2/3 map canvas + 1/3 companion telemetry/trophy card stack).
   - Increase map height to 520px–600px for expanded bathymetric and track visibility without excessive page scrolling.
 
-#### 5. Lake Directory Species Biodiversity Columns, Filtering & Map Popovers
+#### 4. Lake Directory Species Biodiversity Columns, Filtering & Map Popovers
 - **Agents**: `laravel-architect`, `ui-ux-auditor`
 - **Impact**: **Medium** (Fishery Intelligence & Search)
 - **Description**:
@@ -57,12 +48,12 @@ _Completed P2 initiatives: Interactive JavaScript Telemetry Visualizations (#68)
   - Integrate a "Filter by Species" dropdown in `GenericDataTable` for lakes.
   - Enhance Map Explorer push-pin popovers with species avatar badges to quickly identify target fisheries on the water.
 
-#### 6. FMZ Fishing Regulations Warning & Slot Limit Compliance Alerts
+#### 5. FMZ Fishing Regulations Warning & Slot Limit Compliance Alerts
 - **Agents**: `seasoned-angler-advisor`, `laravel-architect`
 - **Impact**: **High** (Legal & Conservation Compliance)
 - **Description**: Connect existing `FishingRule` and `FishingZone` relations to the Quick Catch Modal and Lake Dossier to provide real-time slot limit compliance warnings (e.g., Ontario FMZ 2 / FMZ 4 Walleye slot: *None between 16.1" and 22.0"*) and season open/close indicators during catch logging.
 
-#### 7. Outdoor Boat Usability & Responsive Table-to-Card Stack
+#### 6. Outdoor Boat Usability & Responsive Table-to-Card Stack
 - **Agents**: `ui-ux-auditor`, `livewire-architect`, `seasoned-angler-advisor`
 - **Impact**: **Medium-High** (Mobile & Boat Cockpit Usability)
 - **Description**: Optimize user experience for open-water boat navigation under direct sunlight and high glare:
@@ -70,7 +61,7 @@ _Completed P2 initiatives: Interactive JavaScript Telemetry Visualizations (#68)
   * **44px Tap Target Enforcement**: Audit and expand touch boundaries on all mobile filter pills, table sorting chevrons, and pagination buttons.
   * **WCAG AAA Sunlight Contrast**: Elevate secondary text contrast ratios to $\ge 7:1$ to prevent washout on polarized mobile screens.
 
-#### 8. Fish Species Illustration Asset Pipeline: Alpha Transparency & WebP/PNG Conversion
+#### 7. Fish Species Illustration Asset Pipeline: Alpha Transparency & WebP/PNG Conversion
 - **Agents**: `ui-ux-auditor`, `laravel-architect`
 - **Impact**: **Medium** (Visual Polish & Dark Mode Aesthetic)
 - **Description**: Upgrade the fish species and lure asset library with true alpha transparency:
@@ -608,7 +599,7 @@ _Completed P3 initiatives: PHP 8.3.37 Runtime Alignment & Zero-SSH Pull Deployme
 
 </details>
 
-### Recent Completed Milestones (#65–#82)
+### Recent Completed Milestones (#65–#83)
 
 65. **Security Maintenance & Dependency Hygiene (P1.3)**:
     - **NPM Vulnerability Remediation**:
@@ -901,3 +892,17 @@ _Completed P3 initiatives: PHP 8.3.37 Runtime Alignment & Zero-SSH Pull Deployme
       * Removed brittle Tailwind CSS color & SVG `viewBox` assertions from [`BladeComponentsTest.php`](file:///home/gmroczek/git/fishing/tests/Feature/BladeComponentsTest.php) ahead of P2 #3 Dark Mode Parity, and standardized `#[Test]` naming + guarded `setUp()` catalog seeding in [`MeritBadgeCarouselTest.php`](file:///home/gmroczek/git/fishing/tests/Feature/Livewire/MeritBadgeCarouselTest.php).
     - **Automated Verification**:
       * Passed Larastan Level 5 (**0 errors across 164 files**) and full PHPUnit test suite (**431 passed, 2,026 assertions**, `134.53s`, 0 failures).
+
+83. **Map Explorer Context Menu: 1-Click "Create Lake" & "Quick Catch" Pinning (P2.1)**:
+    - **Pre-Populated Lake Creation (`LakeController` & `lake/create.blade.php`)**:
+      * Updated [`LakeController.php`](file:///home/gmroczek/git/fishing/app/Http/Controllers/LakeController.php) to accept validated `lat`/`lng` query params (`-90..90` / `-180..180`), pre-populate the new `Lake` model coordinates, and auto-detect the matching Ontario `FishingZone` via `GeoZoneDetector::detectZone()`.
+      * Updated [`lake/create.blade.php`](file:///home/gmroczek/git/fishing/resources/views/lake/create.blade.php) to render pre-filled coordinates, zoom directly to `13`, place the pin marker, and fetch nearby waterbodies automatically on load.
+    - **Map-Pinned Coordinates in `QuickCatchModal`**:
+      * Updated [`QuickCatchModal.php`](file:///home/gmroczek/git/fishing/app/Livewire/Modals/QuickCatchModal.php) to validate and round pinned `latitude`/`longitude`, auto-select the nearest lake within 2 miles via `Lake::nearby()` when no explicit `lake_id` is provided, and clear stale pins/lakes when reopened without coordinates.
+      * Updated [`quick-catch-modal.blade.php`](file:///home/gmroczek/git/fishing/resources/views/livewire/modals/quick-catch-modal.blade.php) with reactive `lat`/`lng` `@entangle` bindings, `Pinned (lat, lng)` display, a `Clear` pin button, and offline queue coordinate capture.
+    - **Tactical Option C Context Menu (`resources/views/map/explorer.blade.php`)**:
+      * Added Leaflet `contextmenu` (right-click / long-press) dark frosted popover clamped within map bounds with temporary teal crosshair circle marker, `textContent`-safe coordinate readout, `Add Lake Here` link (`/lake/create?lat=...&lng=...`), and `Log Catch Here` button dispatching `open-quick-catch` with `{ params: { latitude, longitude } }` (aligned with Livewire 4's named-parameter event spread; also updated the lake drawer `Quick Catch` button to match).
+      * Added automatic dismissal on map `click`, `movestart`, `zoomstart`, `Escape`, and drawer open, plus a subtle desktop toolbar hint (`Right-click map to pin`).
+    - **Automated Verification**:
+      * Added PHPUnit tests in [`LakeControllerTest.php`](file:///home/gmroczek/git/fishing/tests/Feature/LakeControllerTest.php), [`QuickCatchModalLivewireTest.php`](file:///home/gmroczek/git/fishing/tests/Feature/QuickCatchModalLivewireTest.php), and [`MapExplorerContextMenuTest.php`](file:///home/gmroczek/git/fishing/tests/Feature/MapExplorerContextMenuTest.php), plus a Playwright E2E spec in [`tests/e2e/quick-catch-map.spec.js`](file:///home/gmroczek/git/fishing/tests/e2e/quick-catch-map.spec.js).
+      * Rebuilt Vite production assets (`public/build/assets/app-BNfBLPs8.css`), passed Larastan Level 5 (**0 errors across 164 files**), and passed full PHPUnit test suite (**435 passed, 2,049 assertions**, 0 failures). *(Playwright browser binary not installed in Sail container, so E2E spec was not executed here.)*

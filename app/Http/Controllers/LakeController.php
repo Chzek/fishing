@@ -9,7 +9,9 @@ use Fishinglog\Http\Requests\UpdateLakeRequest;
 use Fishinglog\Models\FishingZone;
 use Fishinglog\Models\Lake;
 use Fishinglog\Models\Record;
+use Fishinglog\Services\GeoZoneDetector;
 use Fishinglog\Services\TrophyScoringService;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
 class LakeController extends Controller
@@ -27,12 +29,31 @@ class LakeController extends Controller
     /**
      * Show the form for creating a new resource.
      *
+     * @param  Request  $request
      * @return \Illuminate\View\View
      */
-    public function create()
+    public function create(Request $request)
     {
         $lake = new Lake();
         $fishingZones = FishingZone::orderBy('code', 'asc')->get();
+
+        $rawLat = $request->query('lat', $request->query('latitude'));
+        $rawLng = $request->query('lng', $request->query('longitude'));
+
+        if (is_numeric($rawLat) && is_numeric($rawLng)) {
+            $lat = (float) $rawLat;
+            $lng = (float) $rawLng;
+
+            if ($lat >= -90.0 && $lat <= 90.0 && $lng >= -180.0 && $lng <= 180.0) {
+                $lake->latitude = round($lat, 6);
+                $lake->longitude = round($lng, 6);
+
+                $detectedZone = GeoZoneDetector::detectZone($lake->latitude, $lake->longitude);
+                if ($detectedZone !== null) {
+                    $lake->fishing_zone_id = $detectedZone->id;
+                }
+            }
+        }
 
         return view('lake.create', [
             'lake' => $lake,

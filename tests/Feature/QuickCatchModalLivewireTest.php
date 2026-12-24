@@ -132,4 +132,43 @@ class QuickCatchModalLivewireTest extends TestCase
             ->assertSet('isOpen', false)
             ->assertSet('statusMessage', null);
     }
+
+    #[Test]
+    public function quick_catch_modal_auto_selects_nearby_lake_and_resets_stale_coordinates(): void
+    {
+        $user = User::factory()->create();
+        $nearbyLake = Lake::factory()->create([
+            'name' => 'Context Pin Nearby Lake',
+            'latitude' => 48.012500,
+            'longitude' => -84.621000,
+        ]);
+
+        // Pin very close to nearbyLake without specifying lake_id -> auto-selects it
+        $component = Livewire::actingAs($user)
+            ->test(QuickCatchModal::class)
+            ->dispatch('open-quick-catch', [
+                'latitude' => 48.013000,
+                'longitude' => -84.621500,
+            ])
+            ->assertSet('isOpen', true)
+            ->assertSet('latitude', 48.013)
+            ->assertSet('longitude', -84.6215)
+            ->assertSet('lakes_id', (string) $nearbyLake->id);
+
+        // Pin far from any lake (remote ocean point) -> clears lakes_id instead of keeping stale lake
+        $component
+            ->dispatch('open-quick-catch', [
+                'latitude' => 0.0,
+                'longitude' => 0.0,
+            ])
+            ->assertSet('latitude', 0.0)
+            ->assertSet('longitude', 0.0)
+            ->assertSet('lakes_id', null);
+
+        // Reopen without coordinates -> resets latitude/longitude so stale pins do not leak
+        $component
+            ->dispatch('open-quick-catch')
+            ->assertSet('latitude', null)
+            ->assertSet('longitude', null);
+    }
 }

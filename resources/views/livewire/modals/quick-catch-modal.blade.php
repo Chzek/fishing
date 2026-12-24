@@ -1,6 +1,8 @@
 <div x-data="{ 
         isOpen: @entangle('isOpen'),
-        gpsStatus: 'Search GPS...',
+        gpsStatus: '',
+        lat: @entangle('latitude'),
+        lng: @entangle('longitude'),
         localSuccessMessage: null,
         localErrorMessage: null,
         selectedLureId: @entangle('lures_id'),
@@ -19,9 +21,28 @@
                 if (val) {
                     this.localSuccessMessage = null;
                     this.localErrorMessage = null;
+                    this.gpsStatus = '';
                     this.rehydrateSelects();
                 }
             });
+        },
+
+        get gpsDisplayLabel() {
+            if (this.gpsStatus === 'Querying fix...' || this.gpsStatus === 'GPS Not Supported' || this.gpsStatus === 'GPS Unavailable') {
+                return this.gpsStatus;
+            }
+            if (this.lat !== null && this.lat !== '' && this.lng !== null && this.lng !== '') {
+                return `Pinned (${Number(this.lat).toFixed(5)}, ${Number(this.lng).toFixed(5)})`;
+            }
+            return 'Search GPS...';
+        },
+
+        clearCoords() {
+            this.lat = null;
+            this.lng = null;
+            this.gpsStatus = '';
+            $wire.set('latitude', null);
+            $wire.set('longitude', null);
         },
 
         get categories() {
@@ -109,7 +130,9 @@
                     const lng = parseFloat(pos.coords.longitude.toFixed(6));
                     $wire.set('latitude', lat);
                     $wire.set('longitude', lng);
-                    this.gpsStatus = `Fixed (${lat}, ${lng})`;
+                    this.lat = lat;
+                    this.lng = lng;
+                    this.gpsStatus = '';
                 },
                 (err) => {
                     this.gpsStatus = 'GPS Unavailable';
@@ -142,6 +165,8 @@
                     lakes_id: lakeVal,
                     fish_breeds_id: breedVal,
                     lures_id: this.selectedLureId || null,
+                    latitude: (this.lat !== null && this.lat !== '') ? parseFloat(this.lat) : null,
+                    longitude: (this.lng !== null && this.lng !== '') ? parseFloat(this.lng) : null,
                     length: parseFloat(lengthVal),
                     weight: weightVal ? parseFloat(weightVal) : null,
                     caught: caughtVal,
@@ -264,16 +289,26 @@
             <form @submit.prevent="handleFormSubmit($event)" id="quickCatchModalForm" class="space-y-4">
                 
                 <!-- GPS & Geolocation Quick Action -->
-                <div class="flex items-center justify-between p-3 rounded-xl bg-slate-950/60 border border-slate-800 text-xs">
-                    <div class="flex items-center gap-2 text-slate-300 truncate">
+                <div class="flex items-center justify-between gap-2 p-3 rounded-xl bg-slate-950/60 border border-slate-800 text-xs">
+                    <div class="flex items-center gap-2 text-slate-300 truncate min-w-0">
                         <x-lucide-map-pin class="w-4 h-4 text-teal-400 shrink-0" />
-                        <span x-text="gpsStatus" class="truncate font-mono text-[11px]">Search GPS...</span>
+                        <span x-text="gpsDisplayLabel" data-testid="quick-catch-gps-status" class="truncate font-mono text-[11px]">Search GPS...</span>
                     </div>
-                    <button type="button" 
-                            @click="acquireGps()"
-                            class="px-2.5 py-1 text-[11px] font-bold text-teal-300 bg-teal-500/15 hover:bg-teal-500/25 rounded-lg border border-teal-500/30 transition-colors shrink-0 cursor-pointer">
-                        Acquire GPS
-                    </button>
+                    <div class="flex items-center gap-1.5 shrink-0">
+                        <button type="button"
+                                x-show="lat !== null && lat !== '' && lng !== null && lng !== ''"
+                                x-cloak
+                                @click="clearCoords()"
+                                data-testid="quick-catch-clear-gps"
+                                class="px-2 py-1 text-[11px] font-bold text-slate-400 hover:text-white bg-slate-800 hover:bg-slate-700 rounded-lg border border-slate-700 transition-colors cursor-pointer">
+                            Clear
+                        </button>
+                        <button type="button" 
+                                @click="acquireGps()"
+                                class="px-2.5 py-1 text-[11px] font-bold text-teal-300 bg-teal-500/15 hover:bg-teal-500/25 rounded-lg border border-teal-500/30 transition-colors cursor-pointer">
+                            Acquire GPS
+                        </button>
+                    </div>
                 </div>
 
                 <!-- Angler & Lake Selectors -->
