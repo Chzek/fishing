@@ -77,30 +77,30 @@
         'falling' => [
             'icon' => 'trending-down',
             'label' => 'Falling Barometer (' . ($delta ? $delta . ' hPa' : '4-9 PM') . ')',
-            'color' => 'text-emerald-600',
+            'color' => 'text-emerald-600 dark:text-emerald-400',
         ],
         'rising' => [
             'icon' => 'trending-up',
             'label' => 'Rising Barometer (' . ($delta ? '+' . $delta . ' hPa' : '4-9 PM') . ')',
-            'color' => 'text-slate-500',
+            'color' => 'text-slate-500 dark:text-slate-400',
         ],
         default => [
             'icon' => 'minus',
             'label' => 'Stable Barometer (4-9 PM)',
-            'color' => 'text-sky-600',
+            'color' => 'text-sky-600 dark:text-sky-400',
         ],
     };
 
     // Temperature-based 2px thick vivid border and background styling (10-degree intervals)
     $tempBorderClass = match (true) {
-        is_null($airTemp) => 'border-2 border-slate-300 bg-slate-50 text-slate-700',
-        $airTemp < 40 => 'border-2 border-blue-400 bg-blue-50/90 text-blue-950',
-        $airTemp < 50 => 'border-2 border-cyan-400 bg-cyan-50/90 text-cyan-950',
-        $airTemp < 60 => 'border-2 border-teal-400 bg-teal-50/90 text-teal-950',
-        $airTemp < 70 => 'border-2 border-emerald-400 bg-emerald-50/90 text-emerald-950',
-        $airTemp < 80 => 'border-2 border-amber-400 bg-amber-50/90 text-amber-950',
-        $airTemp < 90 => 'border-2 border-orange-400 bg-orange-50/90 text-orange-950',
-        default => 'border-2 border-rose-400 bg-rose-50/90 text-rose-950',
+        is_null($airTemp) => 'border-2 border-slate-300 dark:border-slate-600 bg-slate-50 dark:bg-slate-800 text-slate-700 dark:text-slate-200',
+        $airTemp < 40 => 'border-2 border-blue-400 dark:border-blue-500/70 bg-blue-50/90 dark:bg-blue-950/60 text-blue-950 dark:text-blue-200',
+        $airTemp < 50 => 'border-2 border-cyan-400 dark:border-cyan-500/70 bg-cyan-50/90 dark:bg-cyan-950/60 text-cyan-950 dark:text-cyan-200',
+        $airTemp < 60 => 'border-2 border-teal-400 dark:border-teal-500/70 bg-teal-50/90 dark:bg-teal-950/60 text-teal-950 dark:text-teal-200',
+        $airTemp < 70 => 'border-2 border-emerald-400 dark:border-emerald-500/70 bg-emerald-50/90 dark:bg-emerald-950/60 text-emerald-950 dark:text-emerald-200',
+        $airTemp < 80 => 'border-2 border-amber-400 dark:border-amber-500/70 bg-amber-50/90 dark:bg-amber-950/60 text-amber-950 dark:text-amber-200',
+        $airTemp < 90 => 'border-2 border-orange-400 dark:border-orange-500/70 bg-orange-50/90 dark:bg-orange-950/60 text-orange-950 dark:text-orange-200',
+        default => 'border-2 border-rose-400 dark:border-rose-500/70 bg-rose-50/90 dark:bg-rose-950/60 text-rose-950 dark:text-rose-200',
     };
 
     $tooltipText = $cleanCondition . ' • Air Temp: ' . round($airTemp, 1) . '°F' . ($pressure ? ' (' . round($pressure, 1) . ' hPa)' : '') . ' • 4-9 PM Barometer: ' . $trendBadge['label'];
@@ -114,7 +114,7 @@
             title="{{ $tooltipText }}"
         >
             <x-dynamic-component :component="'lucide-' . $config['icon']" class="w-3.5 h-3.5 {{ $config['color'] }} shrink-0" />
-            <span class="font-mono font-extrabold text-slate-900">{{ round($airTemp, 0) }}°F</span>
+            <span class="font-mono font-extrabold text-slate-900 dark:text-white">{{ round($airTemp, 0) }}°F</span>
             <x-dynamic-component :component="'lucide-' . $trendBadge['icon']" class="w-3 h-3 {{ $trendBadge['color'] }} shrink-0" />
         </span>
     @else
@@ -126,13 +126,13 @@
                     <span class="text-xs">{{ $config['emoji'] }}</span>
                 @endif
                 @if($airTemp)
-                    <span class="font-mono font-bold text-slate-900">{{ round($airTemp, 1) }}°F</span>
+                    <span class="font-mono font-bold text-slate-900 dark:text-white">{{ round($airTemp, 1) }}°F</span>
                 @endif
                 @if($pressure)
-                    <span class="text-[10px] text-slate-500 font-mono">({{ round($pressure, 1) }} inHg)</span>
+                    <span class="text-[10px] text-slate-500 dark:text-slate-400 font-mono">({{ round($pressure, 1) }} inHg)</span>
                 @endif
                 @if($condition)
-                    <span class="text-[10px] uppercase font-bold text-slate-600 tracking-wider hidden sm:inline">{{ $cleanCondition }}</span>
+                    <span class="text-[10px] uppercase font-bold text-slate-600 dark:text-slate-300 tracking-wider hidden sm:inline">{{ $cleanCondition }}</span>
                 @endif
             </div>
 

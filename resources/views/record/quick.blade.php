@@ -22,7 +22,7 @@
     </div>
 
     <!-- Quick Catch Form Container -->
-    <div class="bg-white rounded-2xl p-6 sm:p-8 shadow-sm border border-slate-200/80 space-y-6">
+    <div class="bg-white dark:bg-slate-900 rounded-2xl p-6 sm:p-8 shadow-sm border border-slate-200/80 dark:border-slate-800 space-y-6">
         <div id="quick-catch-alert" class="hidden text-xs font-bold p-4 rounded-xl shadow-sm border transition-all" role="alert"></div>
 
         <form id="quickCatchForm" class="space-y-5">
@@ -32,19 +32,19 @@
             <input type="hidden" id="longitude" name="longitude">
 
             <!-- GPS Status Banner -->
-            <div id="gps-status-box" class="flex items-center justify-between px-3.5 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs">
-                <div class="flex items-center gap-2 text-slate-600">
-                    <x-lucide-map-pin class="w-4 h-4 text-teal-600 shrink-0" />
+            <div id="gps-status-box" class="flex items-center justify-between px-3.5 py-2 bg-slate-50 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-800 rounded-xl text-xs">
+                <div class="flex items-center gap-2 text-slate-600 dark:text-slate-300">
+                    <x-lucide-map-pin class="w-4 h-4 text-teal-600 dark:text-teal-400 shrink-0" />
                     <span id="gps-status-text" class="font-medium">Device Pinpoint GPS: Searching...</span>
                 </div>
-                <button type="button" onclick="acquireQuickGPS()" class="text-[11px] font-bold text-teal-600 hover:text-teal-700 bg-teal-50 px-2 py-0.5 rounded border border-teal-200 cursor-pointer">Re-query</button>
+                <button type="button" onclick="acquireQuickGPS()" class="text-[11px] font-bold text-teal-600 dark:text-teal-300 hover:text-teal-700 dark:hover:text-teal-200 bg-teal-50 dark:bg-teal-950/60 px-2 py-0.5 rounded border border-teal-200 dark:border-teal-800/80 cursor-pointer">Re-query</button>
             </div>
 
             <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
                 <!-- Angler Select -->
                 <div class="space-y-1.5">
-                    <label for="anglers_id" class="block text-xs font-bold uppercase tracking-wider text-slate-700">Angler</label>
-                    <select id="anglers_id" name="anglers_id" class="w-full h-11 px-3.5 rounded-xl border border-slate-200 bg-slate-50/50 text-slate-800 font-medium text-sm focus:ring-2 focus:ring-teal-500/20 focus:border-teal-500 transition-colors" required>
+                    <label for="anglers_id" class="block text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300">Angler</label>
+                    <select id="anglers_id" name="anglers_id" class="w-full h-11 px-3.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/50 dark:bg-slate-950/80 text-slate-800 dark:text-slate-100 font-medium text-sm focus:ring-2 focus:ring-teal-500/20 focus:border-teal-500 transition-colors" required>
                         <option value="">Select Angler...</option>
                         @foreach($anglers as $angler)
                             <option value="{{ $angler->id }}">{{ $angler->fullName }}</option>
@@ -54,8 +54,8 @@
 
                 <!-- Lake Select -->
                 <div class="space-y-1.5">
-                    <label for="lakes_id" class="block text-xs font-bold uppercase tracking-wider text-slate-700">Lake / Water</label>
-                    <select id="lakes_id" name="lakes_id" class="w-full h-11 px-3.5 rounded-xl border border-slate-200 bg-slate-50/50 text-slate-800 font-medium text-sm focus:ring-2 focus:ring-teal-500/20 focus:border-teal-500 transition-colors" required>
+                    <label for="lakes_id" class="block text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300">Lake / Water</label>
+                    <select id="lakes_id" name="lakes_id" class="w-full h-11 px-3.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/50 dark:bg-slate-950/80 text-slate-800 dark:text-slate-100 font-medium text-sm focus:ring-2 focus:ring-teal-500/20 focus:border-teal-500 transition-colors" required>
                         <option value="">Select Lake...</option>
                         @foreach($lakes as $lake)
                             <option value="{{ $lake->id }}" {{ request('lakes_id') == $lake->id ? 'selected' : '' }}>{{ $lake->name }}</option>
@@ -67,8 +67,8 @@
             <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
                 <!-- Species Select -->
                 <div class="space-y-1.5">
-                    <label for="fish_breeds_id" class="block text-xs font-bold uppercase tracking-wider text-slate-700">Fish Species</label>
-                    <select id="fish_breeds_id" name="fish_breeds_id" class="w-full h-11 px-3.5 rounded-xl border border-slate-200 bg-slate-50/50 text-slate-800 font-medium text-sm focus:ring-2 focus:ring-teal-500/20 focus:border-teal-500 transition-colors" required>
+                    <label for="fish_breeds_id" class="block text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300">Fish Species</label>
+                    <select id="fish_breeds_id" name="fish_breeds_id" class="w-full h-11 px-3.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/50 dark:bg-slate-950/80 text-slate-800 dark:text-slate-100 font-medium text-sm focus:ring-2 focus:ring-teal-500/20 focus:border-teal-500 transition-colors" required>
                         <option value="">Select Fish Species...</option>
                         @foreach($fishBreeds as $breed)
                             <option value="{{ $breed->id }}" {{ (request('fish_breed_id') == $breed->id || request('fish_breeds_id') == $breed->id) ? 'selected' : '' }}>{{ $breed->name }}</option>
@@ -78,7 +78,7 @@
 
                 <!-- 100% Offline-Ready Tacklebox Lure Selector -->
                 <div class="space-y-1.5" x-data="offlineLureSelector(@js($lures))" x-init="init()" data-testid="lure-selector-root">
-                    <label class="block text-xs font-bold uppercase tracking-wider text-slate-700">Lure / Bait (Optional)</label>
+                    <label class="block text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300">Lure / Bait (Optional)</label>
                     
                     {{-- Hidden input for form submission --}}
                     <input type="hidden" id="lures_id" name="lures_id" x-model="selectedLureId">
@@ -86,21 +86,21 @@
                     <div class="relative w-full" @click.outside="isOpen = false" @keydown.escape.window="isOpen = false">
                         <!-- Active Selected Lure Card -->
                         <template x-if="selectedLure">
-                            <div data-testid="lure-selected-card" class="w-full bg-white rounded-xl p-2.5 sm:p-3 border border-teal-500/30 bg-gradient-to-r from-teal-50/40 via-white to-sky-50/30 shadow-xs flex items-center justify-between gap-2">
+                            <div data-testid="lure-selected-card" class="w-full bg-white dark:bg-slate-900 rounded-xl p-2.5 sm:p-3 border border-teal-500/30 dark:border-teal-500/40 bg-gradient-to-r from-teal-50/40 via-white to-sky-50/30 dark:from-teal-950/30 dark:via-slate-900 dark:to-sky-950/20 shadow-xs flex items-center justify-between gap-2">
                                 <div class="flex items-center gap-2.5 min-w-0">
                                     <div class="w-8 h-8 rounded-lg bg-teal-600 text-white flex items-center justify-center shrink-0">
                                         <x-lucide-fishing-hook class="w-4 h-4" />
                                     </div>
                                     <div class="min-w-0">
                                         <div class="flex items-center gap-1.5">
-                                            <span x-show="selectedLure.brand" class="text-[10px] font-black uppercase tracking-wider bg-slate-100 text-slate-700 px-1.5 py-0.2 rounded" x-text="selectedLure.brand"></span>
-                                            <span class="font-bold text-slate-900 text-xs truncate" x-text="selectedLure.name"></span>
+                                            <span x-show="selectedLure.brand" class="text-[10px] font-black uppercase tracking-wider bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 px-1.5 py-0.2 rounded" x-text="selectedLure.brand"></span>
+                                            <span class="font-bold text-slate-900 dark:text-white text-xs truncate" x-text="selectedLure.name"></span>
                                         </div>
-                                        <div class="text-[11px] text-slate-500 truncate" x-text="selectedLure.color || selectedLure.category || 'Tacklebox Item'"></div>
+                                        <div class="text-[11px] text-slate-500 dark:text-slate-400 truncate" x-text="selectedLure.color || selectedLure.category || 'Tacklebox Item'"></div>
                                     </div>
                                 </div>
                                 <div class="flex items-center gap-1 shrink-0">
-                                    <button type="button" @click="isOpen = !isOpen" class="px-2 py-1 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold rounded-lg cursor-pointer">Change</button>
+                                    <button type="button" @click="isOpen = !isOpen" class="px-2 py-1 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs font-bold rounded-lg cursor-pointer">Change</button>
                                     <button type="button" @click="clearSelection()" class="p-1 text-slate-400 hover:text-red-500 rounded-lg cursor-pointer">
                                         <x-lucide-x class="w-4 h-4" />
                                     </button>
@@ -119,10 +119,10 @@
                                        @focus="isOpen = true"
                                        placeholder="Tap to search tacklebox lures..."
                                        data-testid="lure-search-input"
-                                       class="w-full h-11 pl-10 pr-10 rounded-xl border border-slate-200 bg-slate-50/50 text-slate-800 text-sm placeholder-slate-400 focus:bg-white focus:ring-2 focus:ring-teal-500/20 focus:border-teal-500 transition-colors">
+                                       class="w-full h-11 pl-10 pr-10 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/50 dark:bg-slate-950/80 text-slate-800 dark:text-slate-100 text-sm placeholder-slate-400 dark:placeholder-slate-500 focus:bg-white dark:focus:bg-slate-950 focus:ring-2 focus:ring-teal-500/20 focus:border-teal-500 transition-colors">
                                 <button type="button"
                                         @click="isOpen = !isOpen"
-                                        class="absolute inset-y-0 right-0 pr-3 flex items-center text-slate-400 hover:text-slate-600 cursor-pointer">
+                                        class="absolute inset-y-0 right-0 pr-3 flex items-center text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 cursor-pointer">
                                     <span :class="{ 'rotate-180': isOpen }" class="inline-flex transition-transform duration-200">
                                         <x-lucide-chevron-down class="w-4 h-4" />
                                     </span>
@@ -139,44 +139,44 @@
                              x-transition:leave="transition ease-in duration-100"
                              x-transition:leave-start="opacity-100 translate-y-0"
                              x-transition:leave-end="opacity-0 translate-y-1"
-                             class="absolute z-50 left-0 right-0 mt-2 bg-white rounded-2xl shadow-xl border border-slate-200/90 overflow-hidden max-h-80 flex flex-col"
+                             class="absolute z-50 left-0 right-0 mt-2 bg-white dark:bg-slate-900 rounded-2xl shadow-xl border border-slate-200/90 dark:border-slate-700 overflow-hidden max-h-80 flex flex-col"
                              style="display: none;">
 
                             <!-- Category Filter Chips -->
-                            <div class="p-2 bg-slate-50 border-b border-slate-200/80 flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+                            <div class="p-2 bg-slate-50 dark:bg-slate-950/70 border-b border-slate-200/80 dark:border-slate-800 flex items-center gap-1.5 overflow-x-auto no-scrollbar">
                                 <button type="button"
                                         @click="selectedCategory = 'all'"
                                         class="px-2.5 py-1 rounded-lg text-xs font-bold transition-colors shrink-0 cursor-pointer"
-                                        :class="selectedCategory === 'all' ? 'bg-teal-600 text-white shadow-2xs' : 'bg-white text-slate-600 hover:bg-slate-200/70 border border-slate-200'">
+                                        :class="selectedCategory === 'all' ? 'bg-teal-600 text-white shadow-2xs' : 'bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200/70 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700'">
                                     All Categories
                                 </button>
                                 <template x-for="cat in categories" :key="cat">
                                     <button type="button"
                                             @click="selectedCategory = cat"
                                             class="px-2.5 py-1 rounded-lg text-xs font-bold transition-colors shrink-0 cursor-pointer"
-                                            :class="selectedCategory === cat ? 'bg-teal-600 text-white shadow-2xs' : 'bg-white text-slate-600 hover:bg-slate-200/70 border border-slate-200'"
+                                            :class="selectedCategory === cat ? 'bg-teal-600 text-white shadow-2xs' : 'bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200/70 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700'"
                                             x-text="cat">
                                     </button>
                                 </template>
                             </div>
 
                             <!-- Lures List -->
-                            <div class="overflow-y-auto divide-y divide-slate-100 flex-1 overscroll-contain">
+                            <div class="overflow-y-auto divide-y divide-slate-100 dark:divide-slate-800 flex-1 overscroll-contain">
                                 <template x-for="lure in filteredLures" :key="lure.id">
                                     <div @click="selectLure(lure)"
                                          :data-testid="'lure-item-' + lure.id"
-                                         class="p-2.5 rounded-xl hover:bg-teal-50/70 active:bg-teal-100/80 cursor-pointer transition-colors flex items-center justify-between gap-3">
+                                         class="p-2.5 rounded-xl hover:bg-teal-50/70 dark:hover:bg-teal-950/40 active:bg-teal-100/80 dark:active:bg-teal-950/60 cursor-pointer transition-colors flex items-center justify-between gap-3">
                                         <div class="min-w-0 flex items-center gap-2.5">
-                                            <div class="w-7 h-7 rounded-lg bg-slate-100 text-slate-600 flex items-center justify-center shrink-0">
+                                            <div class="w-7 h-7 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 flex items-center justify-center shrink-0">
                                                 <x-lucide-fishing-hook class="w-3.5 h-3.5" />
                                             </div>
                                             <div class="min-w-0">
                                                 <div class="flex items-center gap-1.5 flex-wrap">
-                                                    <span x-show="lure.brand" class="text-[10px] font-extrabold uppercase bg-slate-100 text-slate-700 px-1.5 py-0.2 rounded" x-text="lure.brand"></span>
-                                                    <span class="text-xs font-bold text-slate-900 truncate" x-text="lure.name"></span>
-                                                    <span x-show="lure.color" class="text-xs text-slate-500 font-medium" x-text="'• ' + lure.color"></span>
+                                                    <span x-show="lure.brand" class="text-[10px] font-extrabold uppercase bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 px-1.5 py-0.2 rounded" x-text="lure.brand"></span>
+                                                    <span class="text-xs font-bold text-slate-900 dark:text-white truncate" x-text="lure.name"></span>
+                                                    <span x-show="lure.color" class="text-xs text-slate-500 dark:text-slate-400 font-medium" x-text="'• ' + lure.color"></span>
                                                 </div>
-                                                <div class="text-[11px] text-slate-400 font-medium" x-text="lure.category || 'Tackle'"></div>
+                                                <div class="text-[11px] text-slate-400 dark:text-slate-500 font-medium" x-text="lure.category || 'Tackle'"></div>
                                             </div>
                                         </div>
                                     </div>
@@ -184,16 +184,16 @@
 
                                 <template x-if="filteredLures.length === 0">
                                     <div class="p-6 text-center space-y-2">
-                                        <p class="text-xs font-bold text-slate-700">No lures found</p>
-                                        <p class="text-[11px] text-slate-400">Try adjusting your search or category filter.</p>
+                                        <p class="text-xs font-bold text-slate-700 dark:text-slate-200">No lures found</p>
+                                        <p class="text-[11px] text-slate-400 dark:text-slate-500">Try adjusting your search or category filter.</p>
                                     </div>
                                 </template>
                             </div>
 
                             <!-- Footer -->
-                            <div class="p-2 bg-slate-50 border-t border-slate-200/80 flex items-center justify-between text-xs text-slate-500">
-                                <span class="text-[11px] font-medium text-slate-400" x-text="filteredLures.length + ' lures found'"></span>
-                                <button type="button" @click="isOpen = false" class="text-slate-600 hover:text-slate-900 font-bold cursor-pointer">Close</button>
+                            <div class="p-2 bg-slate-50 dark:bg-slate-950/70 border-t border-slate-200/80 dark:border-slate-800 flex items-center justify-between text-xs text-slate-500 dark:text-slate-400">
+                                <span class="text-[11px] font-medium text-slate-400 dark:text-slate-500" x-text="filteredLures.length + ' lures found'"></span>
+                                <button type="button" @click="isOpen = false" class="text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white font-bold cursor-pointer">Close</button>
                             </div>
                         </div>
                     </div>
@@ -204,18 +204,18 @@
             <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
                 <!-- Length Input -->
                 <div class="space-y-1.5">
-                    <label for="length" class="block text-xs font-bold uppercase tracking-wider text-slate-700">Length (Inches)</label>
+                    <label for="length" class="block text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300">Length (Inches)</label>
                     <div class="relative">
-                        <input type="number" step="0.25" id="length" name="length" class="w-full h-11 pl-3.5 pr-12 rounded-xl border border-slate-200 bg-slate-50/50 text-slate-800 font-mono font-bold text-sm focus:ring-2 focus:ring-teal-500/20 focus:border-teal-500 transition-colors" placeholder="e.g. 18.5" required>
+                        <input type="number" step="0.25" id="length" name="length" class="w-full h-11 pl-3.5 pr-12 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/50 dark:bg-slate-950/80 text-slate-800 dark:text-white placeholder-slate-400 dark:placeholder-slate-500 font-mono font-bold text-sm focus:ring-2 focus:ring-teal-500/20 focus:border-teal-500 transition-colors" placeholder="e.g. 18.5" required>
                         <span class="absolute right-3.5 top-2.5 text-xs font-bold text-slate-400">in.</span>
                     </div>
                 </div>
 
                 <!-- Weight Input -->
                 <div class="space-y-1.5">
-                    <label for="weight" class="block text-xs font-bold uppercase tracking-wider text-slate-700">Weight (Pounds - Optional)</label>
+                    <label for="weight" class="block text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300">Weight (Pounds - Optional)</label>
                     <div class="relative">
-                        <input type="number" step="0.01" id="weight" name="weight" class="w-full h-11 pl-3.5 pr-12 rounded-xl border border-slate-200 bg-slate-50/50 text-slate-800 font-mono font-bold text-sm focus:ring-2 focus:ring-teal-500/20 focus:border-teal-500 transition-colors" placeholder="e.g. 4.25">
+                        <input type="number" step="0.01" id="weight" name="weight" class="w-full h-11 pl-3.5 pr-12 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/50 dark:bg-slate-950/80 text-slate-800 dark:text-white placeholder-slate-400 dark:placeholder-slate-500 font-mono font-bold text-sm focus:ring-2 focus:ring-teal-500/20 focus:border-teal-500 transition-colors" placeholder="e.g. 4.25">
                         <span class="absolute right-3.5 top-2.5 text-xs font-bold text-slate-400">lbs.</span>
                     </div>
                 </div>
@@ -224,17 +224,17 @@
             <div class="grid grid-cols-1 md:grid-cols-2 gap-5 pt-2 items-center">
                 <!-- Date Input -->
                 <div class="space-y-1.5">
-                    <label for="caught" class="block text-xs font-bold uppercase tracking-wider text-slate-700">Date Caught</label>
-                    <input type="date" id="caught" name="caught" class="w-full h-11 px-3.5 rounded-xl border border-slate-200 bg-slate-50/50 text-slate-800 font-medium text-sm focus:ring-2 focus:ring-teal-500/20 focus:border-teal-500 transition-colors" value="{{ date('Y-m-d') }}" required>
+                    <label for="caught" class="block text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300">Date Caught</label>
+                    <input type="date" id="caught" name="caught" class="w-full h-11 px-3.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/50 dark:bg-slate-950/80 text-slate-800 dark:text-white font-medium text-sm focus:ring-2 focus:ring-teal-500/20 focus:border-teal-500 transition-colors" value="{{ date('Y-m-d') }}" required>
                 </div>
 
                 <!-- Released Toggle Checkbox -->
                 <div class="pt-4 md:pt-6">
-                    <label class="flex items-center gap-3 cursor-pointer p-3 rounded-xl border border-emerald-100 bg-emerald-50/60 hover:bg-emerald-50 transition-colors">
-                        <input type="checkbox" id="released" name="released" value="1" class="w-5 h-5 rounded text-emerald-600 focus:ring-emerald-500 border-emerald-300" checked>
+                    <label class="flex items-center gap-3 cursor-pointer p-3 rounded-xl border border-emerald-100 dark:border-emerald-800/80 bg-emerald-50/60 dark:bg-emerald-950/40 hover:bg-emerald-50 dark:hover:bg-emerald-950/60 transition-colors">
+                        <input type="checkbox" id="released" name="released" value="1" class="w-5 h-5 rounded text-emerald-600 focus:ring-emerald-500 border-emerald-300 dark:border-emerald-700" checked>
                         <div class="flex items-center gap-2">
-                            <x-lucide-heart class="w-4 h-4 text-emerald-600" />
-                            <span class="text-sm font-bold text-emerald-800">Released Catch</span>
+                            <x-lucide-heart class="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
+                            <span class="text-sm font-bold text-emerald-800 dark:text-emerald-300">Released Catch</span>
                         </div>
                     </label>
                 </div>
@@ -479,7 +479,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 });
 
                 if (response.ok) {
-                    alertBox.className = 'text-xs font-bold p-4 rounded-xl shadow-sm border transition-all bg-emerald-50 text-emerald-800 border-emerald-200 block';
+                    alertBox.className = 'text-xs font-bold p-4 rounded-xl shadow-sm border transition-all bg-emerald-50 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-200 border-emerald-200 dark:border-emerald-800/80 block';
                     alertBox.textContent = '🎉 Catch successfully logged to server!';
                 } else {
                     throw new Error('Server error');
@@ -487,13 +487,13 @@ document.addEventListener('DOMContentLoaded', () => {
             } catch (err) {
                 // Fallback to offline local storage
                 await window.offlineSyncManager.saveCatchOffline(catchData);
-                alertBox.className = 'text-xs font-bold p-4 rounded-xl shadow-sm border transition-all bg-amber-50 text-amber-800 border-amber-200 block';
+                alertBox.className = 'text-xs font-bold p-4 rounded-xl shadow-sm border transition-all bg-amber-50 dark:bg-amber-950/60 text-amber-800 dark:text-amber-200 border-amber-200 dark:border-amber-800/80 block';
                 alertBox.textContent = '⛵ Saved locally to boat offline queue!';
             }
         } else {
             // Save offline directly
             await window.offlineSyncManager.saveCatchOffline(catchData);
-            alertBox.className = 'text-xs font-bold p-4 rounded-xl shadow-sm border transition-all bg-amber-50 text-amber-800 border-amber-200 block';
+            alertBox.className = 'text-xs font-bold p-4 rounded-xl shadow-sm border transition-all bg-amber-50 dark:bg-amber-950/60 text-amber-800 dark:text-amber-200 border-amber-200 dark:border-amber-800/80 block';
             alertBox.textContent = '⛵ Saved locally to boat offline queue! Will auto-sync at cabin.';
         }
 

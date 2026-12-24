@@ -14,26 +14,16 @@ _All Priority 1 initiatives and Security/Operations Waves 1–3 are completed. S
 
 ### 🚀 Priority 2 (P2): Tactical Intelligence, UI/UX & Spatial Visualizations
 
-_Completed P2 initiatives: Interactive JavaScript Telemetry Visualizations (#68), Lake Show Query Consolidation, `AnglerTelemetryService`, Action Class Standardization (`UpdateCatchRecordAction`, `CreateLakeAction`, `UpdateLakeAction`), Catch Directory Weather Hydration Optimization (#71), Wave 3 Query/Index Optimization (#78), Map Explorer Context Menu: 1-Click "Create Lake" & "Quick Catch" Pinning (#83), and Fullscreen Catch & Expedition Media Lightbox / Multi-Photo Carousel (`<x-media-lightbox />`) (#86)._
+_Completed P2 initiatives: Interactive JavaScript Telemetry Visualizations (#68), Lake Show Query Consolidation, `AnglerTelemetryService`, Action Class Standardization (`UpdateCatchRecordAction`, `CreateLakeAction`, `UpdateLakeAction`), Catch Directory Weather Hydration Optimization (#71), Wave 3 Query/Index Optimization (#78), Map Explorer Context Menu: 1-Click "Create Lake" & "Quick Catch" Pinning (#83), Fullscreen Catch & Expedition Media Lightbox / Multi-Photo Carousel (`<x-media-lightbox />`) (#86), and Secondary Views & Entity Forms Dark Mode Completion (#87)._
 
-#### 1. Secondary Views & Entity Forms Dark Mode Completion (`dark:` Parity)
-- **Agents**: `ui-ux-auditor`, `tailwindcss-development`
-- **Impact**: **Medium-High** (Visual Consistency & Night/Dawn Boat Readability)
-- **Description**:
-  - Complete `dark:` utility token coverage across remaining ~21 secondary views that currently render hardcoded light surfaces (`bg-white`, `bg-slate-50`, `text-slate-900`) and badge class helpers in [`WeatherTelemetryService.php`](file:///home/gmroczek/git/fishing/app/Services/WeatherTelemetryService.php):
-    * ~~Catch Detail Dossier (`resources/views/record/show.blade.php`)~~ *(Completed in #86)*
-    * Global Omnibox Search Results (`resources/views/search/index.blade.php`)
-    * Entity Create & Edit Forms (`record/edit.blade.php`, `lake/create.blade.php`, `lake/edit.blade.php`, `expedition/create.blade.php`, `expedition/edit.blade.php`)
-    * Offline Map Downloader & Sync Review (`map/offline.blade.php`, `record/offline-review.blade.php`)
-
-#### 2. Lake & Expedition Dossier Spatial Map Rebalancing (2-Column Taller Aspect Layout)
+#### 1. Lake & Expedition Dossier Spatial Map Rebalancing (2-Column Taller Aspect Layout)
 - **Agents**: `ui-ux-auditor`, `seasoned-angler-advisor`
 - **Impact**: **Medium** (Dossier Layout & Cartographic Usability)
 - **Description**:
   - Restructure map presentation on `/lake/{id}` and `/expedition/{id}` from narrow, full-width strips (420px) to a responsive 2-column grid layout (e.g. 2/3 map canvas + 1/3 companion telemetry/trophy card stack).
   - Increase map height to 520px–600px for expanded bathymetric and track visibility without excessive page scrolling.
 
-#### 3. Lake Directory Species Biodiversity Columns, Filtering & Map Popovers
+#### 2. Lake Directory Species Biodiversity Columns, Filtering & Map Popovers
 - **Agents**: `laravel-architect`, `ui-ux-auditor`
 - **Impact**: **Medium** (Fishery Intelligence & Search)
 - **Description**:
@@ -41,12 +31,12 @@ _Completed P2 initiatives: Interactive JavaScript Telemetry Visualizations (#68)
   - Integrate a "Filter by Species" dropdown in `GenericDataTable` for lakes.
   - Enhance Map Explorer push-pin popovers with species avatar badges to quickly identify target fisheries on the water.
 
-#### 4. FMZ Fishing Regulations Warning & Slot Limit Compliance Alerts
+#### 3. FMZ Fishing Regulations Warning & Slot Limit Compliance Alerts
 - **Agents**: `seasoned-angler-advisor`, `laravel-architect`
 - **Impact**: **High** (Legal & Conservation Compliance)
 - **Description**: Connect existing `FishingRule` and `FishingZone` relations to the Quick Catch Modal and Lake Dossier to provide real-time slot limit compliance warnings (e.g., Ontario FMZ 2 / FMZ 4 Walleye slot: *None between 16.1" and 22.0"*) and season open/close indicators during catch logging.
 
-#### 5. Outdoor Boat Usability & Responsive Table-to-Card Stack
+#### 4. Outdoor Boat Usability & Responsive Table-to-Card Stack
 - **Agents**: `ui-ux-auditor`, `livewire-architect`, `seasoned-angler-advisor`
 - **Impact**: **Medium-High** (Mobile & Boat Cockpit Usability)
 - **Description**: Optimize user experience for open-water boat navigation under direct sunlight and high glare:
@@ -54,7 +44,7 @@ _Completed P2 initiatives: Interactive JavaScript Telemetry Visualizations (#68)
   * **44px Tap Target Enforcement**: Audit and expand touch boundaries on all mobile filter pills, table sorting chevrons, and pagination buttons.
   * **WCAG AAA Sunlight Contrast**: Elevate secondary text contrast ratios to $\ge 7:1$ to prevent washout on polarized mobile screens.
 
-#### 6. Fish Species Illustration Asset Pipeline: Alpha Transparency & WebP/PNG Conversion
+#### 5. Fish Species Illustration Asset Pipeline: Alpha Transparency & WebP/PNG Conversion
 - **Agents**: `ui-ux-auditor`, `laravel-architect`
 - **Impact**: **Medium** (Visual Polish & Dark Mode Aesthetic)
 - **Description**: Upgrade the fish species and lure asset library with true alpha transparency:
@@ -592,7 +582,7 @@ _Completed P3 initiatives: PHP 8.3.37 Runtime Alignment & Zero-SSH Pull Deployme
 
 </details>
 
-### Recent Completed Milestones (#65–#86)
+### Recent Completed Milestones (#65–#87)
 
 65. **Security Maintenance & Dependency Hygiene (P1.3)**:
     - **NPM Vulnerability Remediation**:
@@ -938,3 +928,13 @@ _Completed P3 initiatives: PHP 8.3.37 Runtime Alignment & Zero-SSH Pull Deployme
     - **Automated Verification**:
       * Added unit/feature tests in [`BladeComponentsTest.php`](file:///home/gmroczek/git/fishing/tests/Feature/BladeComponentsTest.php) and [`MediaLightboxViewsTest.php`](file:///home/gmroczek/git/fishing/tests/Feature/MediaLightboxViewsTest.php), plus Playwright E2E spec [`tests/e2e/media-lightbox.spec.js`](file:///home/gmroczek/git/fishing/tests/e2e/media-lightbox.spec.js) verifying carousel navigation, zoom/pan controls, HUD toggle, Light/Dark mode contrast, `zIndex >= 2000`, and `Esc` close.
       * Rebuilt Vite assets (`public/build/assets/app-DuNLrUIr.css`, `public/build/assets/app-C0ufPU7O.js`), passed Larastan Level 5 (**0 errors across 164 files**), full PHPUnit suite (**441 passed, 2,099 assertions**, `282.86s`, 0 failures), and full Playwright E2E suite (**70 passed**, `5.2m`, 0 failures across `chromium` and `Pixel 10 Pro`).
+
+87. **Secondary Views & Entity Forms Dark Mode Completion (`dark:` Parity) (P2.1)**:
+    - **Shared Components & Weather Service Helpers (7 files)**:
+      * Added paired Tailwind v4 `dark:` variants (preserving existing light-mode styling) across [`WeatherTelemetryService.php`](file:///home/gmroczek/git/fishing/app/Services/WeatherTelemetryService.php), [`weatherBadge.blade.php`](file:///home/gmroczek/git/fishing/resources/views/components/weatherBadge.blade.php), [`tacticalPressureBadge.blade.php`](file:///home/gmroczek/git/fishing/resources/views/components/tacticalPressureBadge.blade.php), [`photo-upload-input.blade.php`](file:///home/gmroczek/git/fishing/resources/views/components/photo-upload-input.blade.php), [`pageNavigation.blade.php`](file:///home/gmroczek/git/fishing/resources/views/components/pageNavigation.blade.php), [`lure-selector.blade.php`](file:///home/gmroczek/git/fishing/resources/views/livewire/ui/lure-selector.blade.php), and [`vendor/pagination/tailwind.blade.php`](file:///home/gmroczek/git/fishing/resources/views/vendor/pagination/tailwind.blade.php).
+    - **Secondary Views, Entity Forms & Auth Pages (19 views + 2 dead auth views removed)**:
+      * Completed full light/dark surface, input, badge, and contrast parity across [`search/index.blade.php`](file:///home/gmroczek/git/fishing/resources/views/search/index.blade.php), [`profile/edit.blade.php`](file:///home/gmroczek/git/fishing/resources/views/profile/edit.blade.php), [`sync-diagnostic-console.blade.php`](file:///home/gmroczek/git/fishing/resources/views/livewire/admin/sync-diagnostic-console.blade.php), catch/offline views ([`record/create.blade.php`](file:///home/gmroczek/git/fishing/resources/views/record/create.blade.php), [`record/edit.blade.php`](file:///home/gmroczek/git/fishing/resources/views/record/edit.blade.php), [`record/quick.blade.php`](file:///home/gmroczek/git/fishing/resources/views/record/quick.blade.php), [`record/offline-review.blade.php`](file:///home/gmroczek/git/fishing/resources/views/record/offline-review.blade.php), [`map/offline.blade.php`](file:///home/gmroczek/git/fishing/resources/views/map/offline.blade.php)), lake views ([`lake/create.blade.php`](file:///home/gmroczek/git/fishing/resources/views/lake/create.blade.php), [`lake/edit.blade.php`](file:///home/gmroczek/git/fishing/resources/views/lake/edit.blade.php), [`lake/visits.blade.php`](file:///home/gmroczek/git/fishing/resources/views/lake/visits.blade.php)), expedition views ([`expedition/create.blade.php`](file:///home/gmroczek/git/fishing/resources/views/expedition/create.blade.php), [`expedition/edit.blade.php`](file:///home/gmroczek/git/fishing/resources/views/expedition/edit.blade.php), [`expedition/crew/create.blade.php`](file:///home/gmroczek/git/fishing/resources/views/expedition/crew/create.blade.php), [`expedition/post/create.blade.php`](file:///home/gmroczek/git/fishing/resources/views/expedition/post/create.blade.php)), and auth views ([`auth/login.blade.php`](file:///home/gmroczek/git/fishing/resources/views/auth/login.blade.php), [`auth/invited-register.blade.php`](file:///home/gmroczek/git/fishing/resources/views/auth/invited-register.blade.php), [`auth/passwords/email.blade.php`](file:///home/gmroczek/git/fishing/resources/views/auth/passwords/email.blade.php), [`auth/passwords/reset.blade.php`](file:///home/gmroczek/git/fishing/resources/views/auth/passwords/reset.blade.php)).
+      * Added `relative z-0 isolate` to Leaflet map pickers (`#lake-picker-map`, `#review-sync-map`) to prevent map panes bleeding over overlays, and deleted unreferenced legacy `resources/views/auth/register.blade.php` and `resources/views/auth/verify.blade.php`.
+    - **Automated Verification**:
+      * Added Playwright E2E spec [`tests/e2e/dark-mode-parity.spec.js`](file:///home/gmroczek/git/fishing/tests/e2e/dark-mode-parity.spec.js) verifying light vs. dark surface switching across `/login`, `/search?q=walleye`, `/profile/edit`, `/record/quick`, `/record/create`, `/lake/create`, `/map/offline`, `/expedition/create`, and `/admin/sync`.
+      * Rebuilt Vite assets (`public/build/assets/app-CvZhL7dM.css`, `public/build/assets/app-C0ufPU7O.js`), passed Larastan Level 5 (**0 errors across 164 files**), full PHPUnit suite (**441 passed, 2,099 assertions**, `238.57s`, 0 failures), and full Playwright E2E suite (**74 passed**, `5.7m`, 0 failures across `chromium` and `Pixel 10 Pro`).

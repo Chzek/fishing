@@ -29,47 +29,47 @@
     <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
         <!-- Interactive Leaflet Map for Pending & Recent Pinpoints -->
         <div class="lg:col-span-2 space-y-2">
-            <div class="flex items-center justify-between text-xs text-slate-700 font-bold uppercase tracking-wider">
+            <div class="flex items-center justify-between text-xs text-slate-700 dark:text-slate-300 font-bold uppercase tracking-wider">
                 <span class="flex items-center gap-2">
-                    <x-lucide-map-pin class="w-4 h-4 text-teal-600" /> Catch GPS Map Overview
+                    <x-lucide-map-pin class="w-4 h-4 text-teal-600 dark:text-teal-400" /> Catch GPS Map Overview
                 </span>
-                <span class="text-slate-500 font-mono text-[11px] font-normal">Pending & Recent Pinpoints</span>
+                <span class="text-slate-500 dark:text-slate-400 font-mono text-[11px] font-normal">Pending & Recent Pinpoints</span>
             </div>
-            <div id="review-sync-map" class="w-full h-[420px] rounded-2xl border border-slate-200 shadow-sm overflow-hidden bg-slate-100"></div>
+            <div id="review-sync-map" class="relative z-0 isolate w-full h-[420px] rounded-2xl border border-slate-200 dark:border-slate-700 shadow-sm overflow-hidden bg-slate-100 dark:bg-slate-900"></div>
         </div>
 
         <!-- Pending Catches Local IndexedDB Queue -->
-        <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200/80 flex flex-col justify-between space-y-4">
+        <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 shadow-sm border border-slate-200/80 dark:border-slate-800 flex flex-col justify-between space-y-4">
             <div class="space-y-3">
-                <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+                <div class="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-3">
                     <div class="flex items-center gap-2">
                         <span class="w-2.5 h-2.5 rounded-full bg-amber-500 animate-pulse"></span>
-                        <h2 class="font-bold text-slate-900 text-sm">Pending Offline Queue</h2>
+                        <h2 class="font-bold text-slate-900 dark:text-white text-sm">Pending Offline Queue</h2>
                     </div>
-                    <span id="pending-count-badge" class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-50 text-amber-700 border border-amber-200">0</span>
+                    <span id="pending-count-badge" class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-50 dark:bg-amber-950/60 text-amber-700 dark:text-amber-300 border border-amber-200 dark:border-amber-800/80">0</span>
                 </div>
 
                 <div id="pending-catches-list" class="space-y-2.5 max-h-[300px] overflow-y-auto pr-1">
-                    <div class="text-center py-8 text-slate-400 text-xs font-medium">
+                    <div class="text-center py-8 text-slate-400 dark:text-slate-500 text-xs font-medium">
                         No pending catches stored locally in boat queue.
                     </div>
                 </div>
             </div>
 
-            <div class="pt-2 border-t border-slate-100 text-[11px] text-slate-500">
+            <div class="pt-2 border-t border-slate-100 dark:border-slate-800 text-[11px] text-slate-500 dark:text-slate-400">
                 ⛵ Catches logged while offline on the boat are saved in your device browser storage until an internet connection is established.
             </div>
         </div>
     </div>
 
     <!-- Recently Uploaded Server Catches -->
-    <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-200/80 space-y-4">
-        <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+    <div class="bg-white dark:bg-slate-900 rounded-2xl p-6 shadow-sm border border-slate-200/80 dark:border-slate-800 space-y-4">
+        <div class="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-3">
             <div class="flex items-center gap-2">
-                <x-lucide-check-circle-2 class="w-4 h-4 text-emerald-600" />
-                <h2 class="font-bold text-slate-900 text-sm">Recently Synced Server Catches</h2>
+                <x-lucide-check-circle-2 class="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
+                <h2 class="font-bold text-slate-900 dark:text-white text-sm">Recently Synced Server Catches</h2>
             </div>
-            <span class="text-xs text-slate-500">Live Database Telemetry</span>
+            <span class="text-xs text-slate-500 dark:text-slate-400">Live Database Telemetry</span>
         </div>
 
         @livewire('components.generic-data-table', [
@@ -174,18 +174,18 @@ async function renderPendingQueue() {
     listEl.innerHTML = '';
     pending.forEach(item => {
         const div = document.createElement('div');
-        div.className = 'p-3 bg-amber-50/80 border border-amber-200/90 rounded-xl text-xs space-y-1.5';
+        div.className = 'p-3 bg-amber-50/80 dark:bg-amber-950/50 border border-amber-200/90 dark:border-amber-800/80 rounded-xl text-xs space-y-1.5';
         
         let coordsText = item.latitude && item.longitude ? `📍 ${item.latitude.toFixed(4)}, ${item.longitude.toFixed(4)}` : '📍 No GPS Fix';
 
         div.innerHTML = `
             <div class="flex items-center justify-between">
-                <strong class="font-bold text-slate-900">${item.length} in. Catch</strong>
-                <span class="text-[10px] font-mono text-amber-800 bg-amber-100 px-1.5 py-0.5 rounded">${item.caught}</span>
+                <strong class="font-bold text-slate-900 dark:text-white">${item.length} in. Catch</strong>
+                <span class="text-[10px] font-mono text-amber-800 dark:text-amber-300 bg-amber-100 dark:bg-amber-900/60 px-1.5 py-0.5 rounded">${item.caught}</span>
             </div>
-            <div class="text-[11px] text-slate-600 flex items-center justify-between">
+            <div class="text-[11px] text-slate-600 dark:text-slate-300 flex items-center justify-between">
                 <span>${coordsText}</span>
-                <button onclick="deletePendingItem('${item.client_id}')" class="text-rose-600 hover:underline text-[10px] font-bold">Delete</button>
+                <button onclick="deletePendingItem('${item.client_id}')" class="text-rose-600 dark:text-rose-400 hover:underline text-[10px] font-bold cursor-pointer">Delete</button>
             </div>
         `;
         listEl.appendChild(div);
