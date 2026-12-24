@@ -60,7 +60,14 @@ class ExpeditionController extends Controller
      */
     public function show(Expedition $expedition, \Fishinglog\Services\ExpeditionAnalyticsService $analyticsService)
     {
-        $expedition->load('photos');
+        $expedition->load(['photos', 'journalEntries.pages', 'journalEntries.anglers', 'journalEntries.lakes']);
+
+        $tripCatchRecordsWithPhotos = Record::with(['photos', 'angler', 'lake', 'fishBreed', 'lure'])
+            ->where('caught', '>=', $expedition->start)
+            ->where('caught', '<=', $expedition->finish)
+            ->whereHas('photos')
+            ->orderByDesc('caught')
+            ->get();
 
         $records = Record::with(['angler', 'lake', 'fishBreed', 'lure'])
             ->where('caught', '>=', $expedition->start)
@@ -128,6 +135,7 @@ class ExpeditionController extends Controller
             'recordsWithGps' => $recordsWithGps,
             'visitedLakes' => $visitedLakes,
             'topCatches' => $topCatches,
+            'tripCatchRecordsWithPhotos' => $tripCatchRecordsWithPhotos,
             'stats' => $this->stats($expedition),
         ]);
     }

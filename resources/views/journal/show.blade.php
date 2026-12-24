@@ -35,10 +35,32 @@
         <div class="lg:col-span-5 space-y-4">
             <x-card title="Handwritten Original Scan" icon="file-text" iconColor="amber" badge="{{ $entry->pages->count() }} Page{{ $entry->pages->count() > 1 ? 's' : '' }}" badgeVariant="amber">
                 @if($entry->pages->count() > 0)
-                    <div x-data="{ selectedPage: '{{ $entry->pages->first()->url }}' }" class="space-y-3">
+                    @php
+                        $journalPills = array_values(array_filter([
+                            $entry->entry_date ? $entry->entry_date->format('M j, Y') : null,
+                            $entry->weather_summary ?: null,
+                            $entry->lakes->count() > 0 ? $entry->lakes->pluck('name')->implode(', ') : null,
+                            $entry->anglers->count() > 0 ? $entry->anglers->pluck('full_name')->implode(', ') : null,
+                        ]));
+                        $journalLightboxItems = $entry->pages->values()->map(function ($page) use ($entry, $journalPills) {
+                            return [
+                                'src' => $page->url,
+                                'title' => $entry->title . ' — Page #' . $page->sequence_order,
+                                'caption' => $entry->highlights ?: 'Double-click or press + to zoom handwriting.',
+                                'badge' => 'Page #' . $page->sequence_order,
+                                'badgeVariant' => 'amber',
+                                'pills' => $journalPills,
+                            ];
+                        })->all();
+                    @endphp
+                    <div x-data="{ activeIndex: 0, items: @js($journalLightboxItems) }" class="space-y-3">
                         <!-- Main Selected Photo Zoom Stage -->
                         <div class="relative aspect-3/4 rounded-xl overflow-hidden bg-slate-950 border border-slate-200 dark:border-slate-800 shadow-md group">
-                            <img :src="selectedPage" alt="Original Journal Page" class="w-full h-full object-contain cursor-zoom-in" @click="openPhotoLightbox(selectedPage, '{{ addslashes($entry->title) }}')">
+                            <img src="{{ $entry->pages->first()->url }}"
+                                 :src="items[activeIndex].src"
+                                 alt="Original Journal Page"
+                                 class="w-full h-full object-contain cursor-zoom-in"
+                                 @click="window.openMediaLightbox({ items, index: activeIndex, context: 'Journal Scan', theme: 'amber', onIndexChange: (i) => { activeIndex = i; } })">
                             
                             <div class="absolute bottom-2 right-2 bg-slate-900/80 backdrop-blur-xs text-white text-[10px] font-mono font-bold px-2 py-1 rounded-md border border-slate-700 flex items-center gap-1 pointer-events-none">
                                 <x-lucide-zoom-in class="w-3 h-3 text-amber-400" />
@@ -52,11 +74,11 @@
                                 @foreach($entry->pages as $page)
                                     <button 
                                         type="button" 
-                                        @click="selectedPage = '{{ $page->url }}'"
+                                        @click="activeIndex = {{ $loop->index }}"
                                         class="aspect-3/4 rounded-lg overflow-hidden border-2 transition-all cursor-pointer relative bg-slate-950"
-                                        :class="selectedPage === '{{ $page->url }}' ? 'border-amber-500 shadow-sm ring-2 ring-amber-500/20' : 'border-slate-200 dark:border-slate-700 opacity-70 hover:opacity-100'"
+                                        :class="activeIndex === {{ $loop->index }} ? 'border-amber-500 shadow-sm ring-2 ring-amber-500/20' : 'border-slate-200 dark:border-slate-700 opacity-70 hover:opacity-100'"
                                     >
-                                        <img src="{{ $page->url }}" alt="Page thumbnail" class="w-full h-full object-cover">
+                                        <img src="{{ $page->url }}" alt="Page thumbnail {{ $page->sequence_order }}" class="w-full h-full object-cover">
                                         <span class="absolute bottom-1 right-1 bg-slate-900/80 text-white font-mono text-[9px] px-1 rounded">
                                             #{{ $page->sequence_order }}
                                         </span>

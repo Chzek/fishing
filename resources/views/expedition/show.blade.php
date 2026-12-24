@@ -420,7 +420,7 @@
             </span>
         </x-slot:actions>
 
-        <div id="expedition-gps-map" class="w-full h-80 rounded-xl border border-slate-200 dark:border-slate-800 overflow-hidden bg-slate-100 dark:bg-slate-900"></div>
+        <div id="expedition-gps-map" class="relative z-0 isolate w-full h-80 rounded-xl border border-slate-200 dark:border-slate-800 overflow-hidden bg-slate-100 dark:bg-slate-900"></div>
     </x-card>
 
     <!-- Posts Journal Stream Column -->
@@ -495,11 +495,32 @@
                         <!-- Photo Previews Strip & Mentioned Entities -->
                         <div class="flex flex-col md:flex-row items-start md:items-center justify-between gap-3 pt-2">
                             @if($entry->pages->count() > 0)
-                                <div class="flex items-center gap-2">
+                                @php
+                                    $entryPills = array_values(array_filter([
+                                        $entry->entry_date ? $entry->entry_date->format('M j, Y') : null,
+                                        $entry->weather_summary ?: null,
+                                        $entry->anglers->count() > 0 ? $entry->anglers->pluck('full_name')->implode(', ') : null,
+                                    ]));
+                                    $entryScanItems = $entry->pages->values()->map(function ($scanPage) use ($entry, $entryPills) {
+                                        return [
+                                            'src' => $scanPage->url,
+                                            'title' => $entry->title . ' — Page #' . $scanPage->sequence_order,
+                                            'caption' => $entry->highlights ?: '',
+                                            'badge' => 'Page #' . $scanPage->sequence_order,
+                                            'badgeVariant' => 'amber',
+                                            'ctaLabel' => 'Read Full Log & Scan →',
+                                            'ctaUrl' => route('journal.show', $entry->id),
+                                            'pills' => $entryPills,
+                                        ];
+                                    })->all();
+                                @endphp
+                                <div x-data="{ items: @js($entryScanItems) }" class="flex items-center gap-2">
                                     @foreach($entry->pages as $page)
-                                        <div class="w-14 h-18 rounded-lg overflow-hidden border border-slate-200 dark:border-slate-700 bg-slate-950 shadow-2xs shrink-0 cursor-pointer" onclick="openPhotoLightbox('{{ $page->url }}', '{{ addslashes($entry->title) }}')">
-                                            <img src="{{ $page->url }}" alt="Page scan" class="w-full h-full object-cover hover:scale-105 transition-transform">
-                                        </div>
+                                        <button type="button"
+                                                @click="window.openMediaLightbox({ items, index: {{ $loop->index }}, context: 'Journal Scan', theme: 'amber' })"
+                                                class="w-14 h-18 rounded-lg overflow-hidden border border-slate-200 dark:border-slate-700 hover:border-amber-500 bg-slate-950 shadow-2xs shrink-0 cursor-zoom-in transition-colors">
+                                            <img src="{{ $page->url }}" alt="Page scan {{ $page->sequence_order }}" class="w-full h-full object-cover hover:scale-105 transition-transform">
+                                        </button>
                                     @endforeach
                                     <span class="text-[11px] text-slate-400 font-mono pl-1">{{ $entry->pages->count() }} Scanned Page{{ $entry->pages->count() > 1 ? 's' : '' }}</span>
                                 </div>
@@ -555,53 +576,162 @@
             </form>
         </div>
 
-        <!-- Photos Grid -->
-        @if($expedition->photos && $expedition->photos->count() > 0)
-            <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3">
-                @foreach($expedition->photos as $photo)
-                    <div class="relative group aspect-4/3 rounded-2xl overflow-hidden border border-slate-200 dark:border-slate-800 shadow-xs bg-slate-900">
-                        <img src="{{ $photo->url }}" alt="Expedition photo" class="w-full h-full object-cover cursor-pointer group-hover:scale-105 transition-transform duration-300" onclick="openPhotoLightbox('{{ $photo->url }}', '{{ addslashes($photo->caption ?? $expedition->description) }}')">
-                        
-                        @if($photo->is_cover)
-                            <span class="absolute top-2 left-2 bg-teal-600/90 text-white text-[10px] font-bold px-2 py-0.5 rounded-md shadow-xs backdrop-blur-xs">Cover</span>
-                        @endif
+        <!-- Unified Photos Grid (Expedition Album + Trip Catch Photos) -->
+        @php
+            $albumPhotos = $expedition->photos ?? collect();
+            $tripCatchRecords = $tripCatchRecordsWithPhotos ?? collect();
 
-                        @if($photo->caption)
-                            <div class="absolute bottom-0 inset-x-0 bg-gradient-to-t from-slate-950/90 via-slate-950/60 to-transparent p-2.5 pointer-events-none">
-                                <p class="text-[11px] text-white font-medium line-clamp-1 drop-shadow-xs">{{ $photo->caption }}</p>
-                            </div>
-                        @endif
+            $expeditionLightboxItems = [];
+            $albumDisplayItems = [];
+            $catchDisplayItems = [];
 
-                        <!-- Hover Action Bar -->
-                        <div class="absolute inset-0 bg-slate-950/70 opacity-0 group-hover:opacity-100 transition-opacity flex flex-col justify-between p-2.5">
-                            <div class="flex items-center justify-between">
-                                <span class="text-[10px] text-slate-300 font-mono">{{ $photo->created_at->format('M j') }}</span>
-                                <form action="{{ route('photos.destroy', $photo) }}" method="POST" class="inline" onsubmit="return confirm('Remove photo from album?')">
-                                    @csrf
-                                    @method('DELETE')
-                                    <button type="submit" class="w-6 h-6 rounded-full bg-rose-600/90 hover:bg-rose-600 text-white flex items-center justify-center text-xs shadow-xs cursor-pointer" title="Delete photo">✕</button>
-                                </form>
-                            </div>
+            foreach ($albumPhotos as $photo) {
+                $idx = count($expeditionLightboxItems);
+                $item = [
+                    'src' => $photo->url,
+                    'title' => $photo->caption ?: $expedition->description,
+                    'caption' => $photo->caption ? $expedition->description : 'Expedition album snapshot',
+                    'badge' => $photo->is_cover ? 'Cover' : 'Trip Photo',
+                    'badgeVariant' => $photo->is_cover ? 'teal' : 'sky',
+                    'pills' => array_values(array_filter([
+                        $expedition->description,
+                        $photo->created_at ? $photo->created_at->format('M j, Y') : null,
+                    ])),
+                ];
+                $expeditionLightboxItems[] = $item;
+                $albumDisplayItems[] = ['photo' => $photo, 'index' => $idx];
+            }
 
-                            <div class="flex items-center gap-1.5 pt-2">
-                                @if(!$photo->is_cover)
-                                    <form action="{{ route('photos.cover', $photo) }}" method="POST" class="flex-1">
+            foreach ($tripCatchRecords as $catchRecord) {
+                $catchTitle = trim(($catchRecord->length ? $catchRecord->length . '" ' : '') . ($catchRecord->fishBreed->name ?? 'Catch') . ($catchRecord->weight ? ' (' . $catchRecord->weight . ' lbs)' : ''));
+                $catchPills = array_values(array_filter([
+                    $catchRecord->fishBreed->name ?? null,
+                    $catchRecord->length ? $catchRecord->length . ' in' . ($catchRecord->weight ? ' · ' . $catchRecord->weight . ' lbs' : '') : null,
+                    $catchRecord->released ? 'Released' : 'Kept',
+                    $catchRecord->lake->name ?? null,
+                    $catchRecord->angler->fullName ?? null,
+                    $catchRecord->caught ? \Illuminate\Support\Carbon::parse($catchRecord->caught)->format('M j, Y') : null,
+                    $catchRecord->lure->displayName ?? null,
+                ]));
+                foreach ($catchRecord->photos as $catchPhoto) {
+                    $idx = count($expeditionLightboxItems);
+                    $item = [
+                        'src' => $catchPhoto->url,
+                        'title' => $catchTitle,
+                        'caption' => $catchPhoto->caption ?: ('Logged during ' . $expedition->description),
+                        'badge' => 'Trip Catch',
+                        'badgeVariant' => 'teal',
+                        'ctaLabel' => 'View Catch Dossier →',
+                        'ctaUrl' => url('/record/' . $catchRecord->id),
+                        'pills' => $catchPills,
+                    ];
+                    $expeditionLightboxItems[] = $item;
+                    $catchDisplayItems[] = [
+                        'photo' => $catchPhoto,
+                        'record' => $catchRecord,
+                        'title' => $catchTitle,
+                        'index' => $idx,
+                    ];
+                }
+            }
+
+            $albumCount = count($albumDisplayItems);
+            $catchPhotoCount = count($catchDisplayItems);
+            $totalGalleryCount = count($expeditionLightboxItems);
+        @endphp
+
+        @if($totalGalleryCount > 0)
+            <div x-data="{ filter: 'all', items: @js($expeditionLightboxItems) }" class="space-y-4">
+                @if($albumCount > 0 && $catchPhotoCount > 0)
+                    <div class="flex flex-wrap items-center gap-2">
+                        <button type="button"
+                                @click="filter = 'all'"
+                                :class="filter === 'all' ? 'bg-teal-600 text-white border-teal-600 shadow-xs' : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:border-teal-400'"
+                                class="px-3 py-1.5 rounded-xl text-xs font-bold border transition-colors cursor-pointer">
+                            All ({{ $totalGalleryCount }})
+                        </button>
+                        <button type="button"
+                                @click="filter = 'album'"
+                                :class="filter === 'album' ? 'bg-teal-600 text-white border-teal-600 shadow-xs' : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:border-teal-400'"
+                                class="px-3 py-1.5 rounded-xl text-xs font-bold border transition-colors cursor-pointer">
+                            Trip Album ({{ $albumCount }})
+                        </button>
+                        <button type="button"
+                                @click="filter = 'catch'"
+                                :class="filter === 'catch' ? 'bg-teal-600 text-white border-teal-600 shadow-xs' : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:border-teal-400'"
+                                class="px-3 py-1.5 rounded-xl text-xs font-bold border transition-colors cursor-pointer">
+                            Trip Catches ({{ $catchPhotoCount }})
+                        </button>
+                    </div>
+                @endif
+
+                <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3">
+                    @foreach($albumDisplayItems as $entry)
+                        @php $photo = $entry['photo']; @endphp
+                        <div x-show="filter === 'all' || filter === 'album'"
+                             @click="window.openMediaLightbox({ items, index: {{ $entry['index'] }}, context: 'Expedition Album', theme: 'teal' })"
+                             class="relative group aspect-4/3 rounded-2xl overflow-hidden border border-slate-200 dark:border-slate-800 shadow-xs bg-slate-900 cursor-zoom-in">
+                            <img src="{{ $photo->url }}" alt="Expedition photo" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300">
+                            
+                            @if($photo->is_cover)
+                                <span class="absolute top-2 left-2 bg-teal-600/90 text-white text-[10px] font-bold px-2 py-0.5 rounded-md shadow-xs backdrop-blur-xs">Cover</span>
+                            @endif
+
+                            @if($photo->caption)
+                                <div class="absolute bottom-0 inset-x-0 bg-gradient-to-t from-slate-950/90 via-slate-950/60 to-transparent p-2.5 pointer-events-none">
+                                    <p class="text-[11px] text-white font-medium line-clamp-1 drop-shadow-xs">{{ $photo->caption }}</p>
+                                </div>
+                            @endif
+
+                            <!-- Hover Action Bar -->
+                            <div class="absolute inset-0 bg-slate-950/60 opacity-0 group-hover:opacity-100 transition-opacity flex flex-col justify-between p-2.5">
+                                <div class="flex items-center justify-between">
+                                    <span class="text-[10px] text-slate-200 font-mono">{{ $photo->created_at->format('M j') }}</span>
+                                    <form action="{{ route('photos.destroy', $photo) }}" method="POST" class="inline" onclick="event.stopPropagation()" onsubmit="return confirm('Remove photo from album?')">
                                         @csrf
-                                        <button type="submit" class="w-full py-1 bg-white/90 hover:bg-white text-slate-950 text-[10px] font-bold rounded-lg shadow-xs cursor-pointer">Set Cover</button>
+                                        @method('DELETE')
+                                        <button type="submit" class="w-6 h-6 rounded-full bg-rose-600/90 hover:bg-rose-600 text-white flex items-center justify-center text-xs shadow-xs cursor-pointer" title="Delete photo">✕</button>
                                     </form>
-                                @endif
-                                @auth
-                                    @if(auth()->user()->angler)
-                                        <form action="{{ route('photos.avatar', $photo) }}" method="POST" class="flex-1" onsubmit="return confirm('Set this photo as your profile avatar?')">
+                                </div>
+
+                                <div class="flex items-center gap-1.5 pt-2">
+                                    @if(!$photo->is_cover)
+                                        <form action="{{ route('photos.cover', $photo) }}" method="POST" class="flex-1" onclick="event.stopPropagation()">
                                             @csrf
-                                            <button type="submit" class="w-full py-1 bg-teal-500/90 hover:bg-teal-400 text-slate-950 text-[10px] font-bold rounded-lg shadow-xs cursor-pointer">Avatar</button>
+                                            <button type="submit" class="w-full py-1 bg-white/90 hover:bg-white text-slate-950 text-[10px] font-bold rounded-lg shadow-xs cursor-pointer">Set Cover</button>
                                         </form>
                                     @endif
-                                @endauth
+                                    @auth
+                                        @if(auth()->user()->angler)
+                                            <form action="{{ route('photos.avatar', $photo) }}" method="POST" class="flex-1" onclick="event.stopPropagation()" onsubmit="return confirm('Set this photo as your profile avatar?')">
+                                                @csrf
+                                                <button type="submit" class="w-full py-1 bg-teal-500/90 hover:bg-teal-400 text-slate-950 text-[10px] font-bold rounded-lg shadow-xs cursor-pointer">Avatar</button>
+                                            </form>
+                                        @endif
+                                    @endauth
+                                </div>
                             </div>
                         </div>
-                    </div>
-                @endforeach
+                    @endforeach
+
+                    @foreach($catchDisplayItems as $entry)
+                        @php
+                            $catchPhoto = $entry['photo'];
+                            $catchRecord = $entry['record'];
+                        @endphp
+                        <button type="button"
+                                x-show="filter === 'all' || filter === 'catch'"
+                                @click="window.openMediaLightbox({ items, index: {{ $entry['index'] }}, context: 'Expedition Album', theme: 'teal' })"
+                                class="relative group aspect-4/3 rounded-2xl overflow-hidden border border-teal-500/30 dark:border-teal-500/40 shadow-xs bg-slate-900 cursor-zoom-in text-left">
+                            <img src="{{ $catchPhoto->url }}" alt="{{ $entry['title'] }}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300">
+                            <span class="absolute top-2 left-2 bg-teal-600/90 text-white text-[10px] font-bold px-2 py-0.5 rounded-md shadow-xs backdrop-blur-xs">Trip Catch</span>
+                            <div class="absolute bottom-0 inset-x-0 bg-gradient-to-t from-slate-950/90 via-slate-950/60 to-transparent p-2.5 pointer-events-none">
+                                <p class="text-[11px] text-white font-semibold line-clamp-1 drop-shadow-xs">{{ $entry['title'] }}</p>
+                                <p class="text-[10px] text-slate-300 line-clamp-1">{{ $catchRecord->angler->fullName ?? '' }}</p>
+                            </div>
+                        </button>
+                    @endforeach
+                </div>
             </div>
         @else
             <div class="text-center py-10 border-2 border-dashed border-slate-100 dark:border-slate-800 rounded-2xl space-y-2">
@@ -635,33 +765,10 @@
         </x-card>
     @endif
 </div>
-
-<!-- Expedition Photo Lightbox Modal -->
-<div id="photo-lightbox-modal" class="fixed inset-0 z-50 bg-slate-950/90 backdrop-blur-sm hidden flex items-center justify-center p-4" onclick="closePhotoLightbox()">
-    <div class="relative max-w-5xl max-h-[90vh] flex flex-col items-center" onclick="event.stopPropagation()">
-        <img id="photo-lightbox-img" src="" alt="Full Expedition Photo" class="max-w-full max-h-[80vh] rounded-2xl object-contain shadow-2xl">
-        <p id="photo-lightbox-caption" class="text-white text-xs font-semibold mt-3 text-center"></p>
-        <button type="button" onclick="closePhotoLightbox()" class="absolute -top-3 -right-3 w-8 h-8 rounded-full bg-slate-800 text-white flex items-center justify-center text-sm hover:bg-slate-700 shadow-lg cursor-pointer">✕</button>
-    </div>
-</div>
 @endsection
 
 @section('scripts')
 <script>
-function openPhotoLightbox(src, caption) {
-    document.getElementById('photo-lightbox-img').src = src;
-    document.getElementById('photo-lightbox-caption').textContent = caption || '';
-    document.getElementById('photo-lightbox-modal').classList.remove('hidden');
-}
-
-function closePhotoLightbox() {
-    document.getElementById('photo-lightbox-modal').classList.add('hidden');
-}
-
-document.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape') closePhotoLightbox();
-});
-
 document.addEventListener('DOMContentLoaded', function () {
     const gpsRecords = @json($recordsWithGps);
     const visitedLakes = @json($visitedLakes);

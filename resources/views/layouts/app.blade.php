@@ -451,6 +451,9 @@
         <livewire:modals.quick-catch-modal />
     @endauth
 
+    <!-- Global Fullscreen Media Lightbox -->
+    <x-media-lightbox />
+
     <script>
         @auth
         if ('serviceWorker' in navigator) {
@@ -462,8 +465,11 @@
         }
         @endauth
 
-        // Global hotkey: Alt + C or Q (when outside input) to trigger Quick Catch modal
+        // Global hotkey: Alt + C or Q (when outside input and lightbox is closed) to trigger Quick Catch modal
         document.addEventListener('keydown', (e) => {
+            if (window.__mediaLightboxOpen) {
+                return;
+            }
             if ((e.altKey && (e.key === 'c' || e.key === 'C')) || 
                 ((e.key === 'q' || e.key === 'Q') && !['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement?.tagName) && !e.ctrlKey && !e.metaKey && !e.altKey)) {
                 e.preventDefault();

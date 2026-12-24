@@ -14,33 +14,26 @@ _All Priority 1 initiatives and Security/Operations Waves 1–3 are completed. S
 
 ### 🚀 Priority 2 (P2): Tactical Intelligence, UI/UX & Spatial Visualizations
 
-_Completed P2 initiatives: Interactive JavaScript Telemetry Visualizations (#68), Lake Show Query Consolidation, `AnglerTelemetryService`, Action Class Standardization (`UpdateCatchRecordAction`, `CreateLakeAction`, `UpdateLakeAction`), Catch Directory Weather Hydration Optimization (#71), Wave 3 Query/Index Optimization (#78), and Map Explorer Context Menu: 1-Click "Create Lake" & "Quick Catch" Pinning (#83)._
+_Completed P2 initiatives: Interactive JavaScript Telemetry Visualizations (#68), Lake Show Query Consolidation, `AnglerTelemetryService`, Action Class Standardization (`UpdateCatchRecordAction`, `CreateLakeAction`, `UpdateLakeAction`), Catch Directory Weather Hydration Optimization (#71), Wave 3 Query/Index Optimization (#78), Map Explorer Context Menu: 1-Click "Create Lake" & "Quick Catch" Pinning (#83), and Fullscreen Catch & Expedition Media Lightbox / Multi-Photo Carousel (`<x-media-lightbox />`) (#86)._
 
-#### 1. Fullscreen Catch & Expedition Media Lightbox / Multi-Photo Carousel (`<x-media-lightbox />`)
-- **Agents**: `ui-ux-auditor`, `livewire-architect`
-- **Impact**: **Medium-High** (Photo Gallery UX & Boat Sharing)
-- **Description**:
-  - Build a global, responsive Alpine.js media lightbox component for viewing catch photos, expedition gallery snapshots, and journal scans in high resolution.
-  - Support multi-photo sets with previous/next carousel controls, thumbnail navigation strip, keyboard shortcuts (`←`/`→`/`Esc`), touch swipe gestures, and photo metadata telemetry overlay (Angler, Species, Length/Weight, Lake, Date).
-
-#### 2. Secondary Views, Catch Dossier & Entity Forms Dark Mode Completion (`dark:` Parity)
+#### 1. Secondary Views & Entity Forms Dark Mode Completion (`dark:` Parity)
 - **Agents**: `ui-ux-auditor`, `tailwindcss-development`
 - **Impact**: **Medium-High** (Visual Consistency & Night/Dawn Boat Readability)
 - **Description**:
-  - Complete `dark:` utility token coverage across remaining ~22 secondary views that currently render hardcoded light surfaces (`bg-white`, `bg-slate-50`, `text-slate-900`) and badge class helpers in [`WeatherTelemetryService.php`](file:///home/gmroczek/git/fishing/app/Services/WeatherTelemetryService.php):
-    * Catch Detail Dossier (`resources/views/record/show.blade.php`)
+  - Complete `dark:` utility token coverage across remaining ~21 secondary views that currently render hardcoded light surfaces (`bg-white`, `bg-slate-50`, `text-slate-900`) and badge class helpers in [`WeatherTelemetryService.php`](file:///home/gmroczek/git/fishing/app/Services/WeatherTelemetryService.php):
+    * ~~Catch Detail Dossier (`resources/views/record/show.blade.php`)~~ *(Completed in #86)*
     * Global Omnibox Search Results (`resources/views/search/index.blade.php`)
     * Entity Create & Edit Forms (`record/edit.blade.php`, `lake/create.blade.php`, `lake/edit.blade.php`, `expedition/create.blade.php`, `expedition/edit.blade.php`)
     * Offline Map Downloader & Sync Review (`map/offline.blade.php`, `record/offline-review.blade.php`)
 
-#### 3. Lake & Expedition Dossier Spatial Map Rebalancing (2-Column Taller Aspect Layout)
+#### 2. Lake & Expedition Dossier Spatial Map Rebalancing (2-Column Taller Aspect Layout)
 - **Agents**: `ui-ux-auditor`, `seasoned-angler-advisor`
 - **Impact**: **Medium** (Dossier Layout & Cartographic Usability)
 - **Description**:
   - Restructure map presentation on `/lake/{id}` and `/expedition/{id}` from narrow, full-width strips (420px) to a responsive 2-column grid layout (e.g. 2/3 map canvas + 1/3 companion telemetry/trophy card stack).
   - Increase map height to 520px–600px for expanded bathymetric and track visibility without excessive page scrolling.
 
-#### 4. Lake Directory Species Biodiversity Columns, Filtering & Map Popovers
+#### 3. Lake Directory Species Biodiversity Columns, Filtering & Map Popovers
 - **Agents**: `laravel-architect`, `ui-ux-auditor`
 - **Impact**: **Medium** (Fishery Intelligence & Search)
 - **Description**:
@@ -48,12 +41,12 @@ _Completed P2 initiatives: Interactive JavaScript Telemetry Visualizations (#68)
   - Integrate a "Filter by Species" dropdown in `GenericDataTable` for lakes.
   - Enhance Map Explorer push-pin popovers with species avatar badges to quickly identify target fisheries on the water.
 
-#### 5. FMZ Fishing Regulations Warning & Slot Limit Compliance Alerts
+#### 4. FMZ Fishing Regulations Warning & Slot Limit Compliance Alerts
 - **Agents**: `seasoned-angler-advisor`, `laravel-architect`
 - **Impact**: **High** (Legal & Conservation Compliance)
 - **Description**: Connect existing `FishingRule` and `FishingZone` relations to the Quick Catch Modal and Lake Dossier to provide real-time slot limit compliance warnings (e.g., Ontario FMZ 2 / FMZ 4 Walleye slot: *None between 16.1" and 22.0"*) and season open/close indicators during catch logging.
 
-#### 6. Outdoor Boat Usability & Responsive Table-to-Card Stack
+#### 5. Outdoor Boat Usability & Responsive Table-to-Card Stack
 - **Agents**: `ui-ux-auditor`, `livewire-architect`, `seasoned-angler-advisor`
 - **Impact**: **Medium-High** (Mobile & Boat Cockpit Usability)
 - **Description**: Optimize user experience for open-water boat navigation under direct sunlight and high glare:
@@ -61,7 +54,7 @@ _Completed P2 initiatives: Interactive JavaScript Telemetry Visualizations (#68)
   * **44px Tap Target Enforcement**: Audit and expand touch boundaries on all mobile filter pills, table sorting chevrons, and pagination buttons.
   * **WCAG AAA Sunlight Contrast**: Elevate secondary text contrast ratios to $\ge 7:1$ to prevent washout on polarized mobile screens.
 
-#### 7. Fish Species Illustration Asset Pipeline: Alpha Transparency & WebP/PNG Conversion
+#### 6. Fish Species Illustration Asset Pipeline: Alpha Transparency & WebP/PNG Conversion
 - **Agents**: `ui-ux-auditor`, `laravel-architect`
 - **Impact**: **Medium** (Visual Polish & Dark Mode Aesthetic)
 - **Description**: Upgrade the fish species and lure asset library with true alpha transparency:
@@ -599,7 +592,7 @@ _Completed P3 initiatives: PHP 8.3.37 Runtime Alignment & Zero-SSH Pull Deployme
 
 </details>
 
-### Recent Completed Milestones (#65–#85)
+### Recent Completed Milestones (#65–#86)
 
 65. **Security Maintenance & Dependency Hygiene (P1.3)**:
     - **NPM Vulnerability Remediation**:
@@ -930,3 +923,18 @@ _Completed P3 initiatives: PHP 8.3.37 Runtime Alignment & Zero-SSH Pull Deployme
       * Playwright E2E full suite (`./vendor/bin/sail npm run test:e2e`): **68 passed** (`4.8m`, 0 failures) across both `chromium` and `Pixel 10 Pro` (including `quick-catch-map.spec.js` **10/10 passed** in `53.6s`).
       * Larastan Level 5: **0 errors across 164 files**.
       * Full PHPUnit suite: **436 passed (2,060 assertions)** in `194.85s` (0 failures).
+
+86. **Global Fullscreen Media Lightbox & Multi-Photo Carousel (`<x-media-lightbox />`) with Light & Dark Mode (P2.1 Option 2)**:
+    - **Zero-Dependency Blade + Alpine.js Lightbox (`resources/views/components/media-lightbox.blade.php`)**:
+      * Built global `<x-media-lightbox />` mounted once in [`layouts/app.blade.php`](file:///home/gmroczek/git/fishing/resources/views/layouts/app.blade.php) with `window.openMediaLightbox(...)`, backwards-compatible `window.openPhotoLightbox(...)`, body scroll locking, and global `q`/`Alt+C` hotkey suppression while open.
+      * Implemented full Light & Dark mode Tailwind v4 styling across the overlay, top bar, controls, stage, image frame, floating telemetry HUD, badges, metadata pills, and scrollable bottom thumbnail strip.
+      * Added `1× / 2× / 3×` zoom buttons + Reset, double-click zoom toggle, mouse-wheel zoom, clamped pointer drag-to-pan, horizontal touch swipe navigation at `1×`, toggleable telemetry HUD (`I` key), full-res download link, and keyboard shortcuts (`←`, `→`, `+`, `−`, `0`, `I`, `Esc`).
+      * Fixed Leaflet map bleed-through by raising the lightbox overlay to `z-[2000]` (above Leaflet's `400–1000` panes) and isolating map stacking contexts (`relative z-0 isolate`) on `#expedition-gps-map` and `#catch-pin-map`.
+    - **App-Wide Gallery Integration & Bug Fixes**:
+      * **Catch Dossier ([`record/show.blade.php`](file:///home/gmroczek/git/fishing/resources/views/record/show.blade.php)):** Removed legacy `#photo-lightbox-modal`, synced primary photo click with active thumbnail index (fixing stale `$primary->url` bug), added SSR `src` fallback, and completed full `dark:` mode parity across the page.
+      * **Expedition Dossier ([`ExpeditionController.php`](file:///home/gmroczek/git/fishing/app/Http/Controllers/ExpeditionController.php), [`expedition/show.blade.php`](file:///home/gmroczek/git/fishing/resources/views/expedition/show.blade.php)):** Removed legacy modal, wired multi-page journal scan strips, eager-loaded `journalEntries.pages`/relations + in-window trip catch photos, and built a unified `All / Trip Album / Trip Catches` gallery feeding one swipeable lightbox reel.
+      * **Journal Reader ([`journal/show.blade.php`](file:///home/gmroczek/git/fishing/resources/views/journal/show.blade.php)):** Fixed `ReferenceError: openPhotoLightbox is not defined`, wired all scanned pages into the amber-themed lightbox synced with page thumbnails, and added SSR `src` fallback.
+      * **Catch Edit ([`RecordController.php`](file:///home/gmroczek/git/fishing/app/Http/Controllers/RecordController.php), [`record/edit.blade.php`](file:///home/gmroczek/git/fishing/resources/views/record/edit.blade.php)):** Added click-to-preview lightbox triggers on attached photo cards with `dark:` surface tokens.
+    - **Automated Verification**:
+      * Added unit/feature tests in [`BladeComponentsTest.php`](file:///home/gmroczek/git/fishing/tests/Feature/BladeComponentsTest.php) and [`MediaLightboxViewsTest.php`](file:///home/gmroczek/git/fishing/tests/Feature/MediaLightboxViewsTest.php), plus Playwright E2E spec [`tests/e2e/media-lightbox.spec.js`](file:///home/gmroczek/git/fishing/tests/e2e/media-lightbox.spec.js) verifying carousel navigation, zoom/pan controls, HUD toggle, Light/Dark mode contrast, `zIndex >= 2000`, and `Esc` close.
+      * Rebuilt Vite assets (`public/build/assets/app-DuNLrUIr.css`, `public/build/assets/app-C0ufPU7O.js`), passed Larastan Level 5 (**0 errors across 164 files**), full PHPUnit suite (**441 passed, 2,099 assertions**, `282.86s`, 0 failures), and full Playwright E2E suite (**70 passed**, `5.2m`, 0 failures across `chromium` and `Pixel 10 Pro`).
