@@ -161,7 +161,7 @@ class RecordController extends Controller
     {
         $this->authorize('update', $record);
 
-        $record->load('photos');
+        $record->load(['photos', 'angler', 'lake', 'fishBreed', 'lure']);
 
         return view('record.edit', [
             'record' => $record,

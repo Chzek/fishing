@@ -226,6 +226,26 @@ class BladeComponentsTest extends TestCase
         $view->assertSee('Species');
         $view->assertSee('100 fish');
     }
+
+    #[Test]
+    public function media_lightbox_component_renders_controls_and_dark_mode_tokens(): void
+    {
+        $view = $this->blade('<x-media-lightbox />');
+
+        $view->assertSee('data-testid="media-lightbox-overlay"', false);
+        $view->assertSee('data-testid="media-lightbox-hud"', false);
+        $view->assertSee('data-testid="media-lightbox-zoom-in"', false);
+        $view->assertSee('data-testid="media-lightbox-zoom-out"', false);
+        $view->assertSee('data-testid="media-lightbox-zoom-reset"', false);
+        $view->assertSee('data-testid="media-lightbox-hud-toggle"', false);
+        $view->assertSee('data-testid="media-lightbox-close"', false);
+        $view->assertSee('open-media-lightbox', false);
+        $view->assertSee('window.openMediaLightbox', false);
+        $view->assertSee('dark:bg-slate-950/95', false);
+        $view->assertSee('bg-slate-100/95', false);
+        $view->assertSee('dark:bg-slate-900/90', false);
+        $view->assertSee('z-[2000]', false);
+    }
 }
 
 

@@ -108,20 +108,43 @@
 
             <!-- Existing Photos Gallery with management -->
             @if($record->photos && $record->photos->count() > 0)
-                <div class="space-y-2 pt-3 border-t border-slate-100">
-                    <label class="block text-xs font-bold uppercase tracking-wider text-slate-700">Attached Catch Photos ({{ $record->photos->count() }})</label>
+                @php
+                    $editTitle = trim(($record->length ? $record->length . '" ' : '') . ($record->fishBreed->name ?? 'Catch') . ($record->weight ? ' (' . $record->weight . ' lbs)' : ''));
+                    $editPills = array_values(array_filter([
+                        $record->fishBreed->name ?? null,
+                        $record->length ? $record->length . ' in' . ($record->weight ? ' · ' . $record->weight . ' lbs' : '') : null,
+                        $record->lake->name ?? null,
+                        $record->angler->fullName ?? null,
+                        $record->caught ? \Illuminate\Support\Carbon::parse($record->caught)->format('M j, Y') : null,
+                        $record->lure->displayName ?? null,
+                    ]));
+                    $editLightboxItems = $record->photos->values()->map(function ($p, $idx) use ($record, $editTitle, $editPills) {
+                        return [
+                            'src' => $p->url,
+                            'title' => $editTitle,
+                            'caption' => $p->caption ?: ('Attached photo ' . ($idx + 1) . ' of ' . $record->photos->count()),
+                            'badge' => $p->is_cover ? 'Cover' : ($record->released ? 'Released' : 'Kept'),
+                            'badgeVariant' => $p->is_cover ? 'teal' : ($record->released ? 'emerald' : 'amber'),
+                            'pills' => $editPills,
+                        ];
+                    })->all();
+                @endphp
+                <div x-data="{ items: @js($editLightboxItems) }" class="space-y-2 pt-3 border-t border-slate-100 dark:border-slate-800">
+                    <label class="block text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300">Attached Catch Photos ({{ $record->photos->count() }})</label>
                     <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
                         @foreach($record->photos as $photo)
-                            <div class="relative group aspect-square rounded-xl overflow-hidden border border-slate-200 shadow-sm bg-slate-100">
+                            <div class="relative group aspect-square rounded-xl overflow-hidden border border-slate-200 dark:border-slate-700 shadow-sm bg-slate-100 dark:bg-slate-800 cursor-zoom-in"
+                                 @click="window.openMediaLightbox({ items, index: {{ $loop->index }}, context: 'Catch Dossier', theme: 'teal' })">
                                 <img src="{{ $photo->url }}" alt="Catch photo" class="w-full h-full object-cover">
                                 @if($photo->is_cover)
                                     <span class="absolute top-1.5 left-1.5 bg-teal-600/90 text-white text-[10px] font-bold px-1.5 py-0.5 rounded shadow-xs">Cover</span>
                                 @endif
                                 <div class="absolute inset-0 bg-slate-950/60 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center gap-2 p-2">
+                                    <button type="button" @click.stop="window.openMediaLightbox({ items, index: {{ $loop->index }}, context: 'Catch Dossier', theme: 'teal' })" class="px-2 py-1 bg-teal-500/90 hover:bg-teal-400 text-slate-950 text-[10px] font-bold rounded shadow cursor-pointer" title="Preview full photo">View</button>
                                     @if(!$photo->is_cover)
-                                        <button type="submit" form="cover-form-{{ $photo->id }}" class="px-2 py-1 bg-white/90 hover:bg-white text-slate-900 text-[10px] font-bold rounded shadow cursor-pointer" title="Set as primary cover">Cover</button>
+                                        <button type="submit" form="cover-form-{{ $photo->id }}" @click.stop class="px-2 py-1 bg-white/90 hover:bg-white text-slate-900 text-[10px] font-bold rounded shadow cursor-pointer" title="Set as primary cover">Cover</button>
                                     @endif
-                                    <button type="submit" form="delete-form-{{ $photo->id }}" class="w-7 h-7 bg-rose-600 hover:bg-rose-500 text-white rounded-full flex items-center justify-center text-xs shadow cursor-pointer" title="Remove photo" onclick="return confirm('Remove this photo?')">✕</button>
+                                    <button type="submit" form="delete-form-{{ $photo->id }}" @click.stop class="w-7 h-7 bg-rose-600 hover:bg-rose-500 text-white rounded-full flex items-center justify-center text-xs shadow cursor-pointer" title="Remove photo" onclick="return confirm('Remove this photo?')">✕</button>
                                 </div>
                             </div>
                         @endforeach
