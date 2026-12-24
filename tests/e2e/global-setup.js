@@ -32,7 +32,9 @@ async function globalSetup(config) {
     const storageStatePath = path.join(authDir, 'user.json');
 
     const browser = await chromium.launch();
-    const page = await browser.newPage();
+    const page = await browser.newPage({
+        extraHTTPHeaders: { 'X-Playwright-Test': '1' },
+    });
 
     await page.goto(`${baseURL}/login`);
     await page.locator('input#email').fill('test.playwright@fishinglogbook.local');
