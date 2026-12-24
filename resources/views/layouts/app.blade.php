@@ -43,7 +43,9 @@
 
     <!-- Vite Scripts & Styles -->
     @vite(['resources/css/app.css', 'resources/js/app.js'])
+    @auth
     <script src="{{ asset('js/offline-sync.js') }}" defer></script>
+    @endauth
 
     <!-- Leaflet CSS & JS for Offline Maps -->
     <link rel="stylesheet" href="{{ asset('css/leaflet.css') }}">
@@ -450,6 +452,7 @@
     @endauth
 
     <script>
+        @auth
         if ('serviceWorker' in navigator) {
             window.addEventListener('load', () => {
                 navigator.serviceWorker.register('/sw.js')
@@ -457,6 +460,7 @@
                     .catch((err) => console.log('Service Worker registration failed:', err));
             });
         }
+        @endauth
 
         // Global hotkey: Alt + C or Q (when outside input) to trigger Quick Catch modal
         document.addEventListener('keydown', (e) => {

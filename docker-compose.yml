@@ -11,6 +11,7 @@ services:
         environment:
             WWWUSER: '${WWWUSER}'
             LARAVEL_SAIL: 1
+            PLAYWRIGHT_BROWSERS_PATH: /var/www/html/playwright/.browsers
         volumes:
             - '.:/var/www/html'
         networks:

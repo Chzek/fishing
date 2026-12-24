@@ -11,17 +11,21 @@ This skill provides testing guidelines and execution procedures for Playwright e
 
 ## Execution Commands
 
+- **Install Chromium browser binary (one-time, persisted in `playwright/.browsers/`)**:
+  ```bash
+  ./vendor/bin/sail npm run test:e2e:install
+  ```
 - **Run all E2E tests**:
   ```bash
-  npm run test:e2e
+  ./vendor/bin/sail npm run test:e2e
   ```
 - **Run headed mode for visual debugging**:
   ```bash
-  npm run test:e2e:headed
+  ./vendor/bin/sail npm run test:e2e:headed
   ```
 - **View HTML test report**:
   ```bash
-  npm run test:e2e:report
+  ./vendor/bin/sail npm run test:e2e:report
   ```
 
 ---

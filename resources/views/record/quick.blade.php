@@ -15,7 +15,9 @@
         </div>
 
         <span id="network-status" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-slate-800 text-slate-300 border border-slate-700">
-            Checking connection...
+            <span id="network-status-checking">Checking connection...</span>
+            <span id="network-status-online" class="hidden inline-flex items-center gap-1.5"><x-lucide-wifi class="w-3.5 h-3.5 text-emerald-400" /> Online (Cabin)</span>
+            <span id="network-status-offline" class="hidden inline-flex items-center gap-1.5"><x-lucide-wifi-off class="w-3.5 h-3.5 text-amber-400" /> Offline (Boat Mode)</span>
         </span>
     </div>
 
@@ -75,7 +77,7 @@
                 </div>
 
                 <!-- 100% Offline-Ready Tacklebox Lure Selector -->
-                <div class="space-y-1.5" x-data="offlineLureSelector(@js($lures))" x-init="init()">
+                <div class="space-y-1.5" x-data="offlineLureSelector(@js($lures))" x-init="init()" data-testid="lure-selector-root">
                     <label class="block text-xs font-bold uppercase tracking-wider text-slate-700">Lure / Bait (Optional)</label>
                     
                     {{-- Hidden input for form submission --}}
@@ -84,7 +86,7 @@
                     <div class="relative w-full" @click.outside="isOpen = false" @keydown.escape.window="isOpen = false">
                         <!-- Active Selected Lure Card -->
                         <template x-if="selectedLure">
-                            <div class="w-full bg-white rounded-xl p-2.5 sm:p-3 border border-teal-500/30 bg-gradient-to-r from-teal-50/40 via-white to-sky-50/30 shadow-xs flex items-center justify-between gap-2">
+                            <div data-testid="lure-selected-card" class="w-full bg-white rounded-xl p-2.5 sm:p-3 border border-teal-500/30 bg-gradient-to-r from-teal-50/40 via-white to-sky-50/30 shadow-xs flex items-center justify-between gap-2">
                                 <div class="flex items-center gap-2.5 min-w-0">
                                     <div class="w-8 h-8 rounded-lg bg-teal-600 text-white flex items-center justify-center shrink-0">
                                         <x-lucide-fishing-hook class="w-4 h-4" />
@@ -116,6 +118,7 @@
                                        x-model="search"
                                        @focus="isOpen = true"
                                        placeholder="Tap to search tacklebox lures..."
+                                       data-testid="lure-search-input"
                                        class="w-full h-11 pl-10 pr-10 rounded-xl border border-slate-200 bg-slate-50/50 text-slate-800 text-sm placeholder-slate-400 focus:bg-white focus:ring-2 focus:ring-teal-500/20 focus:border-teal-500 transition-colors">
                                 <button type="button"
                                         @click="isOpen = !isOpen"
@@ -129,6 +132,7 @@
 
                         <!-- Offline Dropdown Tray -->
                         <div x-show="isOpen"
+                             data-testid="lure-dropdown-tray"
                              x-transition:enter="transition ease-out duration-150"
                              x-transition:enter-start="opacity-0 translate-y-1"
                              x-transition:enter-end="opacity-100 translate-y-0"
@@ -160,6 +164,7 @@
                             <div class="overflow-y-auto divide-y divide-slate-100 flex-1 overscroll-contain">
                                 <template x-for="lure in filteredLures" :key="lure.id">
                                     <div @click="selectLure(lure)"
+                                         :data-testid="'lure-item-' + lure.id"
                                          class="p-2.5 rounded-xl hover:bg-teal-50/70 active:bg-teal-100/80 cursor-pointer transition-colors flex items-center justify-between gap-3">
                                         <div class="min-w-0 flex items-center gap-2.5">
                                             <div class="w-7 h-7 rounded-lg bg-slate-100 text-slate-600 flex items-center justify-center shrink-0">
@@ -354,12 +359,18 @@ function rehydrateOfflineSelects() {
 
 document.addEventListener('DOMContentLoaded', () => {
     const netStatus = document.getElementById('network-status');
+    const netChecking = document.getElementById('network-status-checking');
+    const netOnline = document.getElementById('network-status-online');
+    const netOffline = document.getElementById('network-status-offline');
     const updateNetStatus = () => {
+        if (netChecking) netChecking.classList.add('hidden');
         if (navigator.onLine) {
-            netStatus.innerHTML = '<x-lucide-wifi class="w-3.5 h-3.5 text-emerald-400" /> Online (Cabin)';
+            if (netOnline) netOnline.classList.remove('hidden');
+            if (netOffline) netOffline.classList.add('hidden');
             netStatus.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30';
         } else {
-            netStatus.innerHTML = '<x-lucide-wifi-off class="w-3.5 h-3.5 text-amber-400" /> Offline (Boat Mode)';
+            if (netOnline) netOnline.classList.add('hidden');
+            if (netOffline) netOffline.classList.remove('hidden');
             netStatus.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-amber-500/15 text-amber-300 border border-amber-500/30';
         }
         if (window.initLucideIcons) window.initLucideIcons();

@@ -1,4 +1,4 @@
-const CACHE_NAME = 'fishinglog-v4';
+const CACHE_NAME = 'fishinglog-v5';
 const MAP_CACHE_NAME = 'fishinglog-map-tiles-v1';
 
 // Never cache sensitive admin, sync, telemetry, auth, or livewire endpoints in the browser Cache Storage
@@ -15,10 +15,6 @@ const NON_CACHEABLE_PATH_PREFIXES = [
 ];
 
 const STATIC_ASSETS = [
-  '/',
-  '/record/quick',
-  '/map/offline',
-  '/record/offline-review',
   '/manifest.json',
   '/favicon.ico',
   '/css/leaflet.css',
@@ -28,8 +24,7 @@ const STATIC_ASSETS = [
   '/css/images/marker-icon-2x.png',
   '/css/images/marker-shadow.png',
   '/css/images/layers.png',
-  '/css/images/layers-2x.png',
-  '/api/v1/reference-data'
+  '/css/images/layers-2x.png'
 ];
 
 self.addEventListener('install', (event) => {
@@ -100,7 +95,7 @@ self.addEventListener('fetch', (event) => {
     event.respondWith(
       fetch(event.request)
         .then((networkResponse) => {
-          if (networkResponse && networkResponse.status === 200) {
+          if (networkResponse && networkResponse.status === 200 && !networkResponse.redirected) {
             const clone = networkResponse.clone();
             caches.open(CACHE_NAME).then((cache) => cache.put(event.request, clone));
           }
@@ -122,7 +117,7 @@ self.addEventListener('fetch', (event) => {
   event.respondWith(
     fetch(event.request)
       .then((networkResponse) => {
-        if (networkResponse && networkResponse.status === 200) {
+        if (networkResponse && networkResponse.status === 200 && !networkResponse.redirected) {
           const responseClone = networkResponse.clone();
           caches.open(CACHE_NAME).then((cache) => {
             cache.put(event.request, responseClone);

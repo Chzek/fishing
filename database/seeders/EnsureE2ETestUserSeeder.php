@@ -23,13 +23,20 @@ class EnsureE2ETestUserSeeder extends Seeder
             [
                 'name' => 'Playwright Test User',
                 'password' => Hash::make(self::TEST_PASSWORD),
-                'type' => User::ADMIN_TYPE,
                 'email_verified_at' => now(),
             ]
         );
 
+        $dirty = false;
+        if ($user->type !== User::ADMIN_TYPE) {
+            $user->type = User::ADMIN_TYPE;
+            $dirty = true;
+        }
         if (!Hash::check(self::TEST_PASSWORD, $user->password)) {
             $user->password = Hash::make(self::TEST_PASSWORD);
+            $dirty = true;
+        }
+        if ($dirty) {
             $user->save();
         }
 
