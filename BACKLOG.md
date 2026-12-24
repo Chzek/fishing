@@ -599,7 +599,7 @@ _Completed P3 initiatives: PHP 8.3.37 Runtime Alignment & Zero-SSH Pull Deployme
 
 </details>
 
-### Recent Completed Milestones (#65–#83)
+### Recent Completed Milestones (#65–#84)
 
 65. **Security Maintenance & Dependency Hygiene (P1.3)**:
     - **NPM Vulnerability Remediation**:
@@ -906,3 +906,14 @@ _Completed P3 initiatives: PHP 8.3.37 Runtime Alignment & Zero-SSH Pull Deployme
     - **Automated Verification**:
       * Added PHPUnit tests in [`LakeControllerTest.php`](file:///home/gmroczek/git/fishing/tests/Feature/LakeControllerTest.php), [`QuickCatchModalLivewireTest.php`](file:///home/gmroczek/git/fishing/tests/Feature/QuickCatchModalLivewireTest.php), and [`MapExplorerContextMenuTest.php`](file:///home/gmroczek/git/fishing/tests/Feature/MapExplorerContextMenuTest.php), plus a Playwright E2E spec in [`tests/e2e/quick-catch-map.spec.js`](file:///home/gmroczek/git/fishing/tests/e2e/quick-catch-map.spec.js).
       * Rebuilt Vite production assets (`public/build/assets/app-BNfBLPs8.css`), passed Larastan Level 5 (**0 errors across 164 files**), and passed full PHPUnit test suite (**435 passed, 2,049 assertions**, 0 failures). *(Playwright browser binary not installed in Sail container, so E2E spec was not executed here.)*
+
+84. **Livewire 4 `open-quick-catch` Named-Parameter Fix & Security Advisory Patches (`axios` / `league/commonmark`)**:
+    - **Livewire 4 Event Dispatch Compatibility (`QuickCatchModal`)**:
+      * Updated [`QuickCatchModal::openQuickCatch()`](file:///home/gmroczek/git/fishing/app/Livewire/Modals/QuickCatchModal.php) to accept both `array $params = []` and optional named parameters (`lake_id`, `lakes_id`, `species_id`, `fish_breeds_id`, `expedition_id`, `expeditions_id`, `angler_id`, `anglers_id`, `lure_id`, `latitude`, `longitude`), merging non-null named overrides into `$params` so top-level named dispatches from [`LureCatalog.php`](file:///home/gmroczek/git/fishing/app/Livewire/Tacklebox/LureCatalog.php) and [`expedition/show.blade.php`](file:///home/gmroczek/git/fishing/resources/views/expedition/show.blade.php) no longer trigger Livewire 4 `Unknown named parameter` errors.
+      * Added `syncSelectedLure()` helper and `selectedLureId` watcher in [`quick-catch-modal.blade.php`](file:///home/gmroczek/git/fishing/resources/views/livewire/modals/quick-catch-modal.blade.php) so the selected lure chip syncs automatically when opening with a pre-filled `lure_id`.
+    - **Dependency Security Advisories (2 Advisories → 0)**:
+      * **npm (High — Dependabot #542):** Upgraded `axios` (`1.20.0` → **`1.23.0`**, removing unused `proxy-from-env` `2.1.0`) via `npm audit fix`, resolving `GHSA-6746-99mh-37fc` and `GHSA-26pv-57r2-4g6r`, and rebuilt Vite production assets (`public/build/assets/app-C0ufPU7O.js`, `public/build/assets/app-BNfBLPs8.css`).
+      * **Composer (Medium):** Upgraded `league/commonmark` (`2.10.15` → **`2.11.4`**), resolving `PKSA-pfdn-kcbw-n4m7` / `GHSA-3jp3-hwvj-8g9p`.
+    - **Automated Verification**:
+      * Added `quick_catch_modal_accepts_livewire_named_event_parameters_from_tacklebox_and_expeditions` in [`QuickCatchModalLivewireTest.php`](file:///home/gmroczek/git/fishing/tests/Feature/QuickCatchModalLivewireTest.php) covering all four dispatch forms.
+      * Verified `composer audit` (**0 advisories**), `npm audit` (**0 vulnerabilities**), Larastan Level 5 (**0 errors across 164 files**), targeted tests (**26 passed, 123 assertions**), and full PHPUnit suite (**436 passed, 2,060 assertions**, `199.29s`, 0 failures).

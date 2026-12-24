@@ -88,9 +88,37 @@ class QuickCatchModal extends Component
      * @param array<string, mixed> $params
      */
     #[On('open-quick-catch')]
-    public function openQuickCatch(array $params = []): void
-    {
+    public function openQuickCatch(
+        array $params = [],
+        ?string $lake_id = null,
+        ?string $lakes_id = null,
+        ?string $species_id = null,
+        ?string $fish_breeds_id = null,
+        ?string $expedition_id = null,
+        ?string $expeditions_id = null,
+        ?string $angler_id = null,
+        ?string $anglers_id = null,
+        ?string $lure_id = null,
+        mixed $latitude = null,
+        mixed $longitude = null,
+    ): void {
         abort_unless(Auth::check(), 403);
+
+        $namedOverrides = array_filter([
+            'lake_id' => $lake_id,
+            'lakes_id' => $lakes_id,
+            'species_id' => $species_id,
+            'fish_breeds_id' => $fish_breeds_id,
+            'expedition_id' => $expedition_id,
+            'expeditions_id' => $expeditions_id,
+            'angler_id' => $angler_id,
+            'anglers_id' => $anglers_id,
+            'lure_id' => $lure_id,
+            'latitude' => $latitude,
+            'longitude' => $longitude,
+        ], static fn (mixed $value): bool => $value !== null);
+
+        $params = array_merge($params, $namedOverrides);
 
         $this->isOpen = true;
         $this->statusMessage = null;
