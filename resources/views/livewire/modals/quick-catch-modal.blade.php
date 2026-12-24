@@ -23,8 +23,20 @@
                     this.localErrorMessage = null;
                     this.gpsStatus = '';
                     this.rehydrateSelects();
+                    this.syncSelectedLure();
                 }
             });
+            this.$watch('selectedLureId', () => {
+                this.syncSelectedLure();
+            });
+        },
+
+        syncSelectedLure() {
+            if (!this.selectedLureId) {
+                this.selectedLure = null;
+                return;
+            }
+            this.selectedLure = (this.lures || []).find(l => String(l.id) === String(this.selectedLureId)) || null;
         },
 
         get gpsDisplayLabel() {

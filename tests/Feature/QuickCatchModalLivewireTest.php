@@ -171,4 +171,51 @@ class QuickCatchModalLivewireTest extends TestCase
             ->assertSet('latitude', null)
             ->assertSet('longitude', null);
     }
+
+    #[Test]
+    public function quick_catch_modal_accepts_livewire_named_event_parameters_from_tacklebox_and_expeditions(): void
+    {
+        $user = User::factory()->create();
+        $lake = Lake::factory()->create(['latitude' => 48.012500, 'longitude' => -84.621000]);
+        $lure = Lure::factory()->create();
+        $expedition = Expedition::create([
+            'description' => 'Named Param Trip',
+            'start' => date('Y-m-d'),
+            'finish' => date('Y-m-d'),
+        ]);
+
+        // 1. LureCatalog dispatches top-level named lure_id
+        Livewire::actingAs($user)
+            ->test(QuickCatchModal::class)
+            ->dispatch('open-quick-catch', lure_id: (string) $lure->id)
+            ->assertSet('isOpen', true)
+            ->assertSet('lures_id', (string) $lure->id);
+
+        // 2. expedition/show.blade.php dispatches top-level named expedition_id
+        Livewire::actingAs($user)
+            ->test(QuickCatchModal::class)
+            ->dispatch('open-quick-catch', expedition_id: (string) $expedition->id)
+            ->assertSet('isOpen', true)
+            ->assertSet('expeditions_id', (string) $expedition->id);
+
+        // 3. Explicit params array wrapper
+        Livewire::actingAs($user)
+            ->test(QuickCatchModal::class)
+            ->dispatch('open-quick-catch', params: [
+                'latitude' => 48.0125,
+                'longitude' => -84.6210,
+            ])
+            ->assertSet('isOpen', true)
+            ->assertSet('latitude', 48.0125)
+            ->assertSet('longitude', -84.621);
+
+        // 4. Multiple top-level named parameters including coordinates and lake_id
+        Livewire::actingAs($user)
+            ->test(QuickCatchModal::class)
+            ->dispatch('open-quick-catch', latitude: 48.0125, longitude: -84.6210, lake_id: (string) $lake->id)
+            ->assertSet('isOpen', true)
+            ->assertSet('latitude', 48.0125)
+            ->assertSet('longitude', -84.621)
+            ->assertSet('lakes_id', (string) $lake->id);
+    }
 }
