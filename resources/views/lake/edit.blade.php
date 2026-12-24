@@ -2,19 +2,19 @@
 
 @section('content')
 <div class="max-w-3xl mx-auto space-y-6">
-    <div class="bg-white rounded-2xl p-6 sm:p-8 shadow-sm border border-slate-200/80 space-y-6">
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-100 pb-4">
+    <div class="bg-white dark:bg-slate-900 rounded-2xl p-6 sm:p-8 shadow-sm border border-slate-200/80 dark:border-slate-800 space-y-6">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-100 dark:border-slate-800 pb-4">
             <div class="flex items-center gap-3">
-                <div class="w-10 h-10 rounded-xl bg-teal-500/10 border border-teal-500/30 text-teal-600 flex items-center justify-center shrink-0">
+                <div class="w-10 h-10 rounded-xl bg-teal-500/10 dark:bg-teal-500/20 border border-teal-500/30 text-teal-600 dark:text-teal-400 flex items-center justify-center shrink-0">
                     <x-lucide-edit-3 class="w-5 h-5" />
                 </div>
                 <div>
-                    <h1 class="text-xl font-bold text-slate-900 tracking-tight">Edit Lake: {{ $lake->name }}</h1>
-                    <p class="text-xs text-slate-500">Update coordinates & waterbody details</p>
+                    <h1 class="text-xl font-bold text-slate-900 dark:text-white tracking-tight">Edit Lake: {{ $lake->name }}</h1>
+                    <p class="text-xs text-slate-500 dark:text-slate-400">Update coordinates & waterbody details</p>
                 </div>
             </div>
 
-            <button type="button" id="btn-use-gps" onclick="useCurrentGPS()" class="inline-flex items-center gap-1.5 bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs py-2 px-3.5 rounded-xl shadow transition-colors shrink-0">
+            <button type="button" id="btn-use-gps" onclick="useCurrentGPS()" class="inline-flex items-center gap-1.5 bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs py-2 px-3.5 rounded-xl shadow transition-colors shrink-0 cursor-pointer">
                 <x-lucide-navigation class="w-3.5 h-3.5" />
                 <span>Use Current GPS Location</span>
             </button>
@@ -27,13 +27,13 @@
 
             <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div class="space-y-1.5">
-                    <label for="name" class="block text-xs font-bold uppercase tracking-wider text-slate-700">Lake / Waterbody Name</label>
-                    <input type="text" id="name" name="name" value="{{ old('name', $lake->name) }}" required class="w-full h-11 px-3.5 rounded-xl border border-slate-200 bg-slate-50/50 text-slate-800 text-sm focus:ring-2 focus:ring-teal-500/20 focus:border-teal-500">
+                    <label for="name" class="block text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300">Lake / Waterbody Name</label>
+                    <input type="text" id="name" name="name" value="{{ old('name', $lake->name) }}" required class="w-full h-11 px-3.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/50 dark:bg-slate-950/80 text-slate-800 dark:text-slate-100 text-sm focus:ring-2 focus:ring-teal-500/20 focus:border-teal-500">
                 </div>
 
                 <div class="space-y-1.5">
-                    <label for="fishing_zone_id" class="block text-xs font-bold uppercase tracking-wider text-slate-700">Fishing License Zone (FMZ)</label>
-                    <select id="fishing_zone_id" name="fishing_zone_id" class="w-full h-11 px-3.5 rounded-xl border border-slate-200 bg-slate-50/50 text-slate-800 text-xs font-semibold focus:ring-2 focus:ring-teal-500/20 focus:border-teal-500">
+                    <label for="fishing_zone_id" class="block text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300">Fishing License Zone (FMZ)</label>
+                    <select id="fishing_zone_id" name="fishing_zone_id" class="w-full h-11 px-3.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/50 dark:bg-slate-950/80 text-slate-800 dark:text-slate-100 text-xs font-semibold focus:ring-2 focus:ring-teal-500/20 focus:border-teal-500">
                         <option value="">— Unspecified Zone —</option>
                         @if(isset($fishingZones))
                             @foreach($fishingZones as $zone)
@@ -48,40 +48,40 @@
 
             <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div class="space-y-1.5">
-                    <label for="input-lat" class="block text-xs font-bold uppercase tracking-wider text-slate-700">Latitude (°N)</label>
-                    <input type="text" id="input-lat" name="latitude" value="{{ old('latitude', $lake->latitude) }}" class="w-full h-11 px-3.5 rounded-xl border border-slate-200 bg-slate-50/50 text-slate-800 font-mono text-sm focus:ring-2 focus:ring-teal-500/20 focus:border-teal-500">
+                    <label for="input-lat" class="block text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300">Latitude (°N)</label>
+                    <input type="text" id="input-lat" name="latitude" value="{{ old('latitude', $lake->latitude) }}" class="w-full h-11 px-3.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/50 dark:bg-slate-950/80 text-slate-800 dark:text-slate-100 font-mono text-sm focus:ring-2 focus:ring-teal-500/20 focus:border-teal-500">
                 </div>
                 <div class="space-y-1.5">
-                    <label for="input-lng" class="block text-xs font-bold uppercase tracking-wider text-slate-700">Longitude (°W)</label>
-                    <input type="text" id="input-lng" name="longitude" value="{{ old('longitude', $lake->longitude) }}" class="w-full h-11 px-3.5 rounded-xl border border-slate-200 bg-slate-50/50 text-slate-800 font-mono text-sm focus:ring-2 focus:ring-teal-500/20 focus:border-teal-500">
+                    <label for="input-lng" class="block text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300">Longitude (°W)</label>
+                    <input type="text" id="input-lng" name="longitude" value="{{ old('longitude', $lake->longitude) }}" class="w-full h-11 px-3.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/50 dark:bg-slate-950/80 text-slate-800 dark:text-slate-100 font-mono text-sm focus:ring-2 focus:ring-teal-500/20 focus:border-teal-500">
                 </div>
             </div>
 
             <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div class="space-y-1.5">
-                    <label for="structure" class="block text-xs font-bold uppercase tracking-wider text-slate-700">Bottom Terrain / Cover</label>
-                    <input type="text" id="structure" name="structure" value="{{ old('structure', $lake->structure) }}" placeholder="e.g. Rock/Granite, Weedline, Drop-off" class="w-full h-11 px-3.5 rounded-xl border border-slate-200 bg-slate-50/50 text-slate-800 text-sm focus:ring-2 focus:ring-teal-500/20 focus:border-teal-500">
+                    <label for="structure" class="block text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300">Bottom Terrain / Cover</label>
+                    <input type="text" id="structure" name="structure" value="{{ old('structure', $lake->structure) }}" placeholder="e.g. Rock/Granite, Weedline, Drop-off" class="w-full h-11 px-3.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/50 dark:bg-slate-950/80 text-slate-800 dark:text-slate-100 placeholder-slate-400 dark:placeholder-slate-500 text-sm focus:ring-2 focus:ring-teal-500/20 focus:border-teal-500">
                 </div>
                 <div class="space-y-1.5">
-                    <label for="max_depth" class="block text-xs font-bold uppercase tracking-wider text-slate-700">Max Depth (ft)</label>
-                    <input type="number" id="max_depth" name="max_depth" value="{{ old('max_depth', $lake->max_depth) }}" placeholder="e.g. 45" class="w-full h-11 px-3.5 rounded-xl border border-slate-200 bg-slate-50/50 text-slate-800 font-mono text-sm focus:ring-2 focus:ring-teal-500/20 focus:border-teal-500">
+                    <label for="max_depth" class="block text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300">Max Depth (ft)</label>
+                    <input type="number" id="max_depth" name="max_depth" value="{{ old('max_depth', $lake->max_depth) }}" placeholder="e.g. 45" class="w-full h-11 px-3.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/50 dark:bg-slate-950/80 text-slate-800 dark:text-slate-100 placeholder-slate-400 dark:placeholder-slate-500 font-mono text-sm focus:ring-2 focus:ring-teal-500/20 focus:border-teal-500">
                 </div>
             </div>
 
             <!-- Interactive Map Location Picker -->
             <div class="space-y-2 pt-2">
-                <label class="block text-xs font-bold uppercase tracking-wider text-slate-700">Interactive Map Location Picker (Tap to Pin)</label>
-                <p class="text-xs text-slate-500">Tap or click anywhere on the waterbody to update pin coordinates offline.</p>
-                <div id="lake-picker-map" class="w-full h-[380px] rounded-2xl border border-slate-200 overflow-hidden"></div>
+                <label class="block text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300">Interactive Map Location Picker (Tap to Pin)</label>
+                <p class="text-xs text-slate-500 dark:text-slate-400">Tap or click anywhere on the waterbody to update pin coordinates offline.</p>
+                <div id="lake-picker-map" class="relative z-0 isolate w-full h-[380px] rounded-2xl border border-slate-200 dark:border-slate-700 overflow-hidden"></div>
             </div>
 
             @if(isset($nearbyLakes) && $nearbyLakes->count() > 0)
-                <div class="bg-amber-50 border border-amber-200/80 rounded-xl p-4 text-xs space-y-1.5">
-                    <strong class="font-bold text-amber-900 block">Identified Lakes Within 2 Miles ({{ $nearbyLakes->count() }}):</strong>
-                    <p class="text-amber-800">Check existing lakes in this area before renaming to prevent duplicate entries:</p>
+                <div class="bg-amber-50 dark:bg-amber-950/50 border border-amber-200/80 dark:border-amber-800/80 rounded-xl p-4 text-xs space-y-1.5">
+                    <strong class="font-bold text-amber-900 dark:text-amber-200 block">Identified Lakes Within 2 Miles ({{ $nearbyLakes->count() }}):</strong>
+                    <p class="text-amber-800 dark:text-amber-300">Check existing lakes in this area before renaming to prevent duplicate entries:</p>
                     <div class="flex flex-wrap gap-1.5 pt-1">
                         @foreach($nearbyLakes as $nearLake)
-                            <a href="{{ url('/lake/' . $nearLake->id) }}" target="_blank" class="bg-white hover:bg-amber-100 text-slate-800 border border-amber-300 font-semibold px-2.5 py-1 rounded-lg transition-colors">
+                            <a href="{{ url('/lake/' . $nearLake->id) }}" target="_blank" class="bg-white dark:bg-slate-900 hover:bg-amber-100 dark:hover:bg-amber-900/50 text-slate-800 dark:text-slate-100 border border-amber-300 dark:border-amber-700 font-semibold px-2.5 py-1 rounded-lg transition-colors">
                                 🏞️ {{ $nearLake->name }} ({{ $nearLake->distance }} mi) ↗
                             </a>
                         @endforeach
@@ -90,14 +90,14 @@
             @endif
 
             <div class="pt-4 flex items-center justify-between">
-                <a href="{{ url('/lake/' . $lake->id) }}" class="px-4 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-xs rounded-xl border border-slate-200 transition-colors">Cancel</a>
+                <a href="{{ url('/lake/' . $lake->id) }}" class="px-4 py-2.5 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 font-semibold text-xs rounded-xl border border-slate-200 dark:border-slate-700 transition-colors">Cancel</a>
                 <button type="submit" class="px-6 py-2.5 bg-teal-600 hover:bg-teal-500 text-white font-bold text-xs rounded-xl shadow transition-colors cursor-pointer">Save Changes</button>
             </div>
 
         </form>
 
         @if (isset($errors) && $errors->any())
-            <div class="bg-rose-50 border border-rose-200 text-rose-800 text-xs rounded-xl p-4 space-y-1">
+            <div class="bg-rose-50 dark:bg-rose-950/50 border border-rose-200 dark:border-rose-800/80 text-rose-800 dark:text-rose-200 text-xs rounded-xl p-4 space-y-1">
                 <strong class="font-bold">Please correct the errors below:</strong>
                 <ul class="list-disc pl-5">
                     @foreach ($errors->all() as $error)

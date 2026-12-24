@@ -251,20 +251,20 @@
     </div>
 
     <!-- 13-Model Sync & Outbox Matrix Card -->
-    <div class="bg-white rounded-2xl border border-slate-200/80 shadow-md overflow-hidden">
+    <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-md overflow-hidden">
         <!-- Matrix Header -->
-        <div class="p-5 border-b border-slate-100 flex flex-col md:flex-row md:items-center justify-between gap-4 bg-slate-50/50">
+        <div class="p-5 border-b border-slate-100 dark:border-slate-800 flex flex-col md:flex-row md:items-center justify-between gap-4 bg-slate-50/50 dark:bg-slate-950/60">
             <div class="space-y-1">
                 <div class="flex items-center gap-2">
-                    <div class="w-7 h-7 rounded-lg bg-teal-50 text-teal-600 flex items-center justify-center font-bold">
+                    <div class="w-7 h-7 rounded-lg bg-teal-50 dark:bg-teal-950/60 text-teal-600 dark:text-teal-400 flex items-center justify-center font-bold">
                         <x-lucide-database class="w-4 h-4" />
                     </div>
-                    <h2 class="text-sm font-bold text-slate-900 tracking-tight">13-Model Outbox & Sync Health Matrix</h2>
-                    <span class="px-2 py-0.5 text-[10px] font-bold font-mono rounded-full bg-slate-200/80 text-slate-700">
+                    <h2 class="text-sm font-bold text-slate-900 dark:text-white tracking-tight">13-Model Outbox & Sync Health Matrix</h2>
+                    <span class="px-2 py-0.5 text-[10px] font-bold font-mono rounded-full bg-slate-200/80 dark:bg-slate-800 text-slate-700 dark:text-slate-300">
                         {{ count($displayMatrix) }} / 13 Models
                     </span>
                 </div>
-                <p class="text-xs text-slate-500">
+                <p class="text-xs text-slate-500 dark:text-slate-400">
                     Database records tracked with UUID primary keys and timestamped synchronization states.
                 </p>
             </div>
@@ -272,12 +272,12 @@
             <!-- Global Database Sync Progress & Filter Controls -->
             <div class="flex flex-wrap items-center gap-3">
                 <!-- Overall Sync Progress Pill -->
-                <div class="bg-white px-3.5 py-1.5 rounded-xl border border-slate-200/80 shadow-xs flex items-center gap-3">
+                <div class="bg-white dark:bg-slate-900 px-3.5 py-1.5 rounded-xl border border-slate-200/80 dark:border-slate-700 shadow-xs flex items-center gap-3">
                     <div class="flex flex-col">
                         <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400 font-mono">Overall Sync</span>
-                        <span class="text-xs font-extrabold font-mono text-slate-800">{{ $overallSyncPercent }}%</span>
+                        <span class="text-xs font-extrabold font-mono text-slate-800 dark:text-white">{{ $overallSyncPercent }}%</span>
                     </div>
-                    <div class="w-20 bg-slate-100 rounded-full h-2 overflow-hidden">
+                    <div class="w-20 bg-slate-100 dark:bg-slate-800 rounded-full h-2 overflow-hidden">
                         <div class="bg-teal-500 h-2 rounded-full transition-all duration-500" style="width: {{ $overallSyncPercent }}%"></div>
                     </div>
                 </div>
@@ -285,11 +285,11 @@
                 <!-- Filter Pending Toggle -->
                 <button type="button"
                         wire:click="togglePendingFilter"
-                        class="px-3 py-1.5 rounded-xl border text-xs font-bold transition-all cursor-pointer flex items-center gap-1.5 {{ $filterPendingOnly ? 'bg-amber-500 text-slate-950 border-amber-600 shadow-xs' : 'bg-white text-slate-700 border-slate-200/80 hover:bg-slate-50' }}">
+                        class="px-3 py-1.5 rounded-xl border text-xs font-bold transition-all cursor-pointer flex items-center gap-1.5 {{ $filterPendingOnly ? 'bg-amber-500 text-slate-950 border-amber-600 shadow-xs' : 'bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 border-slate-200/80 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800' }}">
                     <x-lucide-filter class="w-3.5 h-3.5" />
                     <span>{{ $filterPendingOnly ? 'Showing Pending Only' : 'Show Pending Only' }}</span>
                     @if($pendingRecords > 0)
-                        <span class="px-1.5 py-0.2 rounded-full text-[10px] font-mono {{ $filterPendingOnly ? 'bg-slate-950 text-amber-300' : 'bg-amber-100 text-amber-800' }}">
+                        <span class="px-1.5 py-0.2 rounded-full text-[10px] font-mono {{ $filterPendingOnly ? 'bg-slate-950 text-amber-300' : 'bg-amber-100 dark:bg-amber-950/60 text-amber-800 dark:text-amber-300' }}">
                             {{ $pendingRecords }}
                         </span>
                     @endif
@@ -298,7 +298,7 @@
                 <!-- Refresh Button -->
                 <button type="button"
                         wire:click="refreshData"
-                        class="p-2 rounded-xl bg-white border border-slate-200/80 text-slate-600 hover:text-slate-900 hover:bg-slate-50 shadow-xs transition-colors cursor-pointer"
+                        class="p-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-50 dark:hover:bg-slate-800 shadow-xs transition-colors cursor-pointer"
                         title="Refresh Matrix">
                     <x-lucide-refresh-cw class="w-3.5 h-3.5" wire:loading.class="animate-spin" wire:target="refreshData" />
                 </button>

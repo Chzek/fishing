@@ -20,33 +20,33 @@
     </div>
 
     <!-- Main Region Card -->
-    <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-200/80 space-y-6">
-        <p class="text-sm text-slate-600 leading-relaxed">
+    <div class="bg-white dark:bg-slate-900 rounded-2xl p-6 shadow-sm border border-slate-200/80 dark:border-slate-800 space-y-6">
+        <p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
             Pre-download map tiles for your Canadian fishing region while connected to Wi-Fi/Internet. 
             Once cached, interactive maps and GPS lake location pickers will function 100% offline out on the boat or at the cabin!
         </p>
 
         <!-- Wawa / Highway 17 Preset Region Card -->
-        <div class="bg-slate-50 rounded-2xl p-5 border border-slate-200/80 space-y-4">
+        <div class="bg-slate-50 dark:bg-slate-800/60 rounded-2xl p-5 border border-slate-200/80 dark:border-slate-700/80 space-y-4">
             <div class="flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
                 <div class="space-y-2">
-                    <h2 class="text-base font-bold text-slate-900 flex items-center gap-2">
-                        <x-lucide-trees class="w-4 h-4 text-teal-600" />
+                    <h2 class="text-base font-bold text-slate-900 dark:text-white flex items-center gap-2">
+                        <x-lucide-trees class="w-4 h-4 text-teal-600 dark:text-teal-400" />
                         <span>Wawa, Hawk Junction & White River Region</span>
                     </h2>
-                    <p class="text-xs text-slate-600">
+                    <p class="text-xs text-slate-600 dark:text-slate-300">
                         <strong>Coverage:</strong> Highway 17 Corridor (Lat 47.7°N to 48.7°N, Lng -85.5°W to -84.3°W) — Wawa Lake, Hawk Lake, Catfish Lake, Magpie River, Dubreuilville & White River waterbodies.
                     </p>
                     <div class="flex flex-wrap gap-1.5 pt-1">
-                        <span class="bg-teal-100 text-teal-800 text-[11px] font-semibold px-2.5 py-0.5 rounded-md border border-teal-200">Zoom 7 – 14</span>
-                        <span class="bg-sky-100 text-sky-800 text-[11px] font-semibold px-2.5 py-0.5 rounded-md border border-sky-200">🌊 Bathymetry & Contours</span>
-                        <span class="bg-slate-200 text-slate-800 text-[11px] font-semibold px-2.5 py-0.5 rounded-md">🗺️ Topographic Hydrography</span>
+                        <span class="bg-teal-100 dark:bg-teal-950/60 text-teal-800 dark:text-teal-300 text-[11px] font-semibold px-2.5 py-0.5 rounded-md border border-teal-200 dark:border-teal-800/80">Zoom 7 – 14</span>
+                        <span class="bg-sky-100 dark:bg-sky-950/60 text-sky-800 dark:text-sky-300 text-[11px] font-semibold px-2.5 py-0.5 rounded-md border border-sky-200 dark:border-sky-800/80">🌊 Bathymetry & Contours</span>
+                        <span class="bg-slate-200 dark:bg-slate-700 text-slate-800 dark:text-slate-200 text-[11px] font-semibold px-2.5 py-0.5 rounded-md">🗺️ Topographic Hydrography</span>
                     </div>
                 </div>
             </div>
 
             <!-- Download Action Buttons -->
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2 border-t border-slate-200/80">
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2 border-t border-slate-200/80 dark:border-slate-700">
                 <button id="btn-download-bathy" onclick="downloadWawaRegion('bathy')" class="py-3 px-4 bg-teal-600 hover:bg-teal-500 text-white font-bold text-xs rounded-xl shadow transition-all flex items-center justify-center gap-2 cursor-pointer">
                     <x-lucide-download class="w-4 h-4 text-teal-200" />
                     <span>🌊 Bathymetry Pack (~55 MB)</span>
