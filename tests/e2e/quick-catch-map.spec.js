@@ -47,6 +47,28 @@ test.describe('Boat Quick Catch & Hydrographic Map Explorer - E2E Test Suite', (
         await expect(leafletMap).toBeVisible({ timeout: 10000 });
     });
 
+    test('opens context menu on right-click with create lake link and quick catch pin trigger', async ({ page }) => {
+        await ensureAuthenticated(page, '/map/explorer');
+
+        const leafletMap = page.locator('#explorer-map');
+        await expect(leafletMap).toBeVisible({ timeout: 10000 });
+
+        // Right-click center of map canvas
+        await leafletMap.click({ button: 'right', position: { x: 400, y: 300 } });
+
+        const menu = page.locator('[data-testid="map-context-menu"]');
+        await expect(menu).toBeVisible({ timeout: 5000 });
+        await expect(page.locator('[data-testid="map-context-coords"]')).toContainText('°');
+
+        const addLakeLink = page.locator('[data-testid="map-context-add-lake"]');
+        await expect(addLakeLink).toHaveAttribute('href', /\/lake\/create\?lat=-?\d+\.\d+&lng=-?\d+\.\d+/);
+
+        // Trigger Quick Catch Here and verify modal opens with pinned GPS coordinates
+        await page.locator('[data-testid="map-context-quick-catch"]').click();
+        await expect(menu).toBeHidden({ timeout: 5000 });
+        await expect(page.locator('[data-testid="quick-catch-gps-status"]')).toContainText('Pinned (', { timeout: 10000 });
+    });
+
     test('renders offline map pack download manager', async ({ page }) => {
         await ensureAuthenticated(page, '/map/offline');
         await expect(page.locator('h1')).toContainText('Offline Map Region Downloader', { timeout: 15000 });

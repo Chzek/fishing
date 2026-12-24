@@ -47,11 +47,11 @@
             <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div class="space-y-1.5">
                     <label for="input-lat" class="block text-xs font-bold uppercase tracking-wider text-slate-700">Latitude (°N)</label>
-                    <input type="text" id="input-lat" name="latitude" value="{{ old('latitude') }}" placeholder="e.g. 48.0042" class="w-full h-11 px-3.5 rounded-xl border border-slate-200 bg-slate-50/50 text-slate-800 font-mono text-sm focus:ring-2 focus:ring-teal-500/20 focus:border-teal-500">
+                    <input type="text" id="input-lat" name="latitude" value="{{ old('latitude', $lake->latitude) }}" placeholder="e.g. 48.0042" class="w-full h-11 px-3.5 rounded-xl border border-slate-200 bg-slate-50/50 text-slate-800 font-mono text-sm focus:ring-2 focus:ring-teal-500/20 focus:border-teal-500">
                 </div>
                 <div class="space-y-1.5">
                     <label for="input-lng" class="block text-xs font-bold uppercase tracking-wider text-slate-700">Longitude (°W)</label>
-                    <input type="text" id="input-lng" name="longitude" value="{{ old('longitude') }}" placeholder="e.g. -84.7712" class="w-full h-11 px-3.5 rounded-xl border border-slate-200 bg-slate-50/50 text-slate-800 font-mono text-sm focus:ring-2 focus:ring-teal-500/20 focus:border-teal-500">
+                    <input type="text" id="input-lng" name="longitude" value="{{ old('longitude', $lake->longitude) }}" placeholder="e.g. -84.7712" class="w-full h-11 px-3.5 rounded-xl border border-slate-200 bg-slate-50/50 text-slate-800 font-mono text-sm focus:ring-2 focus:ring-teal-500/20 focus:border-teal-500">
                 </div>
             </div>
 
@@ -99,10 +99,13 @@
     let lakeMap, marker;
 
     document.addEventListener('DOMContentLoaded', function () {
-        const defaultLat = parseFloat(document.getElementById('input-lat').value) || 48.15;
-        const defaultLng = parseFloat(document.getElementById('input-lng').value) || -84.85;
+        const latInput = document.getElementById('input-lat');
+        const lngInput = document.getElementById('input-lng');
+        const hasInitialCoords = Boolean(latInput.value && lngInput.value && !Number.isNaN(parseFloat(latInput.value)) && !Number.isNaN(parseFloat(lngInput.value)));
+        const defaultLat = hasInitialCoords ? parseFloat(latInput.value) : 48.15;
+        const defaultLng = hasInitialCoords ? parseFloat(lngInput.value) : -84.85;
 
-        lakeMap = L.map('lake-picker-map').setView([defaultLat, defaultLng], 9);
+        lakeMap = L.map('lake-picker-map').setView([defaultLat, defaultLng], hasInitialCoords ? 13 : 9);
 
         const topoLayer = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/{z}/{y}/{x}', {
             maxZoom: 15,
@@ -119,7 +122,7 @@
             "🛰️ Satellite Imagery": satLayer
         }).addTo(lakeMap);
 
-        if (document.getElementById('input-lat').value && document.getElementById('input-lng').value) {
+        if (hasInitialCoords) {
             marker = L.marker([defaultLat, defaultLng]).addTo(lakeMap);
             fetchNearbyLakes(defaultLat, defaultLng);
         }
